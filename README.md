@@ -1,0 +1,57 @@
+# High Roller
+
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.4** by xMc Studios.
+
+## Run
+
+Open `index.html` in a browser – no build step needed. For persistent settings and player name, serve it over HTTP (e.g. `python -m http.server 8000`) or just open the file.
+
+## Rules
+
+- You start with a bankroll. Every round costs an **ante**, which becomes the pot.
+- The top card is face up. Guess **Higher** or **Lower** for the next card (2 is lowest, Ace is highest).
+- A correct guess raises your streak and the pot. The payout scales with the risk: guessing against the odds pays much more than a safe call.
+- A tie is a **push** – nothing happens, try again.
+- **Cashout** banks the pot. A wrong guess burns it.
+- Reach the quota to win. If you can't pay the ante, you're bankrupt.
+
+| Difficulty | Ante | Quota |
+| --- | --- | --- |
+| Easy | $5 | $300 |
+| Normal | $10 | $500 |
+| Hard | $20 | $1,000 |
+
+Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `Esc` Pause
+
+## Leaderboard (Supabase)
+
+The global scoreboard is stored in Supabase and read/written directly from the browser with the **publishable (anon) key** – no server, no Docker. Row Level Security protects the data.
+
+Setup:
+
+1. Open your Supabase project → **SQL Editor** → New query.
+2. Paste and run [`supabase/schema.sql`](supabase/schema.sql).
+3. That's it – the game connects with the values in `src/supabase-config.js`.
+
+What the schema does:
+
+- creates `public.scores` (`id`, `username`, `score`, `difficulty`, `created_at`)
+- enables **RLS** with exactly two policies:
+  - `SELECT` for everyone (the board is public)
+  - `INSERT` for everyone, but only with sane values (name 1–16 chars, score 0–1e9, valid difficulty)
+  - no `UPDATE` / `DELETE` policies → entries are immutable for clients
+- grants the `anon` role only `select` + `insert`
+
+Players enter a display name (or play as guest – guest runs are not saved). Scores are inserted at the end of a run and the board is re-fetched when it's opened or after a new entry.
+
+> The publishable key in `src/supabase-config.js` is public by design. **Never** put the `service_role` / secret key in the frontend.
+
+## Structure
+
+```
+index.html · styles.css · README.md
+src/  deck.js · game.js · settings.js · audio.js · supabase-config.js · leaderboard.js · ui.js · main.js
+supabase/  schema.sql
+```
+
+All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.

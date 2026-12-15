@@ -39,9 +39,14 @@
     multBadge: $('#mult-badge'),
     btnHigher: $('#btn-higher'),
     btnLower: $('#btn-lower'),
-    previewHigher: $('#preview-higher'),
-    previewLower: $('#preview-lower'),
     previewPass: $('#preview-pass'),
+    accountChip: $('#account-chip'),
+    accountName: $('#account-name'),
+    authOverlay: $('#overlay-auth'),
+    authUsername: $('#auth-username'),
+    authError: $('#auth-error'),
+    leaderboardList: $('#leaderboard-list'),
+    leaderboardNote: $('#leaderboard-note'),
     overlays: {
       pause: $('#overlay-pause'),
       win: $('#overlay-win'),
@@ -247,6 +252,147 @@
   });
 
   /* ============================================================
+     Accounts & leaderboard
+     ============================================================ */
+  let session = Leaderboard.getSession();
+  let boardFilter = 'all';
+
+  const escapeHtml = (str) =>
+    String(str).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+
+  function updateAccountChip() {
+    els.accountName.textContent = session ? (session.guest ? 'GUEST' : session.username) : 'GUEST';
+    els.accountChip.classList.toggle('is-guest', !session || Boolean(session.guest));
+  }
+
+  function showAuth() {
+    els.authError.textContent = '';
+    els.authUsername.value = session && !session.guest ? session.username : '';
+    els.authOverlay.classList.remove('hidden');
+    setTimeout(() => els.authUsername.focus(), 60);
+  }
+
+  function hideAuth() {
+    els.authOverlay.classList.add('hidden');
+  }
+
+  function validateName(username) {
+    if (!/^[A-Za-z0-9_]{2,16}$/.test(username)) return 'Name: 2–16 letters, numbers or underscore.';
+    return null;
+  }
+
+  function startWithName() {
+    els.authError.textContent = '';
+    const username = els.authUsername.value.trim();
+    const problem = validateName(username);
+    if (problem) {
+      els.authError.textContent = problem;
+      return;
+    }
+    session = Leaderboard.setUser(username);
+    updateAccountChip();
+    hideAuth();
+    audio.cashout();
+  }
+
+  $('#btn-name-play').addEventListener('click', startWithName);
+
+  $('#btn-guest').addEventListener('click', () => {
+    session = Leaderboard.playAsGuest();
+    updateAccountChip();
+    hideAuth();
+    audio.click();
+  });
+
+  $('#btn-logout').addEventListener('click', () => {
+    Leaderboard.logout();
+    session = null;
+    updateAccountChip();
+    showAuth();
+  });
+
+  els.authUsername.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') startWithName();
+  });
+
+  async function renderLeaderboard(filter = 'all') {
+    els.leaderboardList.innerHTML = '<li class="leaderboard-empty">Loading…</li>';
+    try {
+      const rows = await Leaderboard.top(filter, 20);
+      if (!rows.length) {
+        els.leaderboardList.innerHTML = '<li class="leaderboard-empty">No scores yet – go make history.</li>';
+      } else {
+        els.leaderboardList.innerHTML = rows
+          .map(
+            (row, i) => `
+            <li class="leaderboard-row${session && row.username === session.username ? ' is-you' : ''}">
+              <span class="lb-rank">${i + 1}</span>
+              <span class="lb-name">${escapeHtml(row.username)}</span>
+              <span class="lb-diff ${escapeHtml(row.difficulty)}">${escapeHtml(String(row.difficulty).toUpperCase())}</span>
+              <span class="lb-score">${money(row.score)}</span>
+            </li>`,
+          )
+          .join('');
+      }
+      els.leaderboardNote.textContent = Leaderboard.online
+        ? 'Global leaderboard · scores are shared with every player.'
+        : 'Supabase is not configured.';
+    } catch (err) {
+      els.leaderboardList.innerHTML = `<li class="leaderboard-empty">Could not load scores: ${escapeHtml(err.message)}</li>`;
+    }
+  }
+
+  $('#btn-leaderboard').addEventListener('click', () => {
+    audio.click();
+    showScreen('screen-leaderboard');
+    $$('#screen-leaderboard .tab').forEach((t, i) => t.classList.toggle('is-active', i === 0));
+    boardFilter = 'all';
+    renderLeaderboard(boardFilter);
+  });
+
+  $$('#screen-leaderboard .tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      $$('#screen-leaderboard .tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+      boardFilter = tab.dataset.board;
+      renderLeaderboard(boardFilter);
+      audio.click();
+    });
+  });
+
+  $('#btn-leaderboard-back').addEventListener('click', () => {
+    audio.click();
+    showScreen('screen-menu');
+  });
+
+  function setScoreStatus(text) {
+    $('#win-score-status').textContent = text;
+    $('#lose-score-status').textContent = text;
+  }
+
+  async function submitRunScore() {
+    if (!game) return;
+    const score = Math.round(game.peakBankroll);
+    const difficulty = game.difficulty.key;
+    if (!session || session.guest) {
+      setScoreStatus('Guest run – score not saved.');
+      return;
+    }
+    setScoreStatus('Saving score…');
+    try {
+      await Leaderboard.submitScore(score, difficulty);
+      setScoreStatus(`Score ${money(score)} saved as ${session.username}.`);
+      if ($('#screen-leaderboard').classList.contains('is-active')) {
+        renderLeaderboard(boardFilter);
+      }
+    } catch (err) {
+      setScoreStatus(`Score not saved: ${err.message}`);
+    }
+  }
+
+  /* ============================================================
      Game
      ============================================================ */
   function startRun(difficultyKey) {
@@ -264,6 +410,7 @@
     setLocked(false);
     paused = false;
     hideOverlays();
+    setScoreStatus('');
     updateHud();
     updateStreak(false);
     showScreen('screen-game');
@@ -300,12 +447,10 @@
   function updatePreviews() {
     if (!game) return;
     [
-      ['higher', els.btnHigher, els.previewHigher],
-      ['lower', els.btnLower, els.previewLower],
-    ].forEach(([direction, btn, out]) => {
-      const p = game.preview(direction);
-      btn.disabled = !p.possible;
-      out.textContent = p.possible ? money(p.total) : '—';
+      ['higher', els.btnHigher],
+      ['lower', els.btnLower],
+    ].forEach(([direction, btn]) => {
+      btn.disabled = !game.preview(direction).possible;
     });
   }
 
@@ -507,12 +652,14 @@
     $('#win-difficulty').textContent = game.difficulty.label;
     fillStats($('#win-stats'));
     els.overlays.win.classList.remove('hidden');
+    submitRunScore();
   }
 
   function showLose() {
     audio.lose();
     fillStats($('#lose-stats'));
     els.overlays.lose.classList.remove('hidden');
+    submitRunScore();
   }
 
   function togglePause() {
@@ -607,4 +754,6 @@
   renderDifficulties();
   syncSettingsUI();
   showScreen('screen-menu');
+  updateAccountChip();
+  if (!session) showAuth();
 })();

@@ -1,0 +1,111 @@
+/* ============================================================
+   HIGH ROLLER — leaderboard.js
+   Global scoreboard backed by Supabase (REST + publishable key).
+   RLS policies live in supabase/schema.sql:
+     - everyone may read scores
+     - everyone may insert a valid score
+     - nobody may update or delete
+   ============================================================ */
+
+const SB_SESSION_KEY = 'highroller.player.v1';
+const SB_CONFIG = window.HIGHROLLER_SUPABASE || {};
+const SB_URL = String(SB_CONFIG.url || '').replace(/\/+$/, '');
+const SB_KEY = SB_CONFIG.key || '';
+
+function sbReadSession() {
+  try {
+    const raw = localStorage.getItem(SB_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function sbWriteSession(value) {
+  try {
+    if (value) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(value));
+    else localStorage.removeItem(SB_SESSION_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+async function sbRequest(path, { method = 'GET', body = null, prefer = null } = {}) {
+  if (!SB_URL || !SB_KEY) throw new Error('Supabase is not configured.');
+  const headers = {
+    apikey: SB_KEY,
+    Authorization: `Bearer ${SB_KEY}`,
+  };
+  if (body) headers['Content-Type'] = 'application/json';
+  if (prefer) headers.Prefer = prefer;
+
+  const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+
+  if (!res.ok) {
+    const message = (data && data.message) || `Supabase error (${res.status})`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+const Leaderboard = {
+  get online() {
+    return Boolean(SB_URL && SB_KEY);
+  },
+
+  getSession() {
+    return sbReadSession();
+  },
+
+  setUser(username) {
+    const session = { username, guest: false };
+    sbWriteSession(session);
+    return session;
+  },
+
+  playAsGuest() {
+    const session = { username: 'Guest', guest: true };
+    sbWriteSession(session);
+    return session;
+  },
+
+  logout() {
+    sbWriteSession(null);
+  },
+
+  /* Insert one score. Guests are never saved. */
+  async submitScore(score, difficulty) {
+    const session = this.getSession();
+    if (!session || session.guest) return null;
+    const rows = await sbRequest('scores', {
+      method: 'POST',
+      prefer: 'return=representation',
+      body: [{ username: session.username, score, difficulty }],
+    });
+    return rows && rows[0];
+  },
+
+  /* Top scores, highest first. difficulty: 'all' | 'easy' | 'normal' | 'hard' */
+  async top(difficulty = 'all', limit = 20) {
+    const params = new URLSearchParams({
+      select: 'id,username,score,difficulty,created_at',
+      order: 'score.desc,created_at.asc',
+      limit: String(limit),
+    });
+    if (difficulty !== 'all') params.set('difficulty', `eq.${difficulty}`);
+    const rows = await sbRequest(`scores?${params.toString()}`);
+    return Array.isArray(rows) ? rows : [];
+  },
+};

@@ -58,6 +58,7 @@ class Game {
     this.bankroll = this.difficulty.startBankroll;
     this.ante = this.difficulty.ante;
     this.quota = this.difficulty.quota;
+    this.peakBankroll = this.bankroll;
     this.pot = 0;
     this.streak = 0;
     this.bestStreak = 0;
@@ -149,6 +150,7 @@ class Game {
     if (!this.roundActive) return null;
     const amount = this.pot;
     this.bankroll += amount;
+    this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
     this.pot = 0;
     this.streak = 0;
     this.lastMultiplier = 1;

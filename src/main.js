@@ -1,0 +1,610 @@
+/* ============================================================
+   HIGH ROLLER — main.js
+   Wiring: screens, settings, game loop, input.
+   ============================================================ */
+
+(() => {
+  'use strict';
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const formatMult = (m) => {
+    if (m >= 10) return String(Math.round(m));
+    return Number.isInteger(m) ? String(m) : m.toFixed(1);
+  };
+
+  /* ---------------------------------------------------------- */
+  const audio = new AudioEngine();
+  const settings = loadSettings();
+  audio.setVolumes(settings);
+  applySettings(settings);
+
+  const els = {
+    screens: $$('.screen'),
+    menuButtons: $('#menu-buttons'),
+    difficultyPanel: $('#difficulty-panel'),
+    difficultyList: $('#difficulty-list'),
+    table: $('#table'),
+    cardStage: $('#card-stage'),
+    topCardSlot: $('#top-card-slot'),
+    bankroll: $('#hud-bankroll'),
+    ante: $('#hud-ante'),
+    pot: $('#hud-pot'),
+    quotaText: $('#hud-quota-text'),
+    quotaFill: $('#quota-fill'),
+    deckCount: $('#deck-count'),
+    streakLabel: $('#streak-label'),
+    multBadge: $('#mult-badge'),
+    btnHigher: $('#btn-higher'),
+    btnLower: $('#btn-lower'),
+    previewHigher: $('#preview-higher'),
+    previewLower: $('#preview-lower'),
+    previewPass: $('#preview-pass'),
+    overlays: {
+      pause: $('#overlay-pause'),
+      win: $('#overlay-win'),
+      lose: $('#overlay-lose'),
+    },
+  };
+
+  let game = null;
+  let locked = false;
+  let paused = false;
+  let settingsReturn = 'menu';
+  let runId = 0;
+  let hypeLevel = 0;
+  let emberTimer = null;
+
+  const HYPE_TIERS = [
+    { min: 2, level: 1, label: null },
+    { min: 4, level: 2, label: 'HOT!' },
+    { min: 6, level: 3, label: 'ON FIRE!' },
+    { min: 8, level: 4, label: 'UNSTOPPABLE!' },
+  ];
+
+  /* ============================================================
+     Screens & overlays
+     ============================================================ */
+  function showScreen(id) {
+    els.screens.forEach((s) => s.classList.toggle('is-active', s.id === id));
+  }
+
+  function hideOverlays() {
+    Object.values(els.overlays).forEach((o) => o.classList.add('hidden'));
+  }
+
+  function anyOverlayOpen() {
+    return Object.values(els.overlays).some((o) => !o.classList.contains('hidden'));
+  }
+
+  function goMenu() {
+    game = null;
+    paused = false;
+    setLocked(false);
+    setHype(0);
+    hideOverlays();
+    showScreen('screen-menu');
+    els.difficultyPanel.classList.add('hidden');
+    els.menuButtons.classList.remove('hidden');
+  }
+
+  /* ============================================================
+     Main menu
+     ============================================================ */
+  function renderDifficulties() {
+    els.difficultyList.innerHTML = '';
+    Object.values(DIFFICULTIES).forEach((d) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `difficulty-card diff-${d.key}`;
+      btn.innerHTML = `
+        <span class="diff-name">${d.label}</span>
+        <span class="diff-tagline">${d.tagline}</span>
+        <span class="diff-stats">
+          <span>ANTE<strong>${money(d.ante)}</strong></span>
+          <span>QUOTA<strong>${money(d.quota)}</strong></span>
+        </span>`;
+      btn.addEventListener('click', () => {
+        audio.click();
+        startRun(d.key);
+      });
+      els.difficultyList.append(btn);
+    });
+  }
+
+  $('#btn-play').addEventListener('click', () => {
+    audio.click();
+    els.menuButtons.classList.add('hidden');
+    els.difficultyPanel.classList.remove('hidden');
+  });
+
+  $('#btn-difficulty-back').addEventListener('click', () => {
+    audio.click();
+    els.difficultyPanel.classList.add('hidden');
+    els.menuButtons.classList.remove('hidden');
+  });
+
+  $('#btn-settings').addEventListener('click', () => {
+    audio.click();
+    openSettings('menu');
+  });
+
+  /* ============================================================
+     Settings
+     ============================================================ */
+  const volumeKeys = ['master', 'music', 'sfx'];
+
+  function setToggle(el, on) {
+    el.setAttribute('aria-checked', String(Boolean(on)));
+  }
+
+  function syncSettingsUI() {
+    volumeKeys.forEach((key) => {
+      const input = $(`#set-${key}`);
+      input.value = Math.round(settings[key] * 100);
+      $(`#out-${key}`).textContent = `${input.value}%`;
+    });
+    setToggle($('#set-muted'), settings.muted);
+    setToggle($('#set-crt'), settings.crt);
+    setToggle($('#set-shake'), settings.shake);
+    setToggle($('#set-fullscreen'), Boolean(document.fullscreenElement));
+    $('#set-scale').value = settings.scale;
+  }
+
+  volumeKeys.forEach((key) => {
+    const input = $(`#set-${key}`);
+    input.addEventListener('input', () => {
+      settings[key] = Number(input.value) / 100;
+      $(`#out-${key}`).textContent = `${input.value}%`;
+      audio.setVolumes(settings);
+      saveSettings(settings);
+    });
+  });
+
+  $('#set-muted').addEventListener('click', () => {
+    settings.muted = !settings.muted;
+    setToggle($('#set-muted'), settings.muted);
+    audio.setVolumes(settings);
+    saveSettings(settings);
+    audio.click();
+  });
+
+  $('#set-crt').addEventListener('click', () => {
+    settings.crt = !settings.crt;
+    setToggle($('#set-crt'), settings.crt);
+    applySettings(settings);
+    saveSettings(settings);
+    audio.click();
+  });
+
+  $('#set-shake').addEventListener('click', () => {
+    settings.shake = !settings.shake;
+    setToggle($('#set-shake'), settings.shake);
+    applySettings(settings);
+    saveSettings(settings);
+    audio.click();
+  });
+
+  $('#set-fullscreen').addEventListener('click', async () => {
+    audio.click();
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch {
+      /* fullscreen not allowed */
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    setToggle($('#set-fullscreen'), Boolean(document.fullscreenElement));
+  });
+
+  $('#set-scale').addEventListener('change', (e) => {
+    settings.scale = e.target.value;
+    applySettings(settings);
+    saveSettings(settings);
+  });
+
+  $('#btn-reset-settings').addEventListener('click', () => {
+    Object.assign(settings, DEFAULT_SETTINGS);
+    saveSettings(settings);
+    applySettings(settings);
+    audio.setVolumes(settings);
+    syncSettingsUI();
+    audio.click();
+  });
+
+  window.addEventListener('resize', () => {
+    if (settings.scale === 'auto') applySettings(settings);
+  });
+
+  $$('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      $$('.tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+      $$('.settings-panel').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.panel === tab.dataset.tab);
+      });
+      audio.click();
+    });
+  });
+
+  function openSettings(returnTo) {
+    settingsReturn = returnTo;
+    syncSettingsUI();
+    showScreen('screen-settings');
+  }
+
+  $('#btn-settings-back').addEventListener('click', () => {
+    audio.click();
+    if (settingsReturn === 'pause') {
+      showScreen('screen-game');
+      els.overlays.pause.classList.remove('hidden');
+    } else {
+      showScreen('screen-menu');
+    }
+  });
+
+  /* ============================================================
+     Game
+     ============================================================ */
+  function startRun(difficultyKey) {
+    runId += 1;
+    document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
+    game = new Game(difficultyKey, new Deck());
+    window.__game = game; /* debug hook */
+    window.__debug = {
+      refresh: () => {
+        updateHud();
+        updateStreak(false);
+        updatePreviews();
+      },
+    };
+    setLocked(false);
+    paused = false;
+    hideOverlays();
+    updateHud();
+    updateStreak(false);
+    showScreen('screen-game');
+    startRound();
+  }
+
+  function startRound() {
+    if (!game) return false;
+    els.topCardSlot.innerHTML = '';
+    const res = game.startRound();
+    if (!res.ok) {
+      showLose();
+      return false;
+    }
+    els.topCardSlot.append(cardElement(res.card));
+    updateHud();
+    updateStreak(false);
+    updatePreviews();
+    return true;
+  }
+
+  function updateHud() {
+    if (!game) return;
+    els.bankroll.textContent = money(game.bankroll);
+    els.ante.textContent = money(game.ante);
+    els.pot.textContent = money(game.pot);
+    els.quotaText.textContent = `${money(game.bankroll)} / ${money(game.quota)}`;
+    const pct = Math.min(100, (game.bankroll / game.quota) * 100);
+    els.quotaFill.style.width = `${pct}%`;
+    els.deckCount.textContent = String(game.deck.remaining);
+    els.previewPass.textContent = money(game.pot);
+  }
+
+  function updatePreviews() {
+    if (!game) return;
+    [
+      ['higher', els.btnHigher, els.previewHigher],
+      ['lower', els.btnLower, els.previewLower],
+    ].forEach(([direction, btn, out]) => {
+      const p = game.preview(direction);
+      btn.disabled = !p.possible;
+      out.textContent = p.possible ? money(p.total) : '—';
+    });
+  }
+
+  function setHype(level) {
+    els.table.classList.remove('hype-1', 'hype-2', 'hype-3', 'hype-4');
+    if (level > 0) els.table.classList.add(`hype-${level}`);
+    hypeLevel = level;
+
+    if (level >= 3 && !emberTimer) {
+      emberTimer = setInterval(() => {
+        if (!paused && !anyOverlayOpen()) emberBurst(3);
+      }, 450);
+    } else if (level < 3 && emberTimer) {
+      clearInterval(emberTimer);
+      emberTimer = null;
+    }
+  }
+
+  function showHypePopup(text) {
+    const el = document.createElement('div');
+    el.className = 'hype-popup';
+    el.textContent = text;
+    els.table.append(el);
+    setTimeout(() => el.remove(), 1250);
+  }
+
+  function thumpTable() {
+    els.table.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.012)' }, { transform: 'scale(1)' }],
+      { duration: 280, easing: 'ease-out' },
+    );
+  }
+
+  function updateStreak(pulse) {
+    if (!game) return;
+    els.streakLabel.textContent = `STREAK ${game.streak}`;
+    els.multBadge.textContent = `×${formatMult(game.multiplier)}`;
+    if (pulse) {
+      els.multBadge.animate(
+        [
+          { transform: 'rotate(-3deg) scale(1)' },
+          { transform: 'rotate(-3deg) scale(1.35)' },
+          { transform: 'rotate(-3deg) scale(1)' },
+        ],
+        { duration: 400, easing: 'ease' },
+      );
+    }
+
+    let tier = null;
+    for (const t of HYPE_TIERS) if (game.streak >= t.min) tier = t;
+    const level = tier ? tier.level : 0;
+    const leveledUp = level > hypeLevel;
+    setHype(level);
+
+    if (leveledUp) {
+      if (tier && tier.label) showHypePopup(tier.label);
+      emberBurst(level * 14);
+      thumpTable();
+    } else if (pulse && level >= 2) {
+      emberBurst(level * 5);
+    }
+  }
+
+  function setLocked(value) {
+    locked = value;
+    els.table.classList.toggle('is-locked', value);
+  }
+
+  function shakeTable() {
+    if (!settings.shake) return;
+    els.table.classList.remove('shake');
+    void els.table.offsetWidth;
+    els.table.classList.add('shake');
+  }
+
+  function showGainPopup(text) {
+    const el = document.createElement('div');
+    el.className = 'gain-popup';
+    el.textContent = text;
+    els.cardStage.append(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function createFlipCard(card) {
+    const wrap = document.createElement('div');
+    wrap.className = 'flip-wrap';
+    const inner = document.createElement('div');
+    inner.className = 'flip-inner';
+    const back = document.createElement('div');
+    back.className = 'flip-face flip-back card-back';
+    const front = document.createElement('div');
+    front.className = 'flip-face flip-front';
+    front.append(cardElement(card, ''));
+    inner.append(back, front);
+    wrap.append(inner);
+    return { wrap, inner };
+  }
+
+  async function handleGuess(direction) {
+    if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
+    if (!game.preview(direction).possible) return;
+
+    const myRun = runId;
+    setLocked(true);
+    audio.flip();
+    const res = game.guess(direction);
+    if (!res) {
+      setLocked(false);
+      return;
+    }
+
+    const { wrap, inner } = createFlipCard(res.card);
+    els.cardStage.append(wrap);
+    await wait(40);
+    if (myRun !== runId) return;
+    inner.classList.add('flipped');
+    await wait(480);
+    if (myRun !== runId) return;
+
+    if (res.outcome === 'win') {
+      audio.correct(game.streak);
+      showGainPopup(`+${money(res.gain)}`);
+      wrap.classList.add('to-slot');
+      await wait(260);
+      if (myRun !== runId) return;
+      els.topCardSlot.innerHTML = '';
+      els.topCardSlot.append(cardElement(game.topCard));
+      wrap.remove();
+      updateHud();
+      updateStreak(true);
+      updatePreviews();
+      const rect = els.cardStage.getBoundingClientRect();
+      sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+      setLocked(false);
+    } else if (res.outcome === 'push') {
+      audio.push();
+      toast('PUSH', 'push');
+      wrap.classList.add('discard');
+      await wait(320);
+      if (myRun !== runId) return;
+      wrap.remove();
+      updateHud();
+      updatePreviews();
+      setLocked(false);
+    } else {
+      audio.wrong();
+      shakeTable();
+      toast(`ROUND LOST −${money(res.lost)}`, 'lose');
+      updateHud();
+      await wait(800);
+      if (myRun !== runId) return;
+      wrap.classList.add('discard');
+      await wait(280);
+      if (myRun !== runId) return;
+      wrap.remove();
+      const ok = startRound();
+      if (ok) setLocked(false);
+    }
+  }
+
+  async function handlePass() {
+    if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
+
+    const myRun = runId;
+    setLocked(true);
+    const res = game.cashOut();
+    if (!res) {
+      setLocked(false);
+      return;
+    }
+
+    audio.cashout();
+    toast(`CASHED OUT +${money(res.amount)}`, 'win');
+    const btnRect = $('#btn-pass').getBoundingClientRect();
+    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 18);
+    updateHud();
+    updateStreak(false);
+
+    await wait(450);
+    if (myRun !== runId) return;
+    if (res.won) {
+      showWin();
+      return;
+    }
+    const ok = startRound();
+    if (ok) setLocked(false);
+  }
+
+  function fillStats(container) {
+    container.innerHTML = `
+      <div class="stat"><span>Rounds</span><strong>${game.rounds}</strong></div>
+      <div class="stat"><span>Best streak</span><strong>${game.bestStreak}</strong></div>
+      <div class="stat"><span>Peak pot</span><strong>${money(game.peakPot)}</strong></div>`;
+  }
+
+  function showWin() {
+    audio.win();
+    confettiBurst(110);
+    $('#win-difficulty').textContent = game.difficulty.label;
+    fillStats($('#win-stats'));
+    els.overlays.win.classList.remove('hidden');
+  }
+
+  function showLose() {
+    audio.lose();
+    fillStats($('#lose-stats'));
+    els.overlays.lose.classList.remove('hidden');
+  }
+
+  function togglePause() {
+    if (!game) return;
+    if (!els.overlays.win.classList.contains('hidden') || !els.overlays.lose.classList.contains('hidden')) return;
+    paused = !paused;
+    els.overlays.pause.classList.toggle('hidden', !paused);
+    audio.click();
+  }
+
+  /* ---------- game buttons ---------- */
+  $('#btn-higher').addEventListener('click', () => handleGuess('higher'));
+  $('#btn-lower').addEventListener('click', () => handleGuess('lower'));
+  $('#btn-pass').addEventListener('click', handlePass);
+  $('#btn-pause').addEventListener('click', togglePause);
+
+  $('#btn-resume').addEventListener('click', () => {
+    paused = false;
+    els.overlays.pause.classList.add('hidden');
+    audio.click();
+  });
+
+  $('#btn-pause-settings').addEventListener('click', () => {
+    audio.click();
+    els.overlays.pause.classList.add('hidden');
+    openSettings('pause');
+  });
+
+  $('#btn-quit').addEventListener('click', () => {
+    audio.click();
+    goMenu();
+  });
+
+  $('#btn-win-again').addEventListener('click', () => {
+    audio.click();
+    startRun(game.difficulty.key);
+  });
+
+  $('#btn-win-menu').addEventListener('click', () => {
+    audio.click();
+    goMenu();
+  });
+
+  $('#btn-lose-retry').addEventListener('click', () => {
+    audio.click();
+    startRun(game.difficulty.key);
+  });
+
+  $('#btn-lose-menu').addEventListener('click', () => {
+    audio.click();
+    goMenu();
+  });
+
+  /* ============================================================
+     Keyboard
+     ============================================================ */
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+
+    if (e.key === 'Escape') {
+      if ($('#screen-game').classList.contains('is-active')) togglePause();
+      return;
+    }
+
+    if (!$('#screen-game').classList.contains('is-active')) return;
+
+    const key = e.key.toLowerCase();
+    if (e.key === 'ArrowUp' || key === 'h') {
+      e.preventDefault();
+      handleGuess('higher');
+    } else if (e.key === 'ArrowDown' || key === 'l') {
+      e.preventDefault();
+      handleGuess('lower');
+    } else if (e.key === ' ' || key === 'p') {
+      e.preventDefault();
+      handlePass();
+    }
+  });
+
+  /* ============================================================
+     Boot
+     ============================================================ */
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      audio.resume();
+      audio.startMusic();
+    },
+    { once: true },
+  );
+
+  renderDifficulties();
+  syncSettingsUI();
+  showScreen('screen-menu');
+})();

@@ -1,0 +1,212 @@
+/* ============================================================
+   HIGH ROLLER — audio.js
+   All sound is synthesized with the Web Audio API.
+   ============================================================ */
+
+class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.volumes = { master: 0.8, music: 0.45, sfx: 0.8, muted: false };
+    this.musicTimer = null;
+    this.musicStep = 0;
+    this.nextNoteTime = 0;
+  }
+
+  ensure() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.connect(this.ctx.destination);
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.connect(this.masterGain);
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.connect(this.masterGain);
+    this.applyVolumes();
+  }
+
+  resume() {
+    this.ensure();
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  setVolumes(v) {
+    this.volumes = { ...this.volumes, ...v };
+    this.applyVolumes();
+  }
+
+  applyVolumes() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const master = this.volumes.muted ? 0 : this.volumes.master;
+    this.masterGain.gain.setTargetAtTime(master, t, 0.03);
+    this.musicGain.gain.setTargetAtTime(this.volumes.music * 0.4, t, 0.03);
+    this.sfxGain.gain.setTargetAtTime(this.volumes.sfx, t, 0.03);
+  }
+
+  tone({ freq, type = 'sine', dur = 0.2, gain = 0.15, when = 0, slideTo = null, attack = 0.006, dest = null }) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(dest ?? this.sfxGain);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  noise({ dur = 0.2, gain = 0.1, freq = 1500, q = 1, when = 0, dest = null }) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when;
+    const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter).connect(g).connect(dest ?? this.sfxGain);
+    src.start(t);
+  }
+
+  /* ---------- SFX ---------- */
+  click() {
+    this.resume();
+    this.tone({ freq: 520, type: 'square', dur: 0.05, gain: 0.045 });
+  }
+
+  flip() {
+    this.resume();
+    this.noise({ dur: 0.08, gain: 0.12, freq: 2200 });
+    this.tone({ freq: 260, slideTo: 520, dur: 0.09, gain: 0.04, type: 'triangle' });
+  }
+
+  correct(streak = 0) {
+    this.resume();
+    const base = 392 * Math.pow(2, Math.min(streak, 9) / 12);
+    [0, 4, 7].forEach((semi, i) => {
+      this.tone({
+        freq: base * Math.pow(2, semi / 12),
+        type: 'triangle',
+        dur: 0.16,
+        gain: 0.1,
+        when: i * 0.05,
+      });
+    });
+    if (streak >= 3) {
+      [12, 16, 19].forEach((semi, i) => {
+        this.tone({
+          freq: base * Math.pow(2, semi / 12),
+          type: 'sine',
+          dur: 0.22,
+          gain: 0.05,
+          when: 0.1 + i * 0.05,
+        });
+      });
+    }
+  }
+
+  wrong() {
+    this.resume();
+    this.tone({ freq: 170, slideTo: 55, type: 'sawtooth', dur: 0.4, gain: 0.16 });
+    this.noise({ dur: 0.25, gain: 0.1, freq: 380 });
+  }
+
+  push() {
+    this.resume();
+    this.tone({ freq: 320, type: 'triangle', dur: 0.1, gain: 0.08 });
+    this.tone({ freq: 320, type: 'triangle', dur: 0.1, gain: 0.08, when: 0.14 });
+  }
+
+  cashout() {
+    this.resume();
+    [1047, 1319, 1568, 2093].forEach((f, i) => {
+      this.tone({ freq: f, type: 'square', dur: 0.12, gain: 0.06, when: i * 0.06 });
+    });
+  }
+
+  win() {
+    this.resume();
+    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+      this.tone({ freq: f, type: 'triangle', dur: 0.3, gain: 0.12, when: i * 0.12 });
+    });
+  }
+
+  lose() {
+    this.resume();
+    [392, 330, 262, 196].forEach((f, i) => {
+      this.tone({ freq: f, type: 'sawtooth', dur: 0.3, gain: 0.08, when: i * 0.15 });
+    });
+  }
+
+  /* ---------- MUSIC ---------- */
+  startMusic() {
+    this.ensure();
+    if (!this.ctx || this.musicTimer) return;
+    this.musicStep = 0;
+    this.nextNoteTime = this.ctx.currentTime + 0.15;
+    this.musicTimer = setInterval(() => this.scheduleMusic(), 120);
+  }
+
+  stopMusic() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  scheduleMusic() {
+    if (!this.ctx) return;
+    const STEP = 0.22;
+    while (this.nextNoteTime < this.ctx.currentTime + 0.35) {
+      this.playMusicStep(this.musicStep, this.nextNoteTime);
+      this.nextNoteTime += STEP;
+      this.musicStep = (this.musicStep + 1) % 64;
+    }
+  }
+
+  playMusicStep(step, time) {
+    if (!this.ctx) return;
+    const when = Math.max(0, time - this.ctx.currentTime);
+    const chords = [
+      { root: 220.0, notes: [261.63, 329.63, 392.0, 493.88] }, /* Am7  */
+      { root: 146.83, notes: [174.61, 220.0, 261.63, 349.23] }, /* Dm7  */
+      { root: 196.0, notes: [246.94, 293.66, 349.23, 440.0] },  /* G7   */
+      { root: 130.81, notes: [164.81, 261.63, 329.63, 392.0] }, /* Cmaj7 */
+    ];
+    const chord = chords[Math.floor(step / 16) % 4];
+    const inBar = step % 16;
+
+    if (inBar === 0) {
+      this.tone({ freq: chord.root, type: 'sine', dur: 1.6, gain: 0.1, when, dest: this.musicGain });
+      chord.notes.forEach((n) => {
+        this.tone({ freq: n, type: 'triangle', dur: 3.6, gain: 0.018, when, attack: 0.4, dest: this.musicGain });
+      });
+    }
+    if (inBar === 8) {
+      this.tone({ freq: chord.notes[1], type: 'triangle', dur: 0.5, gain: 0.03, when, dest: this.musicGain });
+    }
+    if (inBar % 4 === 2) {
+      const note = chord.notes[Math.floor(step / 8) % chord.notes.length];
+      this.tone({ freq: note, type: 'sine', dur: 0.25, gain: 0.026, when: when + 0.11, dest: this.musicGain });
+    }
+    if (inBar % 2 === 0) {
+      this.noise({ dur: 0.03, gain: 0.012, freq: 7000, q: 2, when, dest: this.musicGain });
+    }
+  }
+}

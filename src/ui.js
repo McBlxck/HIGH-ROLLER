@@ -20,14 +20,14 @@ function cardElement(card, size = 'large') {
   return el;
 }
 
-function toast(text, variant = '') {
+function toast(text, variant = '', duration = 1400) {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const el = document.createElement('div');
   el.className = ['toast', variant].filter(Boolean).join(' ');
   el.textContent = text;
   container.append(el);
-  setTimeout(() => el.remove(), 1400);
+  setTimeout(() => el.remove(), duration + 100);
 }
 
 /* ------------------------------------------------------------

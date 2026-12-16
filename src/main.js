@@ -40,6 +40,9 @@
     btnHigher: $('#btn-higher'),
     btnLower: $('#btn-lower'),
     previewPass: $('#preview-pass'),
+    timerRow: $('#timer-row'),
+    timerFill: $('#timer-fill'),
+    timerText: $('#timer-text'),
     accountChip: $('#account-chip'),
     accountName: $('#account-name'),
     authOverlay: $('#overlay-auth'),
@@ -47,6 +50,8 @@
     authError: $('#auth-error'),
     leaderboardList: $('#leaderboard-list'),
     leaderboardNote: $('#leaderboard-note'),
+    achievementsGrid: $('#achievements-grid'),
+    achievementsProgress: $('#achievements-progress'),
     feedbackOverlay: $('#overlay-feedback'),
     overlays: {
       pause: $('#overlay-pause'),
@@ -62,6 +67,13 @@
   let runId = 0;
   let hypeLevel = 0;
   let emberTimer = null;
+
+  const DECISION_SECONDS = 5;
+  let timerRaf = null;
+  let timerDeadline = 0;
+  let timerActive = false;
+  let timerLastFrame = 0;
+  let timerLastTick = DECISION_SECONDS;
 
   const HYPE_TIERS = [
     { min: 2, level: 1, label: null },
@@ -90,6 +102,7 @@
     paused = false;
     setLocked(false);
     setHype(0);
+    stopDecisionTimer();
     hideOverlays();
     showScreen('screen-menu');
     els.difficultyPanel.classList.add('hidden');
@@ -368,6 +381,59 @@
     showScreen('screen-menu');
   });
 
+  /* ---------- achievements ---------- */
+  function renderAchievements() {
+    const unlocked = Achievements.unlocked();
+    els.achievementsGrid.innerHTML = Achievements.list
+      .map(
+        (a) => `
+        <div class="achievement ${unlocked[a.id] ? 'is-unlocked' : 'is-locked'}">
+          <div class="achievement-icon">${a.icon}</div>
+          <div class="achievement-body">
+            <div class="achievement-title">${a.title}</div>
+            <div class="achievement-desc">${a.desc}</div>
+          </div>
+          <div class="achievement-state">${unlocked[a.id] ? 'UNLOCKED' : 'LOCKED'}</div>
+        </div>`,
+      )
+      .join('');
+    const count = Achievements.list.filter((a) => unlocked[a.id]).length;
+    els.achievementsProgress.textContent = `${count} / ${Achievements.list.length} unlocked`;
+  }
+
+  $('#btn-achievements').addEventListener('click', () => {
+    audio.click();
+    renderAchievements();
+    showScreen('screen-achievements');
+  });
+
+  $('#btn-achievements-back').addEventListener('click', () => {
+    audio.click();
+    showScreen('screen-menu');
+  });
+
+  function notifyAchievements(defs) {
+    defs.forEach((def, i) => {
+      setTimeout(() => {
+        toast(`ACHIEVEMENT · ${def.title}`, 'achievement', 2600);
+        audio.achievement();
+      }, i * 500);
+    });
+  }
+
+  function checkRunAchievements() {
+    if (!game) return;
+    const ids = [];
+    if (game.streak >= 5) ids.push('streak_5');
+    if (game.streak >= 10) ids.push('streak_10');
+    if (game.streak >= 15) ids.push('streak_15');
+    if (game.streak >= 50) ids.push('streak_50');
+    if (game.peakPot >= 2000) ids.push('pot_2000');
+    if (game.bankroll >= game.quota && game.cashouts === 1) ids.push(`single_${game.difficulty.key}`);
+    const fresh = Achievements.unlock(ids);
+    if (fresh.length) notifyAchievements(fresh);
+  }
+
   function setScoreStatus(text) {
     $('#win-score-status').textContent = text;
     $('#lose-score-status').textContent = text;
@@ -474,6 +540,7 @@
     updateHud();
     updateStreak(false);
     updatePreviews();
+    startDecisionTimer();
     return true;
   }
 
@@ -571,6 +638,83 @@
     els.table.classList.add('shake');
   }
 
+  /* ============================================================
+     Decision timer (5s per card)
+     ============================================================ */
+  function startDecisionTimer() {
+    if (!game || !game.roundActive) return;
+    stopDecisionTimer();
+    timerActive = true;
+    timerLastTick = DECISION_SECONDS;
+    timerDeadline = performance.now() + DECISION_SECONDS * 1000;
+    timerLastFrame = performance.now();
+    els.timerRow.classList.add('is-running');
+    timerRaf = requestAnimationFrame(tickTimer);
+  }
+
+  function stopDecisionTimer() {
+    timerActive = false;
+    if (timerRaf) cancelAnimationFrame(timerRaf);
+    timerRaf = null;
+    els.timerRow.classList.remove('is-running', 'is-danger');
+    els.timerFill.style.width = '0%';
+    els.timerText.textContent = DECISION_SECONDS.toFixed(1);
+  }
+
+  function tickTimer(now) {
+    if (!timerActive) return;
+    const delta = now - timerLastFrame;
+    timerLastFrame = now;
+
+    /* Freeze while animations, overlays or a hidden tab hold the game. */
+    const blocked = locked || paused || anyOverlayOpen() || !game || !game.roundActive;
+    if (blocked || delta > 250) {
+      timerDeadline += delta;
+      timerRaf = requestAnimationFrame(tickTimer);
+      return;
+    }
+
+    const remaining = Math.max(0, timerDeadline - now);
+    const ratio = remaining / (DECISION_SECONDS * 1000);
+    els.timerFill.style.width = `${ratio * 100}%`;
+    els.timerText.textContent = (remaining / 1000).toFixed(1);
+    els.timerRow.classList.toggle('is-danger', ratio <= 0.4);
+
+    const sec = Math.ceil(remaining / 1000);
+    if (sec < timerLastTick) {
+      timerLastTick = sec;
+      if (sec >= 1) audio.tick(Math.max(0, Math.min(1, (3 - sec) / 2)));
+    }
+
+    if (remaining <= 0) {
+      stopDecisionTimer();
+      handleTimeout();
+      return;
+    }
+    timerRaf = requestAnimationFrame(tickTimer);
+  }
+
+  async function handleTimeout() {
+    if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
+    const myRun = runId;
+    setLocked(true);
+    audio.timeUp();
+    const res = game.timeout();
+    if (!res) {
+      setLocked(false);
+      return;
+    }
+    shakeTable();
+    toast("TIME'S UP", 'lose');
+    updateHud();
+    updateStreak(false);
+    updatePreviews();
+    await wait(900);
+    if (myRun !== runId) return;
+    const ok = startRound();
+    if (ok) setLocked(false);
+  }
+
   function showGainPopup(text) {
     const el = document.createElement('div');
     el.className = 'gain-popup';
@@ -598,6 +742,7 @@
     if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
     if (!game.preview(direction).possible) return;
 
+    stopDecisionTimer();
     const myRun = runId;
     setLocked(true);
     audio.flip();
@@ -627,9 +772,11 @@
       updateHud();
       updateStreak(true);
       updatePreviews();
+      checkRunAchievements();
       const rect = els.cardStage.getBoundingClientRect();
       sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
       setLocked(false);
+      startDecisionTimer();
     } else if (res.outcome === 'push') {
       audio.push();
       toast('PUSH', 'push');
@@ -640,6 +787,7 @@
       updateHud();
       updatePreviews();
       setLocked(false);
+      startDecisionTimer();
     } else {
       audio.wrong();
       shakeTable();
@@ -659,6 +807,7 @@
   async function handlePass() {
     if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
 
+    stopDecisionTimer();
     const myRun = runId;
     setLocked(true);
     const res = game.cashOut();
@@ -693,6 +842,7 @@
 
   function showWin() {
     audio.win();
+    checkRunAchievements();
     confettiBurst(110);
     $('#win-difficulty').textContent = game.difficulty.label;
     fillStats($('#win-stats'));
@@ -725,6 +875,12 @@
     paused = false;
     els.overlays.pause.classList.add('hidden');
     audio.click();
+  });
+
+  $('#btn-restart').addEventListener('click', () => {
+    audio.click();
+    if (!game) return;
+    startRun(game.difficulty.key);
   });
 
   $('#btn-pause-settings').addEventListener('click', () => {

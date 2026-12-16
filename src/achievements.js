@@ -1,0 +1,54 @@
+/* ============================================================
+   HIGH ROLLER — achievements.js
+   Definitions + persistent unlock state (localStorage).
+   ============================================================ */
+
+const ACH_STORAGE_KEY = 'highroller.achievements.v1';
+
+const ACHIEVEMENTS = [
+  { id: 'streak_5', icon: '♣', title: 'Five in a Row', desc: 'Guess right 5 times in a row.' },
+  { id: 'streak_10', icon: '♦', title: 'Perfect Ten', desc: 'Guess right 10 times in a row.' },
+  { id: 'streak_15', icon: '♥', title: 'On a Heater', desc: 'Guess right 15 times in a row.' },
+  { id: 'streak_50', icon: '♠', title: 'Card Whisperer', desc: 'Guess right 50 times in a row.' },
+  { id: 'pot_2000', icon: '★', title: 'Big Spender', desc: 'Reach a pot worth $2,000.' },
+  { id: 'single_easy', icon: 'A', title: 'One and Done · Easy', desc: 'Win an Easy run with a single pot.' },
+  { id: 'single_normal', icon: 'A', title: 'One and Done · Normal', desc: 'Win a Normal run with a single pot.' },
+  { id: 'single_hard', icon: 'A', title: 'One and Done · Hard', desc: 'Win a Hard run with a single pot.' },
+];
+
+function achLoad() {
+  try {
+    return JSON.parse(localStorage.getItem(ACH_STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+const Achievements = {
+  list: ACHIEVEMENTS,
+
+  unlocked() {
+    return achLoad();
+  },
+
+  /* Unlocks the given ids, returns the newly unlocked definitions. */
+  unlock(ids) {
+    const unlocked = achLoad();
+    const fresh = [];
+    for (const id of ids) {
+      const def = ACHIEVEMENTS.find((a) => a.id === id);
+      if (def && !unlocked[id]) {
+        unlocked[id] = new Date().toISOString();
+        fresh.push(def);
+      }
+    }
+    if (fresh.length) {
+      try {
+        localStorage.setItem(ACH_STORAGE_KEY, JSON.stringify(unlocked));
+      } catch {
+        /* storage unavailable */
+      }
+    }
+    return fresh;
+  },
+};

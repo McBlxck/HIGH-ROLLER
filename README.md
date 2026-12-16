@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.5** by xMc Studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.7** by xMc Studios.
 
 ## Run
 
@@ -12,8 +12,11 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - The top card is face up. Guess **Higher** or **Lower** for the next card (2 is lowest, Ace is highest).
 - A correct guess raises your streak and the pot. The payout scales with the risk: guessing against the odds pays much more than a safe call.
 - A tie is a **push** – nothing happens, try again.
+- Each decision has a **5 second timer** with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it.
 - Reach the quota to win. If you can't pay the ante, you're bankrupt.
+- **Restart Run** in the pause menu resets the current run instantly.
+- **Achievements** (main menu) unlock for streaks, a $2,000 pot and single-pot wins per difficulty. They are stored locally in your browser.
 
 | Difficulty | Ante | Quota |
 | --- | --- | --- |

@@ -133,6 +133,28 @@ class AudioEngine {
     this.tone({ freq: 320, type: 'triangle', dur: 0.1, gain: 0.08, when: 0.14 });
   }
 
+  /* Countdown tick; urgency 0..1 raises pitch and volume. */
+  tick(urgency = 0) {
+    this.resume();
+    this.tone({ freq: 720 + urgency * 340, type: 'square', dur: 0.045, gain: 0.035 + urgency * 0.03 });
+    this.noise({ dur: 0.02, gain: 0.018, freq: 4200 });
+  }
+
+  timeUp() {
+    this.resume();
+    this.tone({ freq: 260, slideTo: 90, type: 'sawtooth', dur: 0.55, gain: 0.16 });
+    this.tone({ freq: 390, type: 'square', dur: 0.3, gain: 0.09, when: 0.06 });
+    this.noise({ dur: 0.4, gain: 0.08, freq: 600 });
+  }
+
+  achievement() {
+    this.resume();
+    [523, 659, 784, 1047].forEach((f, i) => {
+      this.tone({ freq: f, type: 'triangle', dur: 0.25, gain: 0.11, when: i * 0.09 });
+    });
+    this.tone({ freq: 1568, type: 'sine', dur: 0.4, gain: 0.06, when: 0.36 });
+  }
+
   cashout() {
     this.resume();
     [1047, 1319, 1568, 2093].forEach((f, i) => {

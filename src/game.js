@@ -63,6 +63,7 @@ class Game {
     this.streak = 0;
     this.bestStreak = 0;
     this.rounds = 0;
+    this.cashouts = 0;
     this.peakPot = 0;
     this.topCard = null;
     this.roundActive = false;
@@ -149,6 +150,7 @@ class Game {
   cashOut() {
     if (!this.roundActive) return null;
     const amount = this.pot;
+    this.cashouts += 1;
     this.bankroll += amount;
     this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
     this.pot = 0;
@@ -156,5 +158,16 @@ class Game {
     this.lastMultiplier = 1;
     this.roundActive = false;
     return { amount, bankroll: this.bankroll, won: this.bankroll >= this.quota };
+  }
+
+  /* Decision timer ran out: the round is lost. */
+  timeout() {
+    if (!this.roundActive) return null;
+    const lost = this.pot;
+    this.pot = 0;
+    this.streak = 0;
+    this.lastMultiplier = 1;
+    this.roundActive = false;
+    return { lost };
   }
 }

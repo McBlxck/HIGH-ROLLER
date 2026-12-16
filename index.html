@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.5</title>
+  <title>High Roller — Pre-Release V 0.7</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -31,6 +31,7 @@
         <nav class="menu-buttons" id="menu-buttons">
           <button class="btn btn-primary" id="btn-play">PLAY</button>
           <button class="btn btn-gold" id="btn-leaderboard">LEADERBOARD</button>
+          <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
           <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
         </nav>
 
@@ -43,7 +44,7 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.5</div>
+        <div>Pre-Release V 0.7</div>
       </footer>
     </section>
 
@@ -63,6 +64,16 @@
         <p class="leaderboard-note" id="leaderboard-note"></p>
 
         <button class="btn btn-secondary back-btn" id="btn-leaderboard-back">BACK</button>
+      </div>
+    </section>
+
+    <!-- ============ ACHIEVEMENTS ============ -->
+    <section id="screen-achievements" class="screen">
+      <div class="achievements-wrap">
+        <h2 class="screen-title">ACHIEVEMENTS</h2>
+        <p class="achievements-progress" id="achievements-progress">0 / 8 unlocked</p>
+        <div class="achievements-grid" id="achievements-grid"></div>
+        <button class="btn btn-secondary back-btn" id="btn-achievements-back">BACK</button>
       </div>
     </section>
 
@@ -165,6 +176,11 @@
             <div class="top-card-slot" id="top-card-slot"></div>
           </div>
 
+          <div class="timer-row" id="timer-row">
+            <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+            <span class="timer-text" id="timer-text">5.0</span>
+          </div>
+
           <div class="streak-zone">
             <span class="streak-label" id="streak-label">STREAK 0</span>
             <span class="mult-badge" id="mult-badge">×1</span>
@@ -192,6 +208,7 @@
     <div class="overlay-card">
       <h2 class="overlay-title">PAUSED</h2>
       <button class="btn btn-primary" id="btn-resume">RESUME</button>
+      <button class="btn btn-secondary" id="btn-restart">RESTART RUN</button>
       <button class="btn btn-secondary" id="btn-pause-settings">SETTINGS</button>
       <button class="btn btn-ghost" id="btn-quit">MAIN MENU</button>
     </div>
@@ -254,6 +271,7 @@
   <script src="src/audio.js"></script>
   <script src="src/supabase-config.js"></script>
   <script src="src/leaderboard.js"></script>
+  <script src="src/achievements.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

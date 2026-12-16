@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.10</title>
+  <title>High Roller — Pre-Release V 0.11</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -44,8 +44,10 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.10</div>
+        <div>Pre-Release V 0.11</div>
       </footer>
+
+      <button class="corner-btn bottom-right" id="btn-changelog">☰ CHANGELOG</button>
     </section>
 
     <!-- ============ LEADERBOARD ============ -->
@@ -74,6 +76,15 @@
         <p class="achievements-progress" id="achievements-progress">0 / 8 unlocked</p>
         <div class="achievements-grid" id="achievements-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-achievements-back">BACK</button>
+      </div>
+    </section>
+
+    <!-- ============ CHANGELOG ============ -->
+    <section id="screen-changelog" class="screen">
+      <div class="changelog-wrap">
+        <h2 class="screen-title">CHANGELOG</h2>
+        <div class="changelog-list" id="changelog-list"></div>
+        <button class="btn btn-secondary back-btn" id="btn-changelog-back">BACK</button>
       </div>
     </section>
 
@@ -342,6 +353,7 @@
   <script src="src/leaderboard.js"></script>
   <script src="src/achievements.js"></script>
   <script src="src/shop.js"></script>
+  <script src="src/changelog.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

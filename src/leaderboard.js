@@ -97,16 +97,30 @@ const Leaderboard = {
     return rows && rows[0];
   },
 
-  /* Top scores, highest first. difficulty: 'all' | 'easy' | 'normal' | 'hard' */
+  /* Top scores, best run per player. difficulty: 'all' | 'easy' | 'normal' | 'hard' */
   async top(difficulty = 'all', limit = 20) {
     const params = new URLSearchParams({
       select: 'id,username,score,difficulty,created_at',
       order: 'score.desc,created_at.asc',
-      limit: String(limit),
+      limit: '500',
     });
     if (difficulty !== 'all') params.set('difficulty', `eq.${difficulty}`);
     const rows = await sbRequest(`scores?${params.toString()}`);
-    return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows)) return [];
+
+    /* keep only each player's best run (case-insensitive name) */
+    const best = new Map();
+    for (const row of rows) {
+      const key = difficulty === 'all'
+        ? row.username.toLowerCase()
+        : `${row.username.toLowerCase()}::${row.difficulty}`;
+      const current = best.get(key);
+      if (!current || row.score > current.score) best.set(key, row);
+    }
+
+    return [...best.values()]
+      .sort((a, b) => b.score - a.score || new Date(a.created_at) - new Date(b.created_at))
+      .slice(0, limit);
   },
 
   /* Send feedback to the private feedback box (guests allowed). */

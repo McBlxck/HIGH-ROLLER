@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.10** by xMc Studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.11** by xMc Studios.
 
 ## Run
 
@@ -61,7 +61,7 @@ Players enter a display name (or play as guest – guest runs are not saved). Sc
 
 ```
 index.html · styles.css · README.md
-src/  deck.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · achievements.js · ui.js · main.js
+src/  deck.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · achievements.js · changelog.js · ui.js · main.js
 supabase/  schema.sql
 ```
 

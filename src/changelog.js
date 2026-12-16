@@ -1,0 +1,76 @@
+/* ============================================================
+   HIGH ROLLER — changelog.js
+   Newest version first. Every release gets an entry.
+   ============================================================ */
+
+const CHANGELOG = [
+  {
+    version: '0.11',
+    changes: [
+      'Changelog screen (bottom-right in the main menu) so you always know what is new.',
+      'Leaderboard now shows only your best run per player and difficulty.',
+    ],
+  },
+  {
+    version: '0.10',
+    changes: [
+      'One-use items with a 3-slot inventory: Peek, Double Down, Safety Net and Card Burner.',
+      'Deck reworked to 13 base cards (2–Ace); upgrades and burned cards change its composition.',
+      'Deck view from the table or the shop, including a burning animation when you destroy a card.',
+    ],
+  },
+  {
+    version: '0.9',
+    changes: [
+      'Roguelike stages: clear the quota, pay a 59% tax, shop for upgrades, then the ante and quota go up (×1.5).',
+      'Shop with permanent upgrades and rerolls.',
+    ],
+  },
+  {
+    version: '0.8',
+    changes: ['R hotkey for a quick run restart.'],
+  },
+  {
+    version: '0.7',
+    changes: [
+      'Restart Run button in the pause menu.',
+      'Achievements screen with 8 achievements and unlock notifications.',
+    ],
+  },
+  {
+    version: '0.6',
+    changes: [
+      '5-second decision timer per card with a ticking countdown sound.',
+      'Running out of time loses the round.',
+    ],
+  },
+  {
+    version: '0.5',
+    changes: ['Feedback button in the main and pause menu – stored in Supabase.'],
+  },
+  {
+    version: '0.4',
+    changes: ['Supabase integration for the global leaderboard.'],
+  },
+  {
+    version: '0.3',
+    changes: [
+      'Online scoreboard with player names, guest mode and a leaderboard screen.',
+      'Green Play button; Higher/Lower no longer show their payout.',
+    ],
+  },
+  {
+    version: '0.2',
+    changes: [
+      'CRT effect on by default.',
+      'Hype effects that escalate with your streak (glow, embers, milestone popups).',
+    ],
+  },
+  {
+    version: '0.1',
+    changes: [
+      'Initial pre-release: Higher/Lower core loop with ante, pot and bankroll, quotas per difficulty.',
+      'Main menu, settings (audio, display), Balatro-inspired visuals and synthesized sound.',
+    ],
+  },
+];

@@ -60,6 +60,7 @@
     leaderboardNote: $('#leaderboard-note'),
     achievementsGrid: $('#achievements-grid'),
     achievementsProgress: $('#achievements-progress'),
+    changelogList: $('#changelog-list'),
     feedbackOverlay: $('#overlay-feedback'),
     overlays: {
       pause: $('#overlay-pause'),
@@ -367,7 +368,7 @@
           .join('');
       }
       els.leaderboardNote.textContent = Leaderboard.online
-        ? 'Global leaderboard · scores are shared with every player.'
+        ? 'Global leaderboard · one best run per player.'
         : 'Supabase is not configured.';
     } catch (err) {
       els.leaderboardList.innerHTML = `<li class="leaderboard-empty">Could not load scores: ${escapeHtml(err.message)}</li>`;
@@ -423,6 +424,33 @@
   });
 
   $('#btn-achievements-back').addEventListener('click', () => {
+    audio.click();
+    showScreen('screen-menu');
+  });
+
+  /* ---------- changelog ---------- */
+  function renderChangelog() {
+    els.changelogList.innerHTML = CHANGELOG.map(
+      (entry, i) => `
+        <div class="changelog-entry ${i === 0 ? 'is-current' : ''}">
+          <div class="changelog-head">
+            <span class="changelog-version">V ${escapeHtml(entry.version)}</span>
+            ${i === 0 ? '<span class="changelog-current">CURRENT</span>' : ''}
+          </div>
+          <ul class="changelog-changes">
+            ${entry.changes.map((change) => `<li>${escapeHtml(change)}</li>`).join('')}
+          </ul>
+        </div>`,
+    ).join('');
+  }
+
+  $('#btn-changelog').addEventListener('click', () => {
+    audio.click();
+    renderChangelog();
+    showScreen('screen-changelog');
+  });
+
+  $('#btn-changelog-back').addEventListener('click', () => {
     audio.click();
     showScreen('screen-menu');
   });

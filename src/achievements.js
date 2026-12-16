@@ -11,9 +11,9 @@ const ACHIEVEMENTS = [
   { id: 'streak_15', icon: '♥', title: 'On a Heater', desc: 'Guess right 15 times in a row.' },
   { id: 'streak_50', icon: '♠', title: 'Card Whisperer', desc: 'Guess right 50 times in a row.' },
   { id: 'pot_2000', icon: '★', title: 'Big Spender', desc: 'Reach a pot worth $2,000.' },
-  { id: 'single_easy', icon: 'A', title: 'One and Done · Easy', desc: 'Win an Easy run with a single pot.' },
-  { id: 'single_normal', icon: 'A', title: 'One and Done · Normal', desc: 'Win a Normal run with a single pot.' },
-  { id: 'single_hard', icon: 'A', title: 'One and Done · Hard', desc: 'Win a Hard run with a single pot.' },
+  { id: 'single_easy', icon: 'A', title: 'One and Done · Easy', desc: 'Clear an Easy stage with a single pot.' },
+  { id: 'single_normal', icon: 'A', title: 'One and Done · Normal', desc: 'Clear a Normal stage with a single pot.' },
+  { id: 'single_hard', icon: 'A', title: 'One and Done · Hard', desc: 'Clear a Hard stage with a single pot.' },
 ];
 
 function achLoad() {

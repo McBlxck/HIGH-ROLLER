@@ -1,6 +1,7 @@
 /* ============================================================
    HIGH ROLLER — deck.js
    Standard 52-card deck, 2 (low) to Ace (high).
+   Supports extra copies of ranks (shop items).
    ============================================================ */
 
 const SUITS = [
@@ -26,6 +27,11 @@ const RANKS = [
   { value: 14, label: 'A' },
 ];
 
+function rankLabel(value) {
+  const rank = RANKS.find((r) => r.value === value);
+  return rank ? rank.label : String(value);
+}
+
 function createDeck() {
   const cards = [];
   for (const suit of SUITS) {
@@ -47,12 +53,42 @@ function shuffleCards(cards) {
 
 class Deck {
   constructor() {
-    this.drawPile = shuffleCards(createDeck());
+    this.extraRanks = {};
+    this.drawPile = shuffleCards(this.buildCards());
+  }
+
+  buildCards() {
+    const cards = createDeck();
+    for (const [rank, extra] of Object.entries(this.extraRanks)) {
+      const value = Number(rank);
+      for (let i = 0; i < extra; i += 1) {
+        cards.push({ rank: value, label: rankLabel(value), suit: SUITS[i % SUITS.length] });
+      }
+    }
+    return cards;
+  }
+
+  /* Shop items add extra copies of a rank into the live deck. */
+  addExtraRank(rank, count) {
+    this.extraRanks[rank] = (this.extraRanks[rank] || 0) + count;
+    for (let i = 0; i < count; i += 1) {
+      this.drawPile.push({
+        rank,
+        label: rankLabel(rank),
+        suit: SUITS[(this.extraRanks[rank] + i) % SUITS.length],
+      });
+    }
+    this.drawPile = shuffleCards(this.drawPile);
+  }
+
+  /* Effective number of copies of a rank (used for odds). */
+  countOf(rank) {
+    return 4 + (this.extraRanks[rank] || 0);
   }
 
   draw() {
     if (this.drawPile.length === 0) {
-      this.drawPile = shuffleCards(createDeck());
+      this.drawPile = shuffleCards(this.buildCards());
     }
     return this.drawPile.pop();
   }

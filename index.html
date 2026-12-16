@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.7</title>
+  <title>High Roller — Pre-Release V 0.9</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -44,7 +44,7 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.7</div>
+        <div>Pre-Release V 0.9</div>
       </footer>
     </section>
 
@@ -143,6 +143,10 @@
       <div class="game-wrap">
         <header class="hud">
           <div class="hud-block">
+            <span class="hud-label">STAGE</span>
+            <span class="hud-value" id="hud-stage">1</span>
+          </div>
+          <div class="hud-block">
             <span class="hud-label">BANKROLL</span>
             <span class="hud-value gold" id="hud-bankroll">$100</span>
           </div>
@@ -192,7 +196,7 @@
             <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span>LOWER</button>
           </div>
 
-          <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · Esc Pause</p>
+          <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · R Restart · Esc Pause</p>
 
           <div class="hype-glow" aria-hidden="true"></div>
         </main>
@@ -200,6 +204,30 @@
     </section>
 
     <div class="atmosphere" aria-hidden="true"></div>
+    <!-- ============ SHOP ============ -->
+    <section id="screen-shop" class="screen">
+      <div class="shop-wrap">
+        <header class="shop-header">
+          <div>
+            <h2 class="screen-title">SHOP</h2>
+            <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · next ante <span id="shop-next-ante">$15</span> · quota <span id="shop-next-quota">$750</span></p>
+          </div>
+          <div class="shop-balance">
+            <span>BALANCE</span>
+            <strong id="shop-balance">$0</strong>
+          </div>
+        </header>
+
+        <div class="shop-items" id="shop-items"></div>
+        <div class="shop-owned" id="shop-owned"></div>
+
+        <div class="shop-actions">
+          <button class="btn btn-ghost" id="btn-shop-reroll">REROLL</button>
+          <button class="btn btn-primary" id="btn-next-stage">NEXT STAGE</button>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- ============ OVERLAYS ============ -->
@@ -214,14 +242,30 @@
     </div>
   </div>
 
-  <div class="overlay hidden" id="overlay-win">
-    <div class="overlay-card">
-      <h2 class="overlay-title win-title">QUOTA REACHED</h2>
-      <p class="overlay-sub">You beat the <span id="win-difficulty">NORMAL</span> stakes.</p>
-      <div class="stats-grid" id="win-stats"></div>
-      <p class="score-status" id="win-score-status"></p>
-      <button class="btn btn-primary" id="btn-win-again">PLAY AGAIN</button>
-      <button class="btn btn-ghost" id="btn-win-menu">MAIN MENU</button>
+  <div class="overlay hidden" id="overlay-stage-clear">
+    <div class="overlay-card stage-clear-card">
+      <h2 class="overlay-title win-title">STAGE <span id="clear-stage">1</span> CLEARED</h2>
+      <p class="overlay-sub">The house takes its cut before the shop.</p>
+
+      <div class="settlement">
+        <div class="settlement-row">
+          <span>Bankroll</span>
+          <strong id="clear-before">$0</strong>
+        </div>
+        <div class="settlement-bar">
+          <div class="settlement-fill" id="clear-fill"></div>
+        </div>
+        <div class="settlement-row tax">
+          <span>Tax · 59%</span>
+          <strong id="clear-tax">−$0</strong>
+        </div>
+        <div class="settlement-row payout">
+          <span>Payout</span>
+          <strong id="clear-after">$0</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-enter-shop">ENTER SHOP</button>
     </div>
   </div>
 
@@ -272,6 +316,7 @@
   <script src="src/supabase-config.js"></script>
   <script src="src/leaderboard.js"></script>
   <script src="src/achievements.js"></script>
+  <script src="src/shop.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

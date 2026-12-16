@@ -1,6 +1,6 @@
 /* ============================================================
    HIGH ROLLER — game.js
-   Run state: bankroll, ante, pot, streak, quota.
+   Run state: bankroll, ante, pot, streak, quota, stages, shop buffs.
    ============================================================ */
 
 const DIFFICULTIES = {
@@ -33,18 +33,25 @@ const DIFFICULTIES = {
 /* index = current streak */
 const MULTIPLIERS = [1, 1.5, 2, 3, 4, 5, 7, 10, 15];
 
-/* Chance that the next card beats the current one (ties push, so they are
-   excluded). Based on a full deck: 4 cards per rank, current card removed. */
-function winChance(rank, direction) {
-  const higher = 4 * (14 - rank);
-  const lower = 4 * (rank - 2);
+/* Each cleared stage raises ante and quota by this factor. */
+const STAGE_GROWTH = 1.5;
+/* The house takes this cut of your bankroll between stages. */
+const TAX_RATE = 0.59;
+
+/* Chance the next card beats the current one (ties push, so excluded).
+   countOf(rank) returns how many copies of a rank are in play. */
+function winChance(rank, direction, countOf = () => 4) {
+  let higher = 0;
+  let lower = 0;
+  for (let r = rank + 1; r <= 14; r += 1) higher += countOf(r);
+  for (let r = 2; r < rank; r += 1) lower += countOf(r);
   const chosen = direction === 'higher' ? higher : lower;
   const opposite = direction === 'higher' ? lower : higher;
   if (chosen === 0) return 0;
   return chosen / (chosen + opposite);
 }
 
-/* Risky calls pay more, safe calls pay less. sqrt keeps the spread readable. */
+/* Risky calls pay more, safe calls pay less. sqrt keeps it readable. */
 function riskFactor(chance) {
   if (chance <= 0) return 0;
   const odds = Math.sqrt((1 - chance) / chance);
@@ -64,10 +71,26 @@ class Game {
     this.bestStreak = 0;
     this.rounds = 0;
     this.cashouts = 0;
+    this.stageCashouts = 0;
     this.peakPot = 0;
     this.topCard = null;
     this.roundActive = false;
     this.lastMultiplier = 1;
+
+    /* roguelike progression */
+    this.stage = 1;
+    this.multBonus = 0;
+    this.multFactor = 1;
+    this.flatGain = 0;
+    this.ownedItems = {};
+  }
+
+  countOf(rank) {
+    return this.deck.countOf(rank);
+  }
+
+  chanceFor(rank, direction) {
+    return winChance(rank, direction, (r) => this.countOf(r));
   }
 
   heatFor(streak) {
@@ -83,9 +106,11 @@ class Game {
     if (!this.roundActive || !this.topCard) {
       return { possible: false, chance: 0, gain: 0, total: this.pot };
     }
-    const chance = winChance(this.topCard.rank, direction);
+    const chance = this.chanceFor(this.topCard.rank, direction);
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
-    const gain = Math.round(this.ante * this.heatFor(this.streak + 1) * riskFactor(chance));
+    const heat = this.heatFor(this.streak + 1) + this.multBonus;
+    const gain =
+      Math.round(this.ante * heat * riskFactor(chance) * this.multFactor) + this.flatGain;
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
@@ -118,12 +143,12 @@ class Game {
     const correct = direction === 'higher' ? cmp > 0 : cmp < 0;
 
     if (correct) {
-      const chance = winChance(prevCard.rank, direction);
+      const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
-      const heat = this.heatFor(this.streak);
-      const multiplier = heat * riskFactor(chance);
-      const gain = Math.round(this.ante * multiplier);
+      const heat = this.heatFor(this.streak) + this.multBonus;
+      const multiplier = heat * riskFactor(chance) * this.multFactor;
+      const gain = Math.round(this.ante * multiplier) + this.flatGain;
       this.pot += gain;
       this.peakPot = Math.max(this.peakPot, this.pot);
       this.topCard = card;
@@ -151,6 +176,7 @@ class Game {
     if (!this.roundActive) return null;
     const amount = this.pot;
     this.cashouts += 1;
+    this.stageCashouts += 1;
     this.bankroll += amount;
     this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
     this.pot = 0;
@@ -169,5 +195,33 @@ class Game {
     this.lastMultiplier = 1;
     this.roundActive = false;
     return { lost };
+  }
+
+  /* 59% tax on the bankroll between stages. */
+  applyTax() {
+    const before = this.bankroll;
+    const tax = Math.round(before * TAX_RATE);
+    this.bankroll = before - tax;
+    return { before, tax, after: this.bankroll, rate: TAX_RATE };
+  }
+
+  advanceStage() {
+    this.stage += 1;
+    this.ante = Math.round(this.ante * STAGE_GROWTH);
+    this.quota = Math.round(this.quota * STAGE_GROWTH);
+    this.pot = 0;
+    this.streak = 0;
+    this.stageCashouts = 0;
+    this.lastMultiplier = 1;
+    this.roundActive = false;
+    return this.stage;
+  }
+
+  buyItem(item, price) {
+    if (this.bankroll < price) return false;
+    this.bankroll -= price;
+    this.ownedItems[item.id] = (this.ownedItems[item.id] || 0) + 1;
+    item.apply(this);
+    return true;
   }
 }

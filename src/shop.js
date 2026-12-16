@@ -1,0 +1,103 @@
+/* ============================================================
+   HIGH ROLLER — shop.js
+   Roguelike items bought between stages.
+   ============================================================ */
+
+const SHOP_ITEMS = [
+  {
+    id: 'loaded_dice',
+    icon: '+',
+    name: 'Loaded Dice',
+    desc: '+1 heat multiplier on every win.',
+    basePrice: 110,
+    max: 5,
+    apply(game) {
+      game.multBonus += 1;
+    },
+  },
+  {
+    id: 'golden_touch',
+    icon: '★',
+    name: 'Golden Touch',
+    desc: '×1.5 to your total multiplier.',
+    basePrice: 220,
+    max: 3,
+    apply(game) {
+      game.multFactor *= 1.5;
+    },
+  },
+  {
+    id: 'fat_stack',
+    icon: '$',
+    name: 'Fat Stack',
+    desc: '+$25 on every winning card.',
+    basePrice: 150,
+    max: 5,
+    apply(game) {
+      game.flatGain += 25;
+    },
+  },
+  {
+    id: 'ace_magnet',
+    icon: 'A',
+    name: 'Ace Magnet',
+    desc: '4 extra Aces in the deck.',
+    basePrice: 100,
+    max: 4,
+    apply(game) {
+      game.deck.addExtraRank(14, 4);
+    },
+  },
+  {
+    id: 'court_favor',
+    icon: 'KQ',
+    name: 'Court Favor',
+    desc: '4 extra Kings and Queens.',
+    basePrice: 130,
+    max: 3,
+    apply(game) {
+      game.deck.addExtraRank(13, 4);
+      game.deck.addExtraRank(12, 4);
+    },
+  },
+  {
+    id: 'high_bias',
+    icon: '▲',
+    name: 'High Bias',
+    desc: '2 extra cards of every rank 10+.',
+    basePrice: 180,
+    max: 3,
+    apply(game) {
+      for (let r = 10; r <= 14; r += 1) game.deck.addExtraRank(r, 2);
+    },
+  },
+  {
+    id: 'low_bias',
+    icon: '▼',
+    name: 'Low Bias',
+    desc: '2 extra cards of every rank 2–6.',
+    basePrice: 140,
+    max: 3,
+    apply(game) {
+      for (let r = 2; r <= 6; r += 1) game.deck.addExtraRank(r, 2);
+    },
+  },
+];
+
+function shopPrice(item, stage) {
+  return Math.round((item.basePrice * Math.pow(1.5, stage - 1)) / 5) * 5;
+}
+
+function shopRerollCost(stage) {
+  return Math.round((50 * Math.pow(1.5, stage - 1)) / 5) * 5;
+}
+
+function rollShopOffers(owned, count = 3) {
+  const pool = SHOP_ITEMS.filter((item) => (owned[item.id] || 0) < item.max);
+  const offers = [];
+  while (offers.length < count && pool.length) {
+    const index = Math.floor(Math.random() * pool.length);
+    offers.push(pool.splice(index, 1)[0]);
+  }
+  return offers;
+}

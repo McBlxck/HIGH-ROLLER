@@ -930,6 +930,7 @@
     const before = tax.before;
     const after = tax.after;
     $('#clear-stage').textContent = String(game.stage);
+    $('#clear-tax-label').textContent = `Tax · ${Math.round(tax.rate * 100)}%`;
     $('#clear-before').textContent = money(before);
     $('#clear-tax').textContent = '−$0';
     $('#clear-after').textContent = money(before);

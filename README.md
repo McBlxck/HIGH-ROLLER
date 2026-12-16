@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.11** by xMc Studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.12** by xMc Studios.
 
 ## Run
 
@@ -14,7 +14,7 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - A tie is a **push** – nothing happens, try again.
 - Each decision has a **5 second timer** with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it.
-- Reach the quota to clear a stage: the house takes a **59% tax** of your bankroll, then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (×1.5 per stage) and the next stage begins.
+- Reach the quota to clear a stage: the house takes a **49% tax** of your bankroll, then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (×1.5 per stage) and the next stage begins.
 - If you can't pay the ante, you're bankrupt and the run ends.
 - **Restart Run** in the pause menu (or `R`) resets the current run instantly.
 - **Achievements** (main menu) unlock for streaks, a $2,000 pot and single-pot stage clears per difficulty. They are stored locally in your browser.

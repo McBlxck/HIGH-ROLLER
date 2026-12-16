@@ -36,7 +36,7 @@ const MULTIPLIERS = [1, 1.5, 2, 3, 4, 5, 7, 10, 15];
 /* Each cleared stage raises ante and quota by this factor. */
 const STAGE_GROWTH = 1.5;
 /* The house takes this cut of your bankroll between stages. */
-const TAX_RATE = 0.59;
+const TAX_RATE = 0.49;
 
 /* Chance the next card beats the current one (ties push, so excluded).
    countOf(rank) returns how many copies of a rank are in play. */

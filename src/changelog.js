@@ -5,6 +5,12 @@
 
 const CHANGELOG = [
   {
+    version: '0.12',
+    changes: [
+      'Stage tax lowered from 59% to 49% – more of your winnings survive the house.',
+    ],
+  },
+  {
     version: '0.11',
     changes: [
       'Changelog screen (bottom-right in the main menu) so you always know what is new.',

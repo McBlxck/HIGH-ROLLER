@@ -40,7 +40,7 @@ const TAX_RATE = 0.59;
 
 /* Chance the next card beats the current one (ties push, so excluded).
    countOf(rank) returns how many copies of a rank are in play. */
-function winChance(rank, direction, countOf = () => 4) {
+function winChance(rank, direction, countOf = () => 1) {
   let higher = 0;
   let lower = 0;
   for (let r = rank + 1; r <= 14; r += 1) higher += countOf(r);
@@ -83,6 +83,9 @@ class Game {
     this.multFactor = 1;
     this.flatGain = 0;
     this.ownedItems = {};
+    this.inventory = [];
+    this.nextGainMultiplier = 1;
+    this.shieldActive = false;
   }
 
   countOf(rank) {
@@ -148,7 +151,11 @@ class Game {
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const heat = this.heatFor(this.streak) + this.multBonus;
       const multiplier = heat * riskFactor(chance) * this.multFactor;
-      const gain = Math.round(this.ante * multiplier) + this.flatGain;
+      let gain = Math.round(this.ante * multiplier) + this.flatGain;
+      if (this.nextGainMultiplier > 1) {
+        gain *= this.nextGainMultiplier;
+        this.nextGainMultiplier = 1;
+      }
       this.pot += gain;
       this.peakPot = Math.max(this.peakPot, this.pot);
       this.topCard = card;
@@ -163,6 +170,15 @@ class Game {
         heat,
         pot: this.pot,
       };
+    }
+
+    /* Safety Net: a wrong guess keeps the pot and the round continues. */
+    if (this.shieldActive) {
+      this.shieldActive = false;
+      this.streak = 0;
+      this.lastMultiplier = 1;
+      this.topCard = card;
+      return { outcome: 'shielded', card, prevCard, pot: this.pot };
     }
 
     const lost = this.pot;

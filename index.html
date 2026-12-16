@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.9</title>
+  <title>High Roller — Pre-Release V 0.10</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -44,7 +44,7 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.9</div>
+        <div>Pre-Release V 0.10</div>
       </footer>
     </section>
 
@@ -165,10 +165,12 @@
         </header>
 
         <main class="table" id="table">
+          <div class="inventory" id="inventory"></div>
+
           <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
 
           <div class="deck-zone">
-            <div class="deck-stack">
+            <div class="deck-stack" id="deck-stack" role="button" tabindex="0" title="View deck">
               <div class="card-back small"></div>
               <div class="card-back small"></div>
               <div class="card-back small"></div>
@@ -178,6 +180,7 @@
 
           <div class="card-stage" id="card-stage">
             <div class="top-card-slot" id="top-card-slot"></div>
+            <div class="peek-card hidden" id="peek-card"></div>
           </div>
 
           <div class="timer-row" id="timer-row">
@@ -188,6 +191,7 @@
           <div class="streak-zone">
             <span class="streak-label" id="streak-label">STREAK 0</span>
             <span class="mult-badge" id="mult-badge">×1</span>
+            <div class="buff-row" id="buff-row"></div>
           </div>
 
           <div class="action-row">
@@ -196,7 +200,7 @@
             <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span>LOWER</button>
           </div>
 
-          <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · R Restart · Esc Pause</p>
+          <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · 1–3 Items · R Restart · Esc Pause</p>
 
           <div class="hype-glow" aria-hidden="true"></div>
         </main>
@@ -216,9 +220,20 @@
             <span>BALANCE</span>
             <strong id="shop-balance">$0</strong>
           </div>
+          <div class="shop-side">
+            <div class="shop-balance">
+              <span>BALANCE</span>
+              <strong id="shop-balance">$0</strong>
+            </div>
+            <button class="btn btn-ghost small" id="btn-shop-deck">VIEW DECK</button>
+          </div>
         </header>
 
         <div class="shop-items" id="shop-items"></div>
+
+        <h3 class="shop-section-title">CONSUMABLES</h3>
+        <div class="shop-items shop-consumables" id="shop-consumables"></div>
+
         <div class="shop-owned" id="shop-owned"></div>
 
         <div class="shop-actions">
@@ -304,6 +319,16 @@
       <p class="auth-error" id="feedback-status"></p>
       <button class="btn btn-primary" id="btn-feedback-send">SEND</button>
       <button class="btn btn-ghost" id="btn-feedback-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ DECK VIEW ============ -->
+  <div class="overlay hidden" id="overlay-deck">
+    <div class="overlay-card deck-card">
+      <h2 class="overlay-title" id="deck-title">YOUR DECK</h2>
+      <p class="overlay-sub" id="deck-sub">13 cards</p>
+      <div class="deck-grid" id="deck-grid"></div>
+      <button class="btn btn-ghost" id="btn-deck-close">CLOSE</button>
     </div>
   </div>
 

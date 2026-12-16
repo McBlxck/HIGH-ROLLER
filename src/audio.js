@@ -155,6 +155,18 @@ class AudioEngine {
     this.tone({ freq: 1568, type: 'sine', dur: 0.4, gain: 0.06, when: 0.36 });
   }
 
+  useItem() {
+    this.resume();
+    this.tone({ freq: 520, type: 'triangle', dur: 0.08, gain: 0.08 });
+    this.tone({ freq: 780, type: 'triangle', dur: 0.12, gain: 0.08, when: 0.06 });
+  }
+
+  burn() {
+    this.resume();
+    this.noise({ dur: 0.5, gain: 0.14, freq: 900, q: 0.6 });
+    this.tone({ freq: 200, slideTo: 60, type: 'sawtooth', dur: 0.5, gain: 0.08 });
+  }
+
   cashout() {
     this.resume();
     [1047, 1319, 1568, 2093].forEach((f, i) => {

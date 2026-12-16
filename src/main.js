@@ -44,6 +44,13 @@
     timerFill: $('#timer-fill'),
     timerText: $('#timer-text'),
     stage: $('#hud-stage'),
+    inventory: $('#inventory'),
+    buffRow: $('#buff-row'),
+    peekCard: $('#peek-card'),
+    shopConsumables: $('#shop-consumables'),
+    deckTitle: $('#deck-title'),
+    deckSub: $('#deck-sub'),
+    deckGrid: $('#deck-grid'),
     accountChip: $('#account-chip'),
     accountName: $('#account-name'),
     authOverlay: $('#overlay-auth'),
@@ -58,6 +65,7 @@
       pause: $('#overlay-pause'),
       stageClear: $('#overlay-stage-clear'),
       lose: $('#overlay-lose'),
+      deck: $('#overlay-deck'),
     },
   };
 
@@ -70,6 +78,10 @@
   let emberTimer = null;
   let shopOffers = [];
   let shopSold = new Set();
+  let consumableOffers = [];
+  let consumableSold = new Set();
+  let deckViewMode = 'view';
+  let deckViewBurnSlot = null;
 
   const DECISION_SECONDS = 5;
   let timerRaf = null;
@@ -519,6 +531,10 @@
         updateStreak(false);
         updatePreviews();
       },
+      inventory: () => {
+        renderInventory();
+        renderBuffs();
+      },
     };
     setLocked(false);
     paused = false;
@@ -544,6 +560,9 @@
     updateHud();
     updateStreak(false);
     updatePreviews();
+    clearPeek();
+    renderInventory();
+    renderBuffs();
     startDecisionTimer();
     return true;
   }
@@ -748,6 +767,7 @@
     if (!game.preview(direction).possible) return;
 
     stopDecisionTimer();
+    clearPeek();
     const myRun = runId;
     setLocked(true);
     audio.flip();
@@ -778,6 +798,7 @@
       updateStreak(true);
       updatePreviews();
       checkRunAchievements();
+      renderBuffs();
       const rect = els.cardStage.getBoundingClientRect();
       sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
       setLocked(false);
@@ -791,6 +812,17 @@
       wrap.remove();
       updateHud();
       updatePreviews();
+      setLocked(false);
+      startDecisionTimer();
+    } else if (res.outcome === 'shielded') {
+      audio.push();
+      toast('SAFETY NET USED', 'push');
+      els.topCardSlot.innerHTML = '';
+      els.topCardSlot.append(cardElement(game.topCard));
+      wrap.remove();
+      updateHud();
+      updatePreviews();
+      renderBuffs();
       setLocked(false);
       startDecisionTimer();
     } else {
@@ -813,6 +845,7 @@
     if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
 
     stopDecisionTimer();
+    clearPeek();
     const myRun = runId;
     setLocked(true);
     const res = game.cashOut();
@@ -903,6 +936,8 @@
   function openShop() {
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
+    consumableSold = new Set();
+    consumableOffers = rollConsumableOffers();
     renderShop();
     showScreen('screen-shop');
   }
@@ -952,6 +987,29 @@
           })
           .join('')
       : '<span class="owned-empty">No items yet – your buffs will show up here.</span>';
+
+    els.shopConsumables.innerHTML = consumableOffers
+      .map((item) => {
+        const price = shopPrice(item, game.stage);
+        const sold = consumableSold.has(item.id);
+        const full = game.inventory.length >= INVENTORY_MAX;
+        const affordable = game.bankroll >= price;
+        const label = sold ? 'SOLD' : full ? 'FULL' : `BUY ${money(price)}`;
+        return `
+          <div class="shop-item ${sold ? 'is-sold' : ''}">
+            <div class="shop-item-icon">${item.icon}</div>
+            <div class="shop-item-body">
+              <div class="shop-item-name">${item.name}</div>
+              <div class="shop-item-desc">${item.desc}</div>
+            </div>
+            <button class="btn btn-gold shop-buy" data-consumable="${item.id}" ${sold || full || !affordable ? 'disabled' : ''}>${label}</button>
+          </div>`;
+      })
+      .join('');
+
+    $$('#shop-consumables .shop-buy').forEach((btn) => {
+      btn.addEventListener('click', () => buyConsumable(btn.dataset.consumable));
+    });
   }
 
   function buyShopItem(id) {
@@ -972,6 +1030,8 @@
     game.bankroll -= cost;
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
+    consumableSold = new Set();
+    consumableOffers = rollConsumableOffers();
     audio.click();
     updateHud();
     renderShop();
@@ -992,6 +1052,166 @@
     audio.click();
     els.overlays.stageClear.classList.add('hidden');
     openShop();
+  });
+
+  function buyConsumable(id) {
+    const item = consumableOffers.find((c) => c.id === id);
+    if (!item || consumableSold.has(id)) return;
+    if (game.inventory.length >= INVENTORY_MAX) {
+      toast('Inventory full', 'lose');
+      return;
+    }
+    const price = shopPrice(item, game.stage);
+    if (game.bankroll < price) return;
+    game.bankroll -= price;
+    game.inventory.push(id);
+    consumableSold.add(id);
+    audio.cashout();
+    toast(`${item.name} added to inventory`, 'win');
+    updateHud();
+    renderShop();
+  }
+
+  /* ============================================================
+     Inventory (one-use items) & deck view
+     ============================================================ */
+  function renderInventory() {
+    if (!game) return;
+    els.inventory.innerHTML = Array.from({ length: INVENTORY_MAX }, (_, i) => {
+      const id = game.inventory[i];
+      const def = id ? CONSUMABLES.find((c) => c.id === id) : null;
+      return `
+        <button class="inv-slot ${def ? 'is-filled' : ''}" data-slot="${i}" ${def ? `title="${def.name} – ${def.desc}"` : 'disabled'}>
+          <span class="inv-icon">${def ? def.icon : '·'}</span>
+          <span class="inv-name">${def ? def.name : ''}</span>
+        </button>`;
+    }).join('');
+
+    els.inventory.querySelectorAll('.inv-slot.is-filled').forEach((btn) => {
+      btn.addEventListener('click', () => useInventoryItem(Number(btn.dataset.slot)));
+    });
+  }
+
+  function renderBuffs() {
+    if (!game) return;
+    const chips = [];
+    if (game.nextGainMultiplier > 1) chips.push('<span class="buff-chip double">×2 NEXT WIN</span>');
+    if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
+    els.buffRow.innerHTML = chips.join('');
+  }
+
+  function clearPeek() {
+    els.peekCard.classList.add('hidden');
+    els.peekCard.innerHTML = '';
+  }
+
+  function showPeek(card) {
+    els.peekCard.innerHTML = '';
+    els.peekCard.append(cardElement(card, 'medium'));
+    els.peekCard.classList.remove('hidden');
+  }
+
+  function useInventoryItem(slot) {
+    if (!game || locked || paused || anyOverlayOpen() || !game.roundActive) return;
+    const id = game.inventory[slot];
+    if (!id) return;
+
+    if (id === 'burner') {
+      openDeckView({ mode: 'burn', slot });
+      return;
+    }
+
+    game.inventory.splice(slot, 1);
+    audio.useItem();
+
+    if (id === 'peek') {
+      const card = game.deck.peek();
+      if (card) showPeek(card);
+      toast('NEXT CARD REVEALED', 'push');
+    } else if (id === 'double') {
+      game.nextGainMultiplier = 2;
+      toast('DOUBLE DOWN ARMED', 'win');
+    } else if (id === 'shield') {
+      game.shieldActive = true;
+      toast('SAFETY NET ARMED', 'win');
+    }
+
+    renderInventory();
+    renderBuffs();
+  }
+
+  function openDeckView({ mode = 'view', slot = null } = {}) {
+    deckViewMode = mode;
+    deckViewBurnSlot = slot;
+    els.overlays.deck.classList.toggle('burn-mode', mode === 'burn');
+    renderDeckView();
+    els.overlays.deck.classList.remove('hidden');
+  }
+
+  function closeDeckView() {
+    els.overlays.deck.classList.add('hidden');
+    els.overlays.deck.classList.remove('burn-mode');
+    deckViewMode = 'view';
+    deckViewBurnSlot = null;
+  }
+
+  function renderDeckView() {
+    if (!game) return;
+    let total = 0;
+    for (let rank = 2; rank <= 14; rank += 1) total += game.deck.countOf(rank);
+    const burning = deckViewMode === 'burn';
+    els.deckTitle.textContent = burning ? 'BURN A CARD' : 'YOUR DECK';
+    els.deckSub.textContent = `${total} cards${burning ? ' · pick one to destroy' : ''} · ${game.deck.remaining} left in the pile`;
+
+    els.deckGrid.innerHTML = '';
+    for (let rank = 2; rank <= 14; rank += 1) {
+      const copies = game.deck.countOf(rank);
+      for (let i = 0; i < copies; i += 1) {
+        const cell = document.createElement('div');
+        cell.className = 'deck-cell';
+        cell.dataset.rank = String(rank);
+        cell.append(cardElement({ rank, label: rankLabel(rank), suit: SUITS[i % SUITS.length] }, 'small'));
+        if (burning) cell.addEventListener('click', () => burnDeckCard(rank, cell));
+        els.deckGrid.append(cell);
+      }
+    }
+  }
+
+  async function burnDeckCard(rank, cell) {
+    if (cell.classList.contains('burning')) return;
+    cell.classList.add('burning');
+    const rect = cell.getBoundingClientRect();
+    emberBurst(26, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+    audio.burn();
+    game.deck.burnRank(rank);
+
+    if (deckViewBurnSlot !== null && game.inventory[deckViewBurnSlot] === 'burner') {
+      game.inventory.splice(deckViewBurnSlot, 1);
+      renderInventory();
+    }
+
+    await wait(800);
+    closeDeckView();
+    toast(`${rankLabel(rank)} burned`, 'win');
+    updateHud();
+    updatePreviews();
+  }
+
+  $('#deck-stack').addEventListener('click', () => {
+    if (!game) return;
+    audio.click();
+    openDeckView();
+  });
+
+  $('#btn-shop-deck').addEventListener('click', () => {
+    if (!game) return;
+    audio.click();
+    openDeckView();
+  });
+
+  $('#btn-deck-close').addEventListener('click', () => {
+    audio.click();
+    closeDeckView();
   });
 
   function togglePause() {
@@ -1057,6 +1277,10 @@
         closeFeedback();
         return;
       }
+      if (!els.overlays.deck.classList.contains('hidden')) {
+        closeDeckView();
+        return;
+      }
       if (typing) return;
       if ($('#screen-game').classList.contains('is-active')) togglePause();
       return;
@@ -1081,6 +1305,9 @@
       e.preventDefault();
       audio.click();
       restartRun();
+    } else if (key === '1' || key === '2' || key === '3') {
+      e.preventDefault();
+      useInventoryItem(Number(key) - 1);
     }
   });
 

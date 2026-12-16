@@ -1,6 +1,6 @@
 /* ============================================================
    HIGH ROLLER — shop.js
-   Roguelike items bought between stages.
+   Permanent upgrades and one-use consumables bought between stages.
    ============================================================ */
 
 const SHOP_ITEMS = [
@@ -41,48 +41,82 @@ const SHOP_ITEMS = [
     id: 'ace_magnet',
     icon: 'A',
     name: 'Ace Magnet',
-    desc: '4 extra Aces in the deck.',
+    desc: '3 extra Aces in the deck.',
     basePrice: 100,
     max: 4,
     apply(game) {
-      game.deck.addExtraRank(14, 4);
+      game.deck.addExtraRank(14, 3);
     },
   },
   {
     id: 'court_favor',
     icon: 'KQ',
     name: 'Court Favor',
-    desc: '4 extra Kings and Queens.',
+    desc: '1 extra King and Queen.',
     basePrice: 130,
     max: 3,
     apply(game) {
-      game.deck.addExtraRank(13, 4);
-      game.deck.addExtraRank(12, 4);
+      game.deck.addExtraRank(13, 1);
+      game.deck.addExtraRank(12, 1);
     },
   },
   {
     id: 'high_bias',
     icon: '▲',
     name: 'High Bias',
-    desc: '2 extra cards of every rank 10+.',
+    desc: '1 extra card of every rank 10+.',
     basePrice: 180,
     max: 3,
     apply(game) {
-      for (let r = 10; r <= 14; r += 1) game.deck.addExtraRank(r, 2);
+      for (let r = 10; r <= 14; r += 1) game.deck.addExtraRank(r, 1);
     },
   },
   {
     id: 'low_bias',
     icon: '▼',
     name: 'Low Bias',
-    desc: '2 extra cards of every rank 2–6.',
+    desc: '1 extra card of every rank 2–6.',
     basePrice: 140,
     max: 3,
     apply(game) {
-      for (let r = 2; r <= 6; r += 1) game.deck.addExtraRank(r, 2);
+      for (let r = 2; r <= 6; r += 1) game.deck.addExtraRank(r, 1);
     },
   },
 ];
+
+/* One-use items: bought in the shop, stored in the 3-slot inventory. */
+const CONSUMABLES = [
+  {
+    id: 'peek',
+    icon: '◉',
+    name: 'Peek',
+    desc: 'Reveal the next card. You still have to call it.',
+    basePrice: 45,
+  },
+  {
+    id: 'double',
+    icon: '×2',
+    name: 'Double Down',
+    desc: 'Your next correct guess pays double.',
+    basePrice: 60,
+  },
+  {
+    id: 'shield',
+    icon: '◈',
+    name: 'Safety Net',
+    desc: 'Your next wrong guess keeps the pot.',
+    basePrice: 70,
+  },
+  {
+    id: 'burner',
+    icon: '✹',
+    name: 'Card Burner',
+    desc: 'Destroy a card from your deck.',
+    basePrice: 80,
+  },
+];
+
+const INVENTORY_MAX = 3;
 
 function shopPrice(item, stage) {
   return Math.round((item.basePrice * Math.pow(1.5, stage - 1)) / 5) * 5;
@@ -94,6 +128,16 @@ function shopRerollCost(stage) {
 
 function rollShopOffers(owned, count = 3) {
   const pool = SHOP_ITEMS.filter((item) => (owned[item.id] || 0) < item.max);
+  const offers = [];
+  while (offers.length < count && pool.length) {
+    const index = Math.floor(Math.random() * pool.length);
+    offers.push(pool.splice(index, 1)[0]);
+  }
+  return offers;
+}
+
+function rollConsumableOffers(count = 3) {
+  const pool = [...CONSUMABLES];
   const offers = [];
   while (offers.length < count && pool.length) {
     const index = Math.floor(Math.random() * pool.length);

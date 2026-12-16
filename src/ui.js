@@ -99,12 +99,12 @@ function sparkBurst(x, y, count = 12, color = '#7dffb2') {
   ensureTick();
 }
 
-function emberBurst(count = 20) {
+function emberBurst(count = 20, origin = null) {
   const palette = ['#ffd76a', '#f4b942', '#ff9d4d', '#ff6b4a'];
   for (let i = 0; i < count; i += 1) {
     particles.push({
-      x: Math.random() * window.innerWidth,
-      y: window.innerHeight + 10 + Math.random() * 60,
+      x: origin ? origin.x + (Math.random() - 0.5) * 80 : Math.random() * window.innerWidth,
+      y: origin ? origin.y + (Math.random() - 0.5) * 60 : window.innerHeight + 10 + Math.random() * 60,
       vx: (Math.random() - 0.5) * 1.2,
       vy: -(1.2 + Math.random() * 2.4),
       g: -0.004,

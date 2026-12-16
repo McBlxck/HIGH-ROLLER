@@ -1,7 +1,7 @@
 /* ============================================================
    HIGH ROLLER — deck.js
-   Standard 52-card deck, 2 (low) to Ace (high).
-   Supports extra copies of ranks (shop items).
+   Rank deck: one card per rank (2 low … Ace high), plus extra
+   copies from shop items and minus destroyed cards.
    ============================================================ */
 
 const SUITS = [
@@ -32,16 +32,6 @@ function rankLabel(value) {
   return rank ? rank.label : String(value);
 }
 
-function createDeck() {
-  const cards = [];
-  for (const suit of SUITS) {
-    for (const rank of RANKS) {
-      cards.push({ rank: rank.value, label: rank.label, suit });
-    }
-  }
-  return cards;
-}
-
 function shuffleCards(cards) {
   const arr = [...cards];
   for (let i = arr.length - 1; i > 0; i -= 1) {
@@ -54,15 +44,21 @@ function shuffleCards(cards) {
 class Deck {
   constructor() {
     this.extraRanks = {};
+    this.burnedRanks = {};
     this.drawPile = shuffleCards(this.buildCards());
   }
 
+  /* Copies of a rank in the deck: 1 base + shop extras − burned. */
+  countOf(rank) {
+    return Math.max(0, 1 + (this.extraRanks[rank] || 0) - (this.burnedRanks[rank] || 0));
+  }
+
   buildCards() {
-    const cards = createDeck();
-    for (const [rank, extra] of Object.entries(this.extraRanks)) {
-      const value = Number(rank);
-      for (let i = 0; i < extra; i += 1) {
-        cards.push({ rank: value, label: rankLabel(value), suit: SUITS[i % SUITS.length] });
+    const cards = [];
+    for (const rank of RANKS) {
+      const copies = this.countOf(rank.value);
+      for (let i = 0; i < copies; i += 1) {
+        cards.push({ rank: rank.value, label: rank.label, suit: SUITS[i % SUITS.length] });
       }
     }
     return cards;
@@ -81,9 +77,19 @@ class Deck {
     this.drawPile = shuffleCards(this.drawPile);
   }
 
-  /* Effective number of copies of a rank (used for odds). */
-  countOf(rank) {
-    return 4 + (this.extraRanks[rank] || 0);
+  /* Card Burner: destroy one copy of a rank. */
+  burnRank(rank) {
+    if (this.countOf(rank) <= 0) return false;
+    this.burnedRanks[rank] = (this.burnedRanks[rank] || 0) + 1;
+    const index = this.drawPile.findIndex((c) => c.rank === rank);
+    if (index !== -1) this.drawPile.splice(index, 1);
+    return true;
+  }
+
+  /* Peek at the next card without drawing it. */
+  peek() {
+    if (this.drawPile.length === 0) this.drawPile = shuffleCards(this.buildCards());
+    return this.drawPile[this.drawPile.length - 1];
   }
 
   draw() {

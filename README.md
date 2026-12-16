@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.4** by xMc Studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.5** by xMc Studios.
 
 ## Run
 
@@ -41,8 +41,9 @@ What the schema does:
   - `INSERT` for everyone, but only with sane values (name 1–16 chars, score 0–1e9, valid difficulty)
   - no `UPDATE` / `DELETE` policies → entries are immutable for clients
 - grants the `anon` role only `select` + `insert`
+- creates `public.feedback` for the in-game feedback box: anyone may **insert**, nobody may read it via the game – read it yourself in **Table Editor → feedback** (or with the service role key on a trusted machine)
 
-Players enter a display name (or play as guest – guest runs are not saved). Scores are inserted at the end of a run and the board is re-fetched when it's opened or after a new entry.
+Players enter a display name (or play as guest – guest runs are not saved). Scores are inserted at the end of a run and the board is re-fetched when it's opened or after a new entry. Feedback is available from the main menu and the pause menu.
 
 > The publishable key in `src/supabase-config.js` is public by design. **Never** put the `service_role` / secret key in the frontend.
 
@@ -54,4 +55,4 @@ src/  deck.js · game.js · settings.js · audio.js · supabase-config.js · lea
 supabase/  schema.sql
 ```
 
-All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change
+All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.

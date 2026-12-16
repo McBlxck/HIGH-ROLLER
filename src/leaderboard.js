@@ -108,4 +108,17 @@ const Leaderboard = {
     const rows = await sbRequest(`scores?${params.toString()}`);
     return Array.isArray(rows) ? rows : [];
   },
+
+  /* Send feedback to the private feedback box (guests allowed). */
+  async submitFeedback(message) {
+    const session = this.getSession();
+    const username = session && !session.guest ? session.username : 'Guest';
+    const text = String(message).trim().slice(0, 1000);
+    if (!text) throw new Error('Please write something first.');
+    await sbRequest('feedback', {
+      method: 'POST',
+      body: [{ username, message: text }],
+    });
+    return true;
+  },
 };

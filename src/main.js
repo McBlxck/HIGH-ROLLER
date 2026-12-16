@@ -47,6 +47,7 @@
     authError: $('#auth-error'),
     leaderboardList: $('#leaderboard-list'),
     leaderboardNote: $('#leaderboard-note'),
+    feedbackOverlay: $('#overlay-feedback'),
     overlays: {
       pause: $('#overlay-pause'),
       win: $('#overlay-win'),
@@ -392,6 +393,50 @@
     }
   }
 
+  /* ---------- feedback ---------- */
+  function openFeedback() {
+    $('#feedback-text').value = '';
+    const status = $('#feedback-status');
+    status.textContent = '';
+    status.classList.remove('is-success');
+    els.feedbackOverlay.classList.remove('hidden');
+    setTimeout(() => $('#feedback-text').focus(), 60);
+  }
+
+  function closeFeedback() {
+    els.feedbackOverlay.classList.add('hidden');
+  }
+
+  $('#btn-feedback-menu').addEventListener('click', openFeedback);
+  $('#btn-feedback-pause').addEventListener('click', openFeedback);
+  $('#btn-feedback-close').addEventListener('click', closeFeedback);
+
+  $('#btn-feedback-send').addEventListener('click', async () => {
+    const text = $('#feedback-text').value.trim();
+    const status = $('#feedback-status');
+    const sendBtn = $('#btn-feedback-send');
+    if (!text) {
+      status.textContent = 'Please write something first.';
+      status.classList.remove('is-success');
+      return;
+    }
+    sendBtn.disabled = true;
+    status.textContent = 'Sending…';
+    status.classList.remove('is-success');
+    try {
+      await Leaderboard.submitFeedback(text);
+      status.textContent = 'Thanks! Your feedback was sent.';
+      status.classList.add('is-success');
+      audio.cashout();
+      setTimeout(closeFeedback, 900);
+    } catch (err) {
+      status.textContent = `Could not send feedback: ${err.message}`;
+      audio.wrong();
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+
   /* ============================================================
      Game
      ============================================================ */
@@ -718,12 +763,19 @@
      ============================================================ */
   document.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    const typing = e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
 
     if (e.key === 'Escape') {
+      if (!els.feedbackOverlay.classList.contains('hidden')) {
+        closeFeedback();
+        return;
+      }
+      if (typing) return;
       if ($('#screen-game').classList.contains('is-active')) togglePause();
       return;
     }
 
+    if (typing) return;
     if (!$('#screen-game').classList.contains('is-active')) return;
 
     const key = e.key.toLowerCase();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.4</title>
+  <title>High Roller — Pre-Release V 0.5</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,6 +13,8 @@
   <div id="app">
     <!-- ============ MAIN MENU ============ -->
     <section id="screen-menu" class="screen is-active">
+      <button class="corner-btn" id="btn-feedback-menu">✎ FEEDBACK</button>
+
       <div class="account-chip is-guest" id="account-chip">
         <span class="account-name" id="account-name">GUEST</span>
         <button class="account-logout" id="btn-logout" title="Log out" aria-label="Log out">✕</button>
@@ -41,7 +43,7 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.4</div>
+        <div>Pre-Release V 0.5</div>
       </footer>
     </section>
 
@@ -186,6 +188,7 @@
 
   <!-- ============ OVERLAYS ============ -->
   <div class="overlay hidden" id="overlay-pause">
+    <button class="corner-btn" id="btn-feedback-pause">✎ FEEDBACK</button>
     <div class="overlay-card">
       <h2 class="overlay-title">PAUSED</h2>
       <button class="btn btn-primary" id="btn-resume">RESUME</button>
@@ -228,6 +231,18 @@
       <button class="btn btn-primary" id="btn-name-play">PLAY</button>
       <button class="btn btn-ghost" id="btn-guest">PLAY AS GUEST</button>
       <p class="auth-note">Guest scores are not saved to the leaderboard.</p>
+    </div>
+  </div>
+
+  <!-- ============ FEEDBACK ============ -->
+  <div class="overlay hidden" id="overlay-feedback">
+    <div class="overlay-card feedback-card">
+      <h2 class="overlay-title">FEEDBACK</h2>
+      <p class="overlay-sub">Bugs, ideas, anything – tell us what you think.</p>
+      <textarea class="text-input feedback-text" id="feedback-text" rows="5" maxlength="1000" placeholder="Your feedback…"></textarea>
+      <p class="auth-error" id="feedback-status"></p>
+      <button class="btn btn-primary" id="btn-feedback-send">SEND</button>
+      <button class="btn btn-ghost" id="btn-feedback-close">CLOSE</button>
     </div>
   </div>
 

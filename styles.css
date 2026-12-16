@@ -1152,6 +1152,40 @@ select {
 
 .account-logout:hover { background: rgba(255, 255, 255, 0.2); }
 
+.corner-btn {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  background: rgba(5, 14, 10, 0.55);
+  color: #b9cdbf;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.09s ease;
+}
+
+.corner-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cream);
+  transform: translateY(-1px);
+}
+
+.feedback-card { max-width: 480px; }
+
+.feedback-text {
+  resize: vertical;
+  min-height: 120px;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.auth-error.is-success { color: #7bd6a8; }
+
 .auth-card { max-width: 420px; }
 .auth-fields { display: flex; flex-direction: column; gap: 10px; margin: 6px 0; }
 

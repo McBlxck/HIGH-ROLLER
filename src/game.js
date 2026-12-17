@@ -111,6 +111,7 @@ class Game {
     this.nextGainMultiplier = 1;
     this.shieldActive = false;
     this.peekCharges = 0;
+    this.devAlwaysWin = false;
 
     /* house events (boss blinds) */
     this.houseEvent = null;
@@ -176,7 +177,9 @@ class Game {
     if (!this.roundActive) return null;
 
     const prevCard = this.topCard;
-    const card = this.deck.draw();
+    const card = this.devAlwaysWin
+      ? this.deck.drawFavorable(direction, prevCard.rank)
+      : this.deck.draw();
     const cmp = card.rank - prevCard.rank;
 
     /* Tie: normally a push. Tight House turns it into a wrong guess. */

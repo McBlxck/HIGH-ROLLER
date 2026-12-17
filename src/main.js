@@ -36,6 +36,12 @@
     quotaFill: $('#quota-fill'),
     streakLabel: $('#streak-label'),
     multBadge: $('#mult-badge'),
+    gameWrap: $('.game-wrap'),
+    devBadge: $('#dev-badge'),
+    devToggle: $('#btn-dev-toggle'),
+    devControls: $('#dev-controls'),
+    devAlwaysWin: $('#dev-always-win'),
+    devTimerOff: $('#dev-timer-off'),
     btnHigher: $('#btn-higher'),
     btnLower: $('#btn-lower'),
     previewPass: $('#preview-pass'),
@@ -91,6 +97,8 @@
   let consumableSold = new Set();
   let deckViewMode = 'view';
   let deckViewBurnSlot = null;
+  let devAlwaysWin = false;
+  let devTimerOff = false;
 
   const DECISION_SECONDS = 5;
   /* Small grace added when a one-use item is played, so it never feels like a trap. */
@@ -128,6 +136,7 @@
     paused = false;
     setLocked(false);
     setHype(0);
+    updatePotHeat();
     stopDecisionTimer();
     hideOverlays();
     showScreen('screen-menu');
@@ -273,6 +282,103 @@
       });
       audio.click();
     });
+  });
+
+  /* ---------- dev mode ---------- */
+  function devActive() {
+    return Boolean(settings.dev);
+  }
+
+  function syncDevUI() {
+    const on = devActive();
+    document.body.classList.toggle('dev-mode', on);
+    els.devBadge.classList.toggle('hidden', !on);
+    els.devControls.classList.toggle('hidden', !on);
+    els.devToggle.textContent = on ? 'DISABLE' : 'ENABLE';
+    setToggle(els.devAlwaysWin, devAlwaysWin);
+    setToggle(els.devTimerOff, devTimerOff);
+    Stats.suspended = on;
+    if (game) game.devAlwaysWin = on && devAlwaysWin;
+  }
+
+  function setDevMode(on) {
+    const hadTimerOff = devTimerOff;
+    settings.dev = on;
+    if (!on) {
+      devAlwaysWin = false;
+      devTimerOff = false;
+    }
+    saveSettings(settings);
+    syncDevUI();
+    if (!on && hadTimerOff && game && game.roundActive) startDecisionTimer();
+    audio.click();
+  }
+
+  els.devToggle.addEventListener('click', () => {
+    if (devActive()) {
+      setDevMode(false);
+      return;
+    }
+    audio.click();
+    $('#dev-password').value = '';
+    $('#dev-error').textContent = '';
+    $('#overlay-dev').classList.remove('hidden');
+    setTimeout(() => $('#dev-password').focus(), 60);
+  });
+
+  $('#btn-dev-confirm').addEventListener('click', () => {
+    if ($('#dev-password').value === 'highroller123') {
+      $('#overlay-dev').classList.add('hidden');
+      setDevMode(true);
+      audio.win();
+    } else {
+      $('#dev-error').textContent = 'Wrong password.';
+      audio.wrong();
+    }
+  });
+
+  $('#btn-dev-cancel').addEventListener('click', () => {
+    audio.click();
+    $('#overlay-dev').classList.add('hidden');
+  });
+
+  $('#dev-password').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('#btn-dev-confirm').click();
+  });
+
+  els.devAlwaysWin.addEventListener('click', () => {
+    devAlwaysWin = !devAlwaysWin;
+    setToggle(els.devAlwaysWin, devAlwaysWin);
+    if (game) game.devAlwaysWin = devActive() && devAlwaysWin;
+    audio.click();
+  });
+
+  els.devTimerOff.addEventListener('click', () => {
+    devTimerOff = !devTimerOff;
+    setToggle(els.devTimerOff, devTimerOff);
+    if (devTimerOff) stopDecisionTimer();
+    else if (game && game.roundActive) startDecisionTimer();
+    audio.click();
+  });
+
+  $('#dev-money').addEventListener('click', () => {
+    if (!game) {
+      toast('Start a run first.', 'push');
+      return;
+    }
+    game.bankroll += 1000;
+    updateHud();
+    audio.cashout();
+  });
+
+  $('#dev-quota').addEventListener('click', () => {
+    if (!game) {
+      toast('Start a run first.', 'push');
+      return;
+    }
+    game.bankroll = game.quota;
+    updateHud();
+    audio.cashout();
   });
 
   function openSettings(returnTo) {
@@ -542,7 +648,7 @@
   }
 
   function checkRunAchievements() {
-    if (!game) return;
+    if (!game || settings.dev) return;
     const ids = [];
     if (game.streak >= 5) ids.push('streak_5');
     if (game.streak >= 10) ids.push('streak_10');
@@ -564,6 +670,10 @@
 
   async function submitRunScore() {
     if (!game) return;
+    if (settings.dev) {
+      setScoreStatus('Dev mode – score not saved.');
+      return;
+    }
     const score = Math.round(game.peakBankroll);
     const difficulty = game.difficulty.key;
     if (!session || session.guest) {
@@ -662,6 +772,7 @@
     runId += 1;
     document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
     game = new Game(difficultyKey, new Deck());
+    game.devAlwaysWin = devActive() && devAlwaysWin;
     window.__game = game; /* debug hook */
     Stats.recordRun();
     window.__debug = {
@@ -719,6 +830,15 @@
     const pct = Math.min(100, (game.bankroll / game.quota) * 100);
     els.quotaFill.style.width = `${pct}%`;
     els.previewPass.textContent = money(game.pot);
+    updatePotHeat();
+  }
+
+  /* Pot heat: the table shakes and burns harder as the pot grows. */
+  function updatePotHeat() {
+    const pot = game ? game.pot : 0;
+    const tier = pot >= 1000 ? 4 : pot >= 500 ? 3 : pot >= 250 ? 2 : pot >= 100 ? 1 : 0;
+    els.gameWrap.classList.remove('pot-heat-1', 'pot-heat-2', 'pot-heat-3', 'pot-heat-4');
+    if (tier > 0) els.gameWrap.classList.add(`pot-heat-${tier}`);
   }
 
   function updatePreviews() {
@@ -830,6 +950,7 @@
   function startDecisionTimer() {
     if (!game || !game.roundActive) return;
     stopDecisionTimer();
+    if (settings.dev && devTimerOff) return;
     timerActive = true;
     timerLastTick = DECISION_SECONDS;
     timerDeadline = performance.now() + DECISION_SECONDS * 1000;
@@ -984,6 +1105,7 @@
       checkRunAchievements();
       Stats.recordGuess(game.pot, game.streak);
       renderBuffs();
+      if (game.pot >= 100) emberBurst(Math.min(24, Math.floor(game.pot / 100) * 3));
       const rect = els.cardStage.getBoundingClientRect();
       sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
       setLocked(false);
@@ -1612,6 +1734,7 @@
 
   renderDifficulties();
   syncSettingsUI();
+  syncDevUI();
   showScreen('screen-menu');
   updateAccountChip();
   if (!session) showAuth();

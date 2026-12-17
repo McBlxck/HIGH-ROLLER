@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   scale: 'auto',
   crt: true,
   shake: true,
+  dev: false,
 });
 
 function currentZoom(settings) {

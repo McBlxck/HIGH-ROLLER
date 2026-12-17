@@ -28,6 +28,8 @@ function formatPlaytime(totalSeconds) {
 
 const Stats = {
   data: { ...DEFAULT_STATS },
+  /* Dev mode freezes stats without touching the stored values. */
+  suspended: false,
 
   load() {
     try {
@@ -60,28 +62,33 @@ const Stats = {
 
   /* Seconds spent on the game screen. */
   addPlaytime(seconds) {
+    if (this.suspended) return;
     this.data.playtime += Math.max(0, Number(seconds) || 0);
     this.save();
   },
 
   recordRun() {
+    if (this.suspended) return;
     this.data.runs += 1;
     this.save();
   },
 
   recordStageClear(stage) {
+    if (this.suspended) return;
     this.data.stagesCleared += 1;
     this.data.bestStage = Math.max(this.data.bestStage, Number(stage) || 0);
     this.save();
   },
 
   recordGuess(pot, streak) {
+    if (this.suspended) return;
     this.data.highestPot = Math.max(this.data.highestPot, Math.round(Number(pot) || 0));
     this.data.highestStreak = Math.max(this.data.highestStreak, Number(streak) || 0);
     this.save();
   },
 
   recordCashout(amount) {
+    if (this.suspended) return;
     this.data.biggestCashout = Math.max(this.data.biggestCashout, Math.round(Number(amount) || 0));
     this.save();
   },

@@ -92,6 +92,19 @@ class Deck {
     return this.drawPile[this.drawPile.length - 1];
   }
 
+  /* Dev mode helper: make the next draw satisfy the chosen direction when possible. */
+  drawFavorable(direction, rank) {
+    if (this.drawPile.length === 0) this.drawPile = shuffleCards(this.buildCards());
+    const index = this.drawPile.findIndex((c) =>
+      direction === 'higher' ? c.rank > rank : c.rank < rank,
+    );
+    if (index !== -1) {
+      const [card] = this.drawPile.splice(index, 1);
+      this.drawPile.push(card);
+    }
+    return this.draw();
+  }
+
   draw() {
     if (this.drawPile.length === 0) {
       this.drawPile = shuffleCards(this.buildCards());

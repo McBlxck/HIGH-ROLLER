@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.17</title>
+  <title>High Roller — Pre-Release V 0.18</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -45,7 +45,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div>Pre-Release V 0.17</div>
+        <div>Pre-Release V 0.18</div>
       </footer>
 
       <button class="corner-btn bottom-right" id="btn-changelog">☰ CHANGELOG</button>
@@ -146,6 +146,28 @@
             <button class="toggle" id="set-shake" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
           <button class="btn btn-ghost small" id="btn-reset-settings">RESET DEFAULTS</button>
+
+          <div class="dev-section">
+            <div class="dev-head">
+              <span class="dev-title">DEV MODE</span>
+              <button class="btn btn-ghost small" id="btn-dev-toggle">ENABLE</button>
+            </div>
+            <div class="dev-controls hidden" id="dev-controls">
+              <div class="setting-row">
+                <span class="setting-name">Always win</span>
+                <button class="toggle" id="dev-always-win" role="switch" aria-checked="false"><span class="knob"></span></button>
+              </div>
+              <div class="setting-row">
+                <span class="setting-name">Timer off</span>
+                <button class="toggle" id="dev-timer-off" role="switch" aria-checked="false"><span class="knob"></span></button>
+              </div>
+              <div class="dev-actions">
+                <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
+                <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
+              </div>
+              <p class="dev-note">Dev runs never touch achievements, stats or the leaderboard.</p>
+            </div>
+          </div>
         </div>
 
         <button class="btn btn-secondary back-btn" id="btn-settings-back">BACK</button>
@@ -175,11 +197,13 @@
             </div>
             <div class="quota-bar"><div class="quota-fill" id="quota-fill"></div></div>
           </div>
+          <span class="dev-badge hidden" id="dev-badge">DEV</span>
           <button class="btn-pause" id="btn-pause" aria-label="Pause">❚❚</button>
         </header>
 
         <main class="table" id="table">
           <div class="inventory" id="inventory"></div>
+          <div class="pot-burn" aria-hidden="true"></div>
 
           <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
 
@@ -403,6 +427,20 @@
         </div>
       </div>
       <button class="btn btn-ghost" id="btn-howto-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ DEV MODE PASSWORD ============ -->
+  <div class="overlay hidden" id="overlay-dev">
+    <div class="overlay-card auth-card">
+      <h2 class="overlay-title">DEV MODE</h2>
+      <p class="overlay-sub">Enter the developer password.</p>
+      <div class="auth-fields">
+        <input class="text-input" id="dev-password" type="password" placeholder="Password" maxlength="32" autocomplete="off" />
+      </div>
+      <p class="auth-error" id="dev-error"></p>
+      <button class="btn btn-primary" id="btn-dev-confirm">UNLOCK</button>
+      <button class="btn btn-ghost" id="btn-dev-cancel">CANCEL</button>
     </div>
   </div>
 

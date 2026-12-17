@@ -2031,6 +2031,90 @@ select {
 }
 
 /* ============================================================
+   POT HEAT (100 / 250 / 500 / 1000)
+   ============================================================ */
+.pot-burn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(255, 120, 30, 0.45), transparent 58%),
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(217, 74, 74, 0.18) 100%);
+  mix-blend-mode: screen;
+}
+
+.pot-heat-1 .pot-burn { opacity: 0.18; }
+.pot-heat-2 .pot-burn { opacity: 0.36; animation: burnBreathe 1.8s ease-in-out infinite; }
+.pot-heat-3 .pot-burn { opacity: 0.58; animation: burnBreathe 1.3s ease-in-out infinite; }
+.pot-heat-4 .pot-burn { opacity: 0.85; animation: burnBreathe 0.9s ease-in-out infinite; }
+
+@keyframes burnBreathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.5); }
+}
+
+.pot-heat-1 { animation: potShake1 0.26s infinite; }
+.pot-heat-2 { animation: potShake2 0.22s infinite; }
+.pot-heat-3 { animation: potShake3 0.18s infinite; }
+.pot-heat-4 { animation: potShake4 0.15s infinite; }
+
+@keyframes potShake1 { 0%, 100% { translate: 0 0; } 50% { translate: 0.4px 0; } }
+@keyframes potShake2 { 0%, 100% { translate: 0 0; } 50% { translate: 0.8px 0.3px; } }
+@keyframes potShake3 { 0%, 100% { translate: 0 0; } 50% { translate: 1.2px -0.4px; } }
+@keyframes potShake4 { 0%, 100% { translate: 0 0; } 50% { translate: 1.8px 0.5px; } }
+
+.pot-heat-2 .pot-chip {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 18px rgba(255, 140, 40, 0.45), inset 0 0 0 2px rgba(244, 185, 66, 0.15);
+}
+.pot-heat-3 .pot-chip {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 26px rgba(255, 140, 40, 0.65), inset 0 0 0 2px rgba(244, 185, 66, 0.15);
+}
+.pot-heat-4 .pot-chip {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 40px rgba(255, 140, 40, 0.9), inset 0 0 0 2px rgba(244, 185, 66, 0.15);
+}
+
+/* ============================================================
+   DEV MODE
+   ============================================================ */
+.dev-badge {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #fff;
+  background: linear-gradient(#e04848, #962c2c);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+  box-shadow: 0 0 12px rgba(224, 72, 72, 0.5);
+}
+
+.dev-section {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dev-head { display: flex; justify-content: space-between; align-items: center; }
+
+.dev-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: #ff8f8f;
+}
+
+.dev-controls { display: flex; flex-direction: column; gap: 4px; }
+.dev-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.dev-note { font-size: 10px; color: #8ba596; letter-spacing: 0.04em; }
+
+/* ============================================================
    HOW TO PLAY
    ============================================================ */
 .howto-card { width: min(560px, 92vw); }

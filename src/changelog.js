@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.18',
+    changes: [
+      'Pot heat: from $100 the table starts to shake and burn, getting stronger at $250, $500 and $1,000.',
+      'Dev mode in the settings (password-gated): always win, timer off, extra money. Achievements, stats and leaderboard entries are disabled while it is on.',
+    ],
+  },
+  {
     version: '0.17',
     changes: [
       'Bigger HUD – stage, bankroll, ante and the quota readout are easier to read.',

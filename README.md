@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.17** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.18** by xmc studios.
 
 ## Run
 
@@ -67,5 +67,3 @@ supabase/  schema.sql
 ```
 
 All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.
-
-Dev Mode Password: highroller123

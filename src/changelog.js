@@ -5,6 +5,24 @@
 
 const CHANGELOG = [
   {
+    version: '0.15',
+    changes: [
+      'House Events every 3rd stage – Tight House, Cold Deck and Greedy House twist the rules.',
+      'New economy: 5% interest (capped) at stage clear and a progressive tax (25/40/49%).',
+      'Consumable rework: Peek lasts the whole round, Double Down stacks to ×4, Safety Net also stops timeouts.',
+      'Timer fairness: using an item grants a short grace – the 5 second window itself stays fixed.',
+      'Layered music that builds with your streak.',
+      'Stats screen in the settings (playtime, runs, stages, best pot/streak/cashout) with reset.',
+      'Four new achievements: Penthouse, High Society, Multiplier Maniac and Fully Loaded.',
+    ],
+  },
+  {
+    version: '0.14',
+    changes: [
+      'A subtle "Run restarted" note now springs in at the bottom-right of the table when you press R.',
+    ],
+  },
+  {
     version: '0.13',
     changes: [
       'How To Play guide, openable from the main menu and the pause menu – covers the goal, ante and pot, streaks, stages, inventory and controls.',

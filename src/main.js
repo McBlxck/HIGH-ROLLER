@@ -47,6 +47,9 @@
     inventory: $('#inventory'),
     buffRow: $('#buff-row'),
     peekCard: $('#peek-card'),
+    houseEvent: $('#house-event'),
+    houseEventName: $('#house-event-name'),
+    houseEventDesc: $('#house-event-desc'),
     shopConsumables: $('#shop-consumables'),
     bigWinFx: $('#big-win-fx'),
     deckTitle: $('#deck-title'),
@@ -63,12 +66,14 @@
     achievementsProgress: $('#achievements-progress'),
     changelogList: $('#changelog-list'),
     feedbackOverlay: $('#overlay-feedback'),
+    statsList: $('#stats-list'),
     overlays: {
       pause: $('#overlay-pause'),
       stageClear: $('#overlay-stage-clear'),
       lose: $('#overlay-lose'),
       deck: $('#overlay-deck'),
       howto: $('#overlay-howto'),
+      stats: $('#overlay-stats'),
     },
   };
 
@@ -80,6 +85,7 @@
   let hypeLevel = 0;
   let emberTimer = null;
   let bigWinTimeout = null;
+  let runRestartedTimeout = null;
   let shopOffers = [];
   let shopSold = new Set();
   let consumableOffers = [];
@@ -88,6 +94,8 @@
   let deckViewBurnSlot = null;
 
   const DECISION_SECONDS = 5;
+  /* Small grace added when a one-use item is played, so it never feels like a trap. */
+  const ITEM_GRACE_MS = 1500;
   let timerRaf = null;
   let timerDeadline = 0;
   let timerActive = false;
@@ -284,6 +292,73 @@
     }
   });
 
+  /* ---------- stats ---------- */
+  const STAT_LABELS = [
+    ['playtime', 'Playtime', (v) => formatPlaytime(v)],
+    ['runs', 'Runs Played', (v) => String(v)],
+    ['stagesCleared', 'Stages Cleared', (v) => String(v)],
+    ['bestStage', 'Best Stage', (v) => String(v)],
+    ['highestPot', 'Highest Pot', (v) => money(v)],
+    ['highestStreak', 'Highest Streak', (v) => String(v)],
+    ['biggestCashout', 'Biggest Cashout', (v) => money(v)],
+  ];
+
+  let statsResetArmed = false;
+
+  function disarmStatsReset() {
+    statsResetArmed = false;
+    const btn = $('#btn-stats-reset');
+    btn.textContent = 'RESET STATS';
+    btn.classList.remove('is-armed');
+  }
+
+  function renderStats() {
+    const data = Stats.data;
+    els.statsList.innerHTML = STAT_LABELS.map(
+      ([key, label, format]) => `
+        <div class="stats-row">
+          <span class="stats-label">${label}</span>
+          <strong class="stats-value">${format(data[key])}</strong>
+        </div>`,
+    ).join('');
+  }
+
+  function openStats() {
+    disarmStatsReset();
+    renderStats();
+    els.overlays.stats.classList.remove('hidden');
+  }
+
+  function closeStats() {
+    disarmStatsReset();
+    els.overlays.stats.classList.add('hidden');
+  }
+
+  $('#btn-stats').addEventListener('click', () => {
+    audio.click();
+    openStats();
+  });
+
+  $('#btn-stats-close').addEventListener('click', () => {
+    audio.click();
+    closeStats();
+  });
+
+  $('#btn-stats-reset').addEventListener('click', () => {
+    if (!statsResetArmed) {
+      statsResetArmed = true;
+      const btn = $('#btn-stats-reset');
+      btn.textContent = 'SURE?';
+      btn.classList.add('is-armed');
+      audio.click();
+      return;
+    }
+    Stats.reset();
+    disarmStatsReset();
+    renderStats();
+    audio.push();
+  });
+
   /* ============================================================
      Accounts & leaderboard
      ============================================================ */
@@ -476,6 +551,10 @@
     if (game.streak >= 50) ids.push('streak_50');
     if (game.peakPot >= 2000) ids.push('pot_2000');
     if (game.bankroll >= game.quota && game.stageCashouts === 1) ids.push(`single_${game.difficulty.key}`);
+    if (game.stage >= 5) ids.push('stage_5');
+    if (game.stage >= 10) ids.push('stage_10');
+    if (game.multiplier >= 20) ids.push('mult_20');
+    if (Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0) >= 5) ids.push('collector');
     const fresh = Achievements.unlock(ids);
     if (fresh.length) notifyAchievements(fresh);
   }
@@ -580,11 +659,13 @@
     document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
     game = new Game(difficultyKey, new Deck());
     window.__game = game; /* debug hook */
+    Stats.recordRun();
     window.__debug = {
       refresh: () => {
         updateHud();
         updateStreak(false);
         updatePreviews();
+        renderHouseEvent();
       },
       inventory: () => {
         renderInventory();
@@ -615,9 +696,11 @@
     updateHud();
     updateStreak(false);
     updatePreviews();
+    game.peekActive = false;
     clearPeek();
     renderInventory();
     renderBuffs();
+    renderHouseEvent();
     startDecisionTimer();
     return true;
   }
@@ -626,7 +709,7 @@
     if (!game) return;
     els.stage.textContent = String(game.stage);
     els.bankroll.textContent = money(game.bankroll);
-    els.ante.textContent = money(game.ante);
+    els.ante.textContent = money(game.roundAnte);
     els.pot.textContent = money(game.pot);
     els.quotaText.textContent = `${money(game.bankroll)} / ${money(game.quota)}`;
     const pct = Math.min(100, (game.bankroll / game.quota) * 100);
@@ -649,6 +732,7 @@
     els.table.classList.remove('hype-1', 'hype-2', 'hype-3', 'hype-4');
     if (level > 0) els.table.classList.add(`hype-${level}`);
     hypeLevel = level;
+    audio.setMusicIntensity(Math.min(3, level));
 
     if (level >= 3 && !emberTimer) {
       emberTimer = setInterval(() => {
@@ -758,6 +842,13 @@
     els.timerText.textContent = DECISION_SECONDS.toFixed(1);
   }
 
+  /* Push the deadline back (e.g. after using an item). The fixed 5s window stays the rule. */
+  function extendDecisionTimer(ms) {
+    if (!timerActive) return;
+    timerDeadline += ms;
+    timerLastTick = Math.ceil(Math.max(0, timerDeadline - performance.now()) / 1000);
+  }
+
   function tickTimer(now) {
     if (!timerActive) return;
     const delta = now - timerLastFrame;
@@ -772,7 +863,8 @@
     }
 
     const remaining = Math.max(0, timerDeadline - now);
-    const ratio = remaining / (DECISION_SECONDS * 1000);
+    /* Grace can push the deadline past the original window: never show more than a full bar. */
+    const ratio = Math.min(1, remaining / (DECISION_SECONDS * 1000));
     els.timerFill.style.width = `${ratio * 100}%`;
     els.timerText.textContent = (remaining / 1000).toFixed(1);
     els.timerRow.classList.toggle('is-danger', ratio <= 0.4);
@@ -801,6 +893,19 @@
       setLocked(false);
       return;
     }
+    if (res.shielded) {
+      toast('SAFETY NET USED', 'push');
+      renderBuffs();
+      updateHud();
+      updateStreak(false);
+      updatePreviews();
+      refreshPeek();
+      setLocked(false);
+      startDecisionTimer();
+      return;
+    }
+    game.peekActive = false;
+    clearPeek();
     shakeTable();
     toast("TIME'S UP", 'lose');
     updateHud();
@@ -870,7 +975,9 @@
       updateHud();
       updateStreak(true);
       updatePreviews();
+      refreshPeek();
       checkRunAchievements();
+      Stats.recordGuess(game.pot, game.streak);
       renderBuffs();
       const rect = els.cardStage.getBoundingClientRect();
       sparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
@@ -885,6 +992,7 @@
       wrap.remove();
       updateHud();
       updatePreviews();
+      refreshPeek();
       setLocked(false);
       startDecisionTimer();
     } else if (res.outcome === 'shielded') {
@@ -895,13 +1003,16 @@
       wrap.remove();
       updateHud();
       updatePreviews();
+      refreshPeek();
       renderBuffs();
       setLocked(false);
       startDecisionTimer();
     } else {
+      game.peekActive = false;
+      clearPeek();
       audio.wrong();
       shakeTable();
-      toast(`ROUND LOST −${money(res.lost)}`, 'lose');
+      toast(res.tie ? `TIE LOSES −${money(res.lost)}` : `ROUND LOST −${money(res.lost)}`, 'lose');
       updateHud();
       await wait(800);
       if (myRun !== runId) return;
@@ -919,6 +1030,7 @@
 
     stopDecisionTimer();
     clearPeek();
+    game.peekActive = false;
     const myRun = runId;
     setLocked(true);
     const res = game.cashOut();
@@ -935,6 +1047,7 @@
       coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 18);
     }
     toast(`CASHED OUT +${money(res.amount)}`, 'win');
+    Stats.recordCashout(res.amount);
     updateHud();
     updateStreak(false);
 
@@ -968,6 +1081,7 @@
     audio.win();
     confettiBurst(90);
     checkRunAchievements();
+    Stats.recordStageClear(game.stage);
     const tax = game.applyTax();
     updateHud();
     updateStreak(false);
@@ -977,10 +1091,12 @@
 
   function openStageClear(tax) {
     const before = tax.before;
+    const afterInterest = tax.afterInterest;
     const after = tax.after;
     $('#clear-stage').textContent = String(game.stage);
     $('#clear-tax-label').textContent = `Tax · ${Math.round(tax.rate * 100)}%`;
     $('#clear-before').textContent = money(before);
+    $('#clear-interest').textContent = `+${money(tax.interest)}`;
     $('#clear-tax').textContent = '−$0';
     $('#clear-after').textContent = money(before);
     const fill = $('#clear-fill');
@@ -991,20 +1107,29 @@
     const taxEl = $('#clear-tax');
     const duration = 1500;
     const startedAt = performance.now();
+    /* First let the interest count up, then tax it back down. */
+    const interestShare = tax.interest > 0 ? 0.22 : 0;
 
     const animate = (now) => {
       const t = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const current = Math.round(before - (before - after) * eased);
+      let current;
+      if (t < interestShare) {
+        current = before + (afterInterest - before) * (t / interestShare);
+      } else {
+        const p = (t - interestShare) / (1 - interestShare);
+        const eased = 1 - Math.pow(1 - p, 3);
+        current = afterInterest - (afterInterest - after) * eased;
+      }
       afterEl.textContent = money(current);
-      taxEl.textContent = `−${money(before - current)}`;
-      fill.style.width = `${100 - (100 - (after / before) * 100) * eased}%`;
+      taxEl.textContent = `−${money(Math.max(0, afterInterest - Math.min(current, afterInterest)))}`;
+      const ratio = before > 0 ? Math.min(1, current / before) : 0;
+      fill.style.width = `${ratio * 100}%`;
       if (t < 1) {
         requestAnimationFrame(animate);
       } else {
         afterEl.textContent = money(after);
         taxEl.textContent = `−${money(tax.tax)}`;
-        fill.style.width = `${(after / before) * 100}%`;
+        fill.style.width = `${before > 0 ? (after / before) * 100 : 0}%`;
       }
     };
     requestAnimationFrame(animate);
@@ -1016,6 +1141,7 @@
     shopOffers = rollShopOffers(game.ownedItems);
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
+    audio.setMusicIntensity(1);
     renderShop();
     showScreen('screen-shop');
   }
@@ -1122,6 +1248,7 @@
     updateHud();
     updateStreak(false);
     showScreen('screen-game');
+    announceHouseEvent();
     const ok = startRound();
     if (ok) setLocked(false);
   });
@@ -1173,9 +1300,37 @@
   function renderBuffs() {
     if (!game) return;
     const chips = [];
-    if (game.nextGainMultiplier > 1) chips.push('<span class="buff-chip double">×2 NEXT WIN</span>');
+    if (game.nextGainMultiplier > 1) {
+      chips.push(`<span class="buff-chip double">×${game.nextGainMultiplier} NEXT WIN</span>`);
+    }
     if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
     els.buffRow.innerHTML = chips.join('');
+  }
+
+  /* House Event chip in the table (stage 3, 6, 9 …). */
+  function renderHouseEvent() {
+    if (!game || !game.houseEvent) {
+      els.houseEvent.classList.add('hidden');
+      return;
+    }
+    const event = game.houseEvent;
+    let desc = event.desc;
+    if (event.id === 'cold_deck' && game.houseEventData && game.houseEventData.burnedRank) {
+      desc = `${rankLabel(game.houseEventData.burnedRank)} lost a copy.`;
+    }
+    els.houseEventName.textContent = event.name;
+    els.houseEventDesc.textContent = desc;
+    els.houseEvent.classList.remove('hidden');
+  }
+
+  function announceHouseEvent() {
+    if (!game || !game.houseEvent) return;
+    const event = game.houseEvent;
+    let text = `HOUSE EVENT · ${event.name}`;
+    if (event.id === 'cold_deck' && game.houseEventData && game.houseEventData.burnedRank) {
+      text += ` · ${rankLabel(game.houseEventData.burnedRank)} BURNED`;
+    }
+    toast(text, 'lose', 2400);
   }
 
   function clearPeek() {
@@ -1187,6 +1342,17 @@
     els.peekCard.innerHTML = '';
     els.peekCard.append(cardElement(card, 'medium'));
     els.peekCard.classList.remove('hidden');
+  }
+
+  /* Peek stays armed for the rest of the round and follows every reveal. */
+  function refreshPeek() {
+    if (!game || !game.roundActive || !game.peekActive) {
+      clearPeek();
+      return;
+    }
+    const card = game.deck.peek();
+    if (card) showPeek(card);
+    else clearPeek();
   }
 
   function useInventoryItem(slot) {
@@ -1203,16 +1369,20 @@
     audio.useItem();
 
     if (id === 'peek') {
+      game.peekActive = true;
       const card = game.deck.peek();
       if (card) showPeek(card);
       toast('NEXT CARD REVEALED', 'push');
     } else if (id === 'double') {
-      game.nextGainMultiplier = 2;
-      toast('DOUBLE DOWN ARMED', 'win');
+      game.nextGainMultiplier = Math.min(4, game.nextGainMultiplier * 2);
+      toast(`DOUBLE DOWN ×${game.nextGainMultiplier}`, 'win');
     } else if (id === 'shield') {
       game.shieldActive = true;
       toast('SAFETY NET ARMED', 'win');
     }
+
+    /* Using an item buys a little breathing room instead of eating the clock. */
+    extendDecisionTimer(ITEM_GRACE_MS);
 
     renderInventory();
     renderBuffs();
@@ -1270,6 +1440,7 @@
 
     await wait(800);
     closeDeckView();
+    extendDecisionTimer(ITEM_GRACE_MS);
     toast(`${rankLabel(rank)} burned`, 'win');
     updateHud();
     updatePreviews();
@@ -1322,6 +1493,16 @@
     startRun(game.difficulty.key);
   }
 
+  function showRunRestarted() {
+    const el = $('#run-restarted');
+    if (!el) return;
+    el.classList.remove('is-visible');
+    void el.offsetWidth; /* force reflow so the animation can replay */
+    el.classList.add('is-visible');
+    clearTimeout(runRestartedTimeout);
+    runRestartedTimeout = setTimeout(() => el.classList.remove('is-visible'), 1550);
+  }
+
   $('#btn-pause-settings').addEventListener('click', () => {
     audio.click();
     els.overlays.pause.classList.add('hidden');
@@ -1363,6 +1544,10 @@
         closeHowTo();
         return;
       }
+      if (!els.overlays.stats.classList.contains('hidden')) {
+        closeStats();
+        return;
+      }
       if (typing) return;
       if ($('#screen-game').classList.contains('is-active')) togglePause();
       return;
@@ -1387,6 +1572,7 @@
       e.preventDefault();
       audio.click();
       restartRun();
+      showRunRestarted();
     } else if (key === '1' || key === '2' || key === '3') {
       e.preventDefault();
       useInventoryItem(Number(key) - 1);
@@ -1404,6 +1590,14 @@
     },
     { once: true },
   );
+
+  /* Playtime: one tick per second while the game screen is visible. */
+  Stats.load();
+  setInterval(() => {
+    if (document.hidden) return;
+    if (!$('#screen-game').classList.contains('is-active')) return;
+    Stats.addPlaytime(1);
+  }, 1000);
 
   renderDifficulties();
   syncSettingsUI();

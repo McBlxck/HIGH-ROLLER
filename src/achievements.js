@@ -14,6 +14,10 @@ const ACHIEVEMENTS = [
   { id: 'single_easy', icon: 'A', title: 'One and Done · Easy', desc: 'Clear an Easy stage with a single pot.' },
   { id: 'single_normal', icon: 'A', title: 'One and Done · Normal', desc: 'Clear a Normal stage with a single pot.' },
   { id: 'single_hard', icon: 'A', title: 'One and Done · Hard', desc: 'Clear a Hard stage with a single pot.' },
+  { id: 'stage_5', icon: '5', title: 'Penthouse', desc: 'Reach stage 5 in a run.' },
+  { id: 'stage_10', icon: '10', title: 'High Society', desc: 'Reach stage 10 in a run.' },
+  { id: 'mult_20', icon: '×', title: 'Multiplier Maniac', desc: 'Hit a ×20 multiplier on a single win.' },
+  { id: 'collector', icon: '✦', title: 'Fully Loaded', desc: 'Own 5 upgrades in a single run.' },
 ];
 
 function achLoad() {

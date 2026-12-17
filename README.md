@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.13** by xMc Studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.15** by xmc studios.
 
 ## Run
 
@@ -14,7 +14,8 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - A tie is a **push** – nothing happens, try again.
 - Each decision has a **5 second timer** with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it. Cashouts over $500 trigger a jackpot celebration.
-- Reach the quota to clear a stage: the house takes a **49% tax** of your bankroll, then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (×1.5 per stage) and the next stage begins.
+- Reach the quota to clear a stage: you first earn **5% interest** (max $150) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (×1.5 per stage) and the next stage begins.
+- Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage.
 - If you can't pay the ante, you're bankrupt and the run ends.
 - **Restart Run** in the pause menu (or `R`) resets the current run instantly.
 - **Achievements** (main menu) unlock for streaks, a $2,000 pot and single-pot stage clears per difficulty. They are stored locally in your browser.
@@ -30,7 +31,7 @@ Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3
 ## Items
 
 - **Shop upgrades** (permanent): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias.
-- **One-use items** (3-slot inventory, bought in the shop): Peek (reveal the next card), Double Down (next win pays double), Safety Net (next wrong guess keeps the pot), Card Burner (destroy a card from your deck).
+- **One-use items** (3-slot inventory, bought in the shop): Peek (reveal the next card for the rest of the round), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Card Burner (destroy a card from your deck).
 - Click the deck in-game or in the shop to inspect your deck.
 
 ## Leaderboard (Supabase)
@@ -61,7 +62,7 @@ Players enter a display name (or play as guest – guest runs are not saved). Sc
 
 ```
 index.html · styles.css · README.md
-src/  deck.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · achievements.js · changelog.js · ui.js · main.js
+src/  deck.js · events.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · achievements.js · changelog.js · ui.js · main.js
 supabase/  schema.sql
 ```
 

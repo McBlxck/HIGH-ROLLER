@@ -13,6 +13,7 @@ class AudioEngine {
     this.musicTimer = null;
     this.musicStep = 0;
     this.nextNoteTime = 0;
+    this.musicIntensity = 0;
   }
 
   ensure() {
@@ -229,6 +230,11 @@ class AudioEngine {
     }
   }
 
+  /* 0 = calm pad + bass, 1 = + hi-hat, 2 = + melody, 3 = + kick / brighter chord. */
+  setMusicIntensity(level) {
+    this.musicIntensity = Math.max(0, Math.min(3, Math.round(Number(level) || 0)));
+  }
+
   scheduleMusic() {
     if (!this.ctx) return;
     const STEP = 0.22;
@@ -250,22 +256,37 @@ class AudioEngine {
     ];
     const chord = chords[Math.floor(step / 16) % 4];
     const inBar = step % 16;
+    const level = this.musicIntensity;
 
+    /* Pad + bass: always playing, the calm base layer. */
     if (inBar === 0) {
       this.tone({ freq: chord.root, type: 'sine', dur: 1.6, gain: 0.1, when, dest: this.musicGain });
       chord.notes.forEach((n) => {
         this.tone({ freq: n, type: 'triangle', dur: 3.6, gain: 0.018, when, attack: 0.4, dest: this.musicGain });
       });
+      /* Level 3: a brighter octave voicing on top, kept very quiet. */
+      if (level >= 3) {
+        chord.notes.forEach((n) => {
+          this.tone({ freq: n * 2, type: 'sine', dur: 2.2, gain: 0.008, when, attack: 0.25, dest: this.musicGain });
+        });
+      }
     }
-    if (inBar === 8) {
+    if (level >= 1 && inBar === 8) {
       this.tone({ freq: chord.notes[1], type: 'triangle', dur: 0.5, gain: 0.03, when, dest: this.musicGain });
     }
-    if (inBar % 4 === 2) {
+    /* Level 1: hi-hat keeps the pulse. */
+    if (level >= 1 && inBar % 2 === 0) {
+      this.noise({ dur: 0.03, gain: 0.012, freq: 7000, q: 2, when, dest: this.musicGain });
+    }
+    /* Level 2: plucked melody. */
+    if (level >= 2 && inBar % 4 === 2) {
       const note = chord.notes[Math.floor(step / 8) % chord.notes.length];
       this.tone({ freq: note, type: 'sine', dur: 0.25, gain: 0.026, when: when + 0.11, dest: this.musicGain });
     }
-    if (inBar % 2 === 0) {
-      this.noise({ dur: 0.03, gain: 0.012, freq: 7000, q: 2, when, dest: this.musicGain });
+    /* Level 3: punchy kick + percussive accent. */
+    if (level >= 3 && inBar % 4 === 0) {
+      this.tone({ freq: 140, slideTo: 45, type: 'sine', dur: 0.16, gain: 0.09, attack: 0.002, when, dest: this.musicGain });
+      this.noise({ dur: 0.05, gain: 0.02, freq: 1800, q: 1.2, when, dest: this.musicGain });
     }
   }
 }

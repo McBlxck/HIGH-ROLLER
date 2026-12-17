@@ -35,8 +35,32 @@ const MULTIPLIERS = [1, 1.5, 2, 3, 4, 5, 7, 10, 15];
 
 /* Each cleared stage raises ante and quota by this factor. */
 const STAGE_GROWTH = 1.5;
-/* The house takes this cut of your bankroll between stages. */
-const TAX_RATE = 0.49;
+
+/* Progressive tax between stages: the first dollars are taxed gentler. */
+const TAX_BRACKETS = [
+  { upTo: 500, rate: 0.25 },
+  { upTo: 1500, rate: 0.4 },
+  { upTo: Infinity, rate: 0.49 },
+];
+
+/* Interest on the bankroll before tax (5%, capped). */
+const INTEREST_RATE = 0.05;
+const INTEREST_CAP = 150;
+
+/* Pure progressive tax for an amount. */
+function taxFor(amount) {
+  let remaining = Math.max(0, amount);
+  let floor = 0;
+  let tax = 0;
+  for (const bracket of TAX_BRACKETS) {
+    const span = Math.min(remaining, bracket.upTo - floor);
+    if (span <= 0) break;
+    tax += span * bracket.rate;
+    remaining -= span;
+    floor = bracket.upTo;
+  }
+  return Math.round(tax);
+}
 
 /* Chance the next card beats the current one (ties push, so excluded).
    countOf(rank) returns how many copies of a rank are in play. */
@@ -86,6 +110,12 @@ class Game {
     this.inventory = [];
     this.nextGainMultiplier = 1;
     this.shieldActive = false;
+    this.peekActive = false;
+
+    /* house events (boss blinds) */
+    this.houseEvent = null;
+    this.houseEventData = null;
+    this.lastHouseEventId = null;
   }
 
   countOf(rank) {
@@ -104,6 +134,16 @@ class Game {
     return this.lastMultiplier;
   }
 
+  /* The ante actually paid this stage (Greedy House raises it by 50%). */
+  get roundAnte() {
+    const greedy = this.houseEvent && this.houseEvent.id === 'greedy_house';
+    return Math.round(this.ante * (greedy ? 1.5 : 1));
+  }
+
+  hasHouseEvent(id) {
+    return Boolean(this.houseEvent && this.houseEvent.id === id);
+  }
+
   /* What the next win would pay for each direction (for button previews). */
   preview(direction) {
     if (!this.roundActive || !this.topCard) {
@@ -113,16 +153,17 @@ class Game {
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
     const heat = this.heatFor(this.streak + 1) + this.multBonus;
     const gain =
-      Math.round(this.ante * heat * riskFactor(chance) * this.multFactor) + this.flatGain;
+      Math.round(this.roundAnte * heat * riskFactor(chance) * this.multFactor) + this.flatGain;
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
   startRound() {
-    if (this.bankroll < this.ante) {
+    const ante = this.roundAnte;
+    if (this.bankroll < ante) {
       return { ok: false, reason: 'bankrupt' };
     }
-    this.bankroll -= this.ante;
-    this.pot = this.ante;
+    this.bankroll -= ante;
+    this.pot = ante;
     this.streak = 0;
     this.lastMultiplier = 1;
     this.rounds += 1;
@@ -138,8 +179,23 @@ class Game {
     const card = this.deck.draw();
     const cmp = card.rank - prevCard.rank;
 
-    /* Tie: push (nothing happens) */
+    /* Tie: normally a push. Tight House turns it into a wrong guess. */
     if (cmp === 0) {
+      if (this.hasHouseEvent('tight_house')) {
+        if (this.shieldActive) {
+          this.shieldActive = false;
+          this.streak = 0;
+          this.lastMultiplier = 1;
+          this.topCard = card;
+          return { outcome: 'shielded', card, prevCard, pot: this.pot, tie: true };
+        }
+        const lost = this.pot;
+        this.pot = 0;
+        this.streak = 0;
+        this.lastMultiplier = 1;
+        this.roundActive = false;
+        return { outcome: 'lose', card, prevCard, lost, tie: true };
+      }
       return { outcome: 'push', card, prevCard, pot: this.pot };
     }
 
@@ -151,7 +207,7 @@ class Game {
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const heat = this.heatFor(this.streak) + this.multBonus;
       const multiplier = heat * riskFactor(chance) * this.multFactor;
-      let gain = Math.round(this.ante * multiplier) + this.flatGain;
+      let gain = Math.round(this.roundAnte * multiplier) + this.flatGain;
       if (this.nextGainMultiplier > 1) {
         gain *= this.nextGainMultiplier;
         this.nextGainMultiplier = 1;
@@ -202,9 +258,15 @@ class Game {
     return { amount, bankroll: this.bankroll, won: this.bankroll >= this.quota };
   }
 
-  /* Decision timer ran out: the round is lost. */
+  /* Decision timer ran out: the round is lost unless a Safety Net absorbs it. */
   timeout() {
     if (!this.roundActive) return null;
+    if (this.shieldActive) {
+      this.shieldActive = false;
+      this.streak = 0;
+      this.lastMultiplier = 1;
+      return { shielded: true, pot: this.pot };
+    }
     const lost = this.pot;
     this.pot = 0;
     this.streak = 0;
@@ -213,12 +275,17 @@ class Game {
     return { lost };
   }
 
-  /* 59% tax on the bankroll between stages. */
+  /* Interest first, then the progressive tax on the bankroll. */
   applyTax() {
     const before = this.bankroll;
-    const tax = Math.round(before * TAX_RATE);
-    this.bankroll = before - tax;
-    return { before, tax, after: this.bankroll, rate: TAX_RATE };
+    const interest = Math.min(Math.round(before * INTEREST_RATE), INTEREST_CAP);
+    this.bankroll += interest;
+    const afterInterest = this.bankroll;
+    const tax = taxFor(afterInterest);
+    this.bankroll = afterInterest - tax;
+    this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
+    const rate = afterInterest > 0 ? tax / afterInterest : 0;
+    return { before, interest, afterInterest, tax, after: this.bankroll, rate };
   }
 
   advanceStage() {
@@ -230,7 +297,34 @@ class Game {
     this.stageCashouts = 0;
     this.lastMultiplier = 1;
     this.roundActive = false;
+    this.rollHouseEvent();
     return this.stage;
+  }
+
+  /* Every 3rd stage gets a House Event. Base ante is never modified. */
+  rollHouseEvent() {
+    if (this.stage % 3 !== 0) {
+      this.houseEvent = null;
+      this.houseEventData = null;
+      return null;
+    }
+    const event = pickHouseEvent(this.lastHouseEventId);
+    this.houseEvent = event;
+    this.houseEventData = null;
+    this.lastHouseEventId = event.id;
+
+    if (event.id === 'cold_deck') {
+      const candidates = [];
+      for (let rank = 2; rank <= 14; rank += 1) {
+        if (this.deck.countOf(rank) > 0) candidates.push(rank);
+      }
+      if (candidates.length) {
+        const rank = candidates[Math.floor(Math.random() * candidates.length)];
+        this.deck.burnRank(rank);
+        this.houseEventData = { burnedRank: rank };
+      }
+    }
+    return event;
   }
 
   buyItem(item, price) {

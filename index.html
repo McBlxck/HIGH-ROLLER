@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.13</title>
+  <title>High Roller — Pre-Release V 0.15</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -44,8 +44,8 @@
       </div>
 
       <footer class="menu-footer">
-        <div>xMc Studios</div>
-        <div>Pre-Release V 0.13</div>
+        <div>xmc studios</div>
+        <div>Pre-Release V 0.15</div>
       </footer>
 
       <button class="corner-btn bottom-right" id="btn-changelog">☰ CHANGELOG</button>
@@ -98,6 +98,8 @@
           <button class="tab is-active" data-tab="audio" role="tab">AUDIO</button>
           <button class="tab" data-tab="display" role="tab">DISPLAY</button>
         </div>
+
+        <button class="btn btn-ghost small stats-btn" id="btn-stats">STATS</button>
 
         <div class="settings-panel is-active" data-panel="audio">
           <label class="setting-row">
@@ -181,6 +183,12 @@
 
           <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
 
+          <div class="house-event hidden" id="house-event">
+            <span class="house-event-tag">HOUSE EVENT</span>
+            <strong id="house-event-name"></strong>
+            <span class="house-event-desc" id="house-event-desc"></span>
+          </div>
+
           <div class="deck-zone">
             <div class="deck-stack" id="deck-stack" role="button" tabindex="0" title="View deck">
               <div class="card-back small"></div>
@@ -213,6 +221,8 @@
           </div>
 
           <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · 1–3 Items · R Restart · Esc Pause</p>
+
+          <div class="run-restarted" id="run-restarted" aria-live="polite">Run restarted</div>
 
           <div class="hype-glow" aria-hidden="true"></div>
         </main>
@@ -285,11 +295,15 @@
           <span>Bankroll</span>
           <strong id="clear-before">$0</strong>
         </div>
+        <div class="settlement-row interest">
+          <span>Interest · 5%</span>
+          <strong id="clear-interest">+$0</strong>
+        </div>
         <div class="settlement-bar">
           <div class="settlement-fill" id="clear-fill"></div>
         </div>
         <div class="settlement-row tax">
-          <span id="clear-tax-label">Tax · 49%</span>
+          <span id="clear-tax-label">Tax</span>
           <strong id="clear-tax">−$0</strong>
         </div>
         <div class="settlement-row payout">
@@ -350,6 +364,17 @@
     </div>
   </div>
 
+  <!-- ============ STATS ============ -->
+  <div class="overlay hidden" id="overlay-stats">
+    <div class="overlay-card stats-card">
+      <h2 class="overlay-title">STATS</h2>
+      <p class="overlay-sub">Lifetime numbers across every run.</p>
+      <div class="stats-list" id="stats-list"></div>
+      <button class="btn btn-secondary" id="btn-stats-reset">RESET STATS</button>
+      <button class="btn btn-ghost" id="btn-stats-close">CLOSE</button>
+    </div>
+  </div>
+
   <!-- ============ HOW TO PLAY ============ -->
   <div class="overlay hidden" id="overlay-howto">
     <div class="overlay-card howto-card">
@@ -361,7 +386,8 @@
           <li><strong>Guess</strong>Call HIGHER or LOWER for the next card (2 is lowest, Ace highest). Ties are a PUSH – try again.</li>
           <li><strong>Streak</strong>A correct guess grows your streak and multiplier; riskier calls pay more. Cashout banks the pot – a wrong guess or a timeout burns it.</li>
           <li><strong>Timer</strong>You have 5 seconds per decision.</li>
-          <li><strong>Stages</strong>After a stage: 49% tax, then the SHOP (permanent upgrades and one-use items), then the next stage with a higher ante and quota.</li>
+          <li><strong>Stages</strong>After a stage: +5% interest, then a progressive tax (25% up to $500, 40% to $1,500, 49% above), then the SHOP (permanent upgrades and one-use items), then the next stage with a higher ante and quota.</li>
+          <li><strong>House Events</strong>Every 3rd stage twists the rules – ties may count as a loss, one rank may lose a copy, or the ante may be 50% higher.</li>
           <li><strong>Inventory</strong>3 one-use item slots (keys 1–3). Click the deck to view it.</li>
           <li><strong>Bankrupt</strong>If your bankroll can't cover the ante, you are bankrupt.</li>
         </ul>
@@ -384,6 +410,7 @@
   <div id="toast-container"></div>
 
   <script src="src/deck.js"></script>
+  <script src="src/events.js"></script>
   <script src="src/game.js"></script>
   <script src="src/settings.js"></script>
   <script src="src/audio.js"></script>
@@ -392,6 +419,7 @@
   <script src="src/achievements.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/changelog.js"></script>
+  <script src="src/stats.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

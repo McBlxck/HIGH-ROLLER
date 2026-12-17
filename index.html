@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.27</title>
+  <title>High Roller — Pre-Release V 0.32</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.27</div>
+        <div id="menu-version">Pre-Release V 0.32</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -107,17 +107,27 @@
 
         <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help">HOW DO I GET CHIPS?</button>
         <div class="chips-help hidden" id="chips-help">
-          <p><strong>Clear stages</strong> to earn chips – the further you go, the more you get:</p>
+          <p><strong>Clear stages</strong> to earn chips:</p>
           <ul>
-            <li>Stages 1–2 · <strong>5 chips</strong></li>
-            <li>Stages 3–4 · <strong>10 chips</strong></li>
-            <li>Stage 5 and beyond · <strong>15 chips</strong></li>
+            <li>Every cleared stage · <strong>5 chips</strong></li>
           </ul>
           <p>Each card skin costs 20 chips. Chips and skins are saved in your browser.</p>
         </div>
 
         <div class="skins-grid" id="skins-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-cosmetics-back">BACK</button>
+      </div>
+
+      <div class="skin-preview-layer hidden" id="skin-preview-layer">
+        <div class="skin-preview-big" id="skin-preview-big"></div>
+        <div class="skin-preview-info">
+          <div class="skin-preview-name" id="skin-preview-name">Gold</div>
+          <div class="skin-preview-desc" id="skin-preview-desc">Polished gold foil.</div>
+          <div class="skin-preview-actions">
+            <button class="btn btn-gold" id="btn-skin-preview-buy">BUY 20</button>
+            <button class="btn btn-ghost" id="btn-skin-preview-back">BACK</button>
+          </div>
+        </div>
       </div>
     </section>
 

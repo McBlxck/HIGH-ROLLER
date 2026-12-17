@@ -5,6 +5,39 @@
 
 const CHANGELOG = [
   {
+    version: '0.32',
+    changes: [
+      'Galaxy skin: much deeper black, slower and slightly larger stars.',
+    ],
+  },
+  {
+    version: '0.31',
+    changes: [
+      'Galaxy skin reworked: deeper black with purple accents and a denser starfield.',
+    ],
+  },
+  {
+    version: '0.30',
+    changes: [
+      'New Galaxy card skin: an animated, slowly swirling starfield with drifting nebula colours.',
+    ],
+  },
+  {
+    version: '0.29',
+    changes: [
+      'Card Shop: the PREVIEW label only shows over the card, and the big preview opens on click instead of hover.',
+      'The holo wobble follows the mouse on the small cards and in the big preview.',
+    ],
+  },
+  {
+    version: '0.28',
+    changes: [
+      'Every cleared stage gives 5 chips now (the shop explainer was updated).',
+      'Easy starts with a $10 ante, Normal with $15.',
+      'Card Shop preview reworked: hovering a card opens a centered, ingame-sized preview with the rest of the screen blurred, plus Buy and Back buttons.',
+    ],
+  },
+  {
     version: '0.27',
     changes: [
       'Card Shop hover: removed the white glare at the mouse – the iridescent shine stays.',

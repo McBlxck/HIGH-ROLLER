@@ -104,6 +104,7 @@
   let deckViewBurnSlot = null;
   let devAlwaysWin = false;
   let devTimerOff = false;
+  let previewSkinId = null;
 
   const DECISION_SECONDS = 5;
   /* Small grace added when a one-use item is played, so it never feels like a trap. */
@@ -609,8 +610,8 @@
         const disabled = equipped || (!owned && !affordable);
         const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
         return `
-          <div class="skin-item ${equipped ? 'is-equipped' : ''}">
-            <div class="skin-preview">${preview.outerHTML}</div>
+          <div class="skin-item ${equipped ? 'is-equipped' : ''}" data-skin="${skin.id}">
+            <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span></div>
             <div class="skin-name">${skin.name}</div>
             <div class="skin-desc">${skin.desc}</div>
             <button class="btn ${owned ? 'btn-secondary' : 'btn-gold'} skin-btn" data-skin="${skin.id}" ${disabled ? 'disabled' : ''}>${label}</button>
@@ -621,27 +622,30 @@
       btn.addEventListener('click', () => chooseSkin(btn.dataset.skin));
     });
 
-    /* Pointer holo on the preview cards. */
-    $$('#skins-grid .skin-item').forEach((item) => {
-      const card = item.querySelector('.card');
-      if (!card) return;
-      item.addEventListener('pointermove', (e) => {
+    /* Card wobbles with the pointer; clicking it opens the centered preview. */
+    $$('#skins-grid .skin-preview').forEach((previewEl) => {
+      const card = previewEl.querySelector('.card');
+      const id = previewEl.closest('.skin-item').dataset.skin;
+      previewEl.addEventListener('pointermove', (e) => {
+        if (!card) return;
         const rect = card.getBoundingClientRect();
         const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
         const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
         card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
         card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
         card.style.setProperty('--angle', `${Math.round(px * 360)}deg`);
-        card.style.setProperty('--ry', `${((px - 0.5) * 18).toFixed(1)}deg`);
-        card.style.setProperty('--rx', `${((0.5 - py) * 14).toFixed(1)}deg`);
+        card.style.setProperty('--ry', `${((px - 0.5) * 16).toFixed(1)}deg`);
+        card.style.setProperty('--rx', `${((0.5 - py) * 12).toFixed(1)}deg`);
       });
-      item.addEventListener('pointerleave', () => {
+      previewEl.addEventListener('pointerleave', () => {
+        if (!card) return;
         card.style.setProperty('--mx', '50%');
         card.style.setProperty('--my', '50%');
         card.style.setProperty('--angle', '0deg');
         card.style.setProperty('--ry', '0deg');
         card.style.setProperty('--rx', '0deg');
       });
+      previewEl.addEventListener('click', () => openSkinPreview(id));
     });
   }
 
@@ -661,6 +665,76 @@
     }
     renderCosmetics();
   }
+
+  /* ---------- centered skin preview ---------- */
+  function setPreviewTilt(mx, my) {
+    const card = $('#skin-preview-big .card');
+    if (!card) return;
+    card.style.setProperty('--mx', mx);
+    card.style.setProperty('--my', my);
+    card.style.setProperty('--angle', `${Math.round(parseFloat(mx) * 3.6)}deg`);
+    card.style.setProperty('--ry', `${((parseFloat(mx) / 100 - 0.5) * 24).toFixed(1)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - parseFloat(my) / 100) * 18).toFixed(1)}deg`);
+  }
+
+  function resetPreviewTilt() {
+    const card = $('#skin-preview-big .card');
+    if (!card) return;
+    card.style.setProperty('--mx', '50%');
+    card.style.setProperty('--my', '50%');
+    card.style.setProperty('--angle', '0deg');
+    card.style.setProperty('--ry', '0deg');
+    card.style.setProperty('--rx', '0deg');
+  }
+
+  function openSkinPreview(id) {
+    const skin = CARD_SKINS.find((s) => s.id === id);
+    if (!skin) return;
+    previewSkinId = id;
+
+    const big = $('#skin-preview-big');
+    big.innerHTML = '';
+    big.append(cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', id));
+
+    $('#skin-preview-name').textContent = skin.name;
+    $('#skin-preview-desc').textContent = skin.desc;
+
+    const owned = Cosmetics.owned.includes(id);
+    const equipped = Cosmetics.equipped === id;
+    const action = $('#btn-skin-preview-buy');
+    action.textContent = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `BUY ${skin.price}`;
+    action.disabled = equipped || (!owned && Cosmetics.chips < skin.price);
+
+    $('#skin-preview-layer').classList.remove('hidden');
+    resetPreviewTilt();
+  }
+
+  function closeSkinPreview() {
+    $('#skin-preview-layer').classList.add('hidden');
+    previewSkinId = null;
+  }
+
+  $('#skin-preview-layer').addEventListener('pointermove', (e) => {
+    const card = $('#skin-preview-big .card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    setPreviewTilt(`${(px * 100).toFixed(1)}%`, `${(py * 100).toFixed(1)}%`);
+  });
+
+  $('#skin-preview-layer').addEventListener('pointerleave', resetPreviewTilt);
+
+  $('#btn-skin-preview-buy').addEventListener('click', () => {
+    if (!previewSkinId) return;
+    chooseSkin(previewSkinId);
+    closeSkinPreview();
+  });
+
+  $('#btn-skin-preview-back').addEventListener('click', () => {
+    audio.click();
+    closeSkinPreview();
+  });
 
   $('#btn-cosmetics').addEventListener('click', () => {
     audio.click();

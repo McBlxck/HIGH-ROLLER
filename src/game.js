@@ -9,7 +9,7 @@ const DIFFICULTIES = {
     label: 'EASY',
     tagline: 'A gentle shuffle',
     startBankroll: 100,
-    ante: 5,
+    ante: 10,
     quota: 300,
   },
   normal: {
@@ -17,7 +17,7 @@ const DIFFICULTIES = {
     label: 'NORMAL',
     tagline: 'The house edge',
     startBankroll: 100,
-    ante: 10,
+    ante: 15,
     quota: 500,
   },
   hard: {

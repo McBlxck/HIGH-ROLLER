@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.27** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.32** by xmc studios.
 
 ## Run
 
@@ -22,8 +22,8 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 
 | Difficulty | Ante | Quota |
 | --- | --- | --- |
-| Easy | $5 | $300 |
-| Normal | $10 | $500 |
+| Easy | $10 | $300 |
+| Normal | $15 | $500 |
 | Hard | $20 | $1,000 |
 
 Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3` Use inventory item · `R` Restart run · `Esc` Pause

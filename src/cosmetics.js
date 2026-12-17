@@ -14,13 +14,12 @@ const CARD_SKINS = [
   { id: 'emerald', name: 'Emerald', price: CHIP_PRICE, desc: 'Rich green facets.' },
   { id: 'amethyst', name: 'Amethyst', price: CHIP_PRICE, desc: 'Royal purple shimmer.' },
   { id: 'sapphire', name: 'Sapphire', price: CHIP_PRICE, desc: 'Midnight blue gloss.' },
+  { id: 'galaxy', name: 'Galaxy', price: 35, desc: 'An animated drifting starfield.' },
 ];
 
-/* Chips per cleared stage: stages 1–2 → 5, 3–4 → 10, 5+ → 15. */
-function chipsForStage(stage) {
-  if (stage <= 2) return 5;
-  if (stage <= 4) return 10;
-  return 15;
+/* Every cleared stage gives the same amount of chips. */
+function chipsForStage() {
+  return 5;
 }
 
 const Cosmetics = {

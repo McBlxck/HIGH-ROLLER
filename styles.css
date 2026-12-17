@@ -929,6 +929,79 @@ select {
 .card.skin-gold .card-center,
 .card.skin-diamond .card-center { text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7); }
 
+/* ---------- galaxy skin (animated) ---------- */
+.card-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-fx::before,
+.card-fx::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  opacity: 0;
+}
+
+.card.skin-galaxy {
+  background:
+    radial-gradient(circle at 72% 20%, rgba(190, 90, 255, 0.16), transparent 42%),
+    radial-gradient(circle at 22% 78%, rgba(140, 60, 220, 0.14), transparent 48%),
+    radial-gradient(circle at 48% 48%, rgba(90, 20, 160, 0.1), transparent 60%),
+    radial-gradient(ellipse at 50% 112%, rgba(70, 0, 110, 0.22), transparent 60%),
+    linear-gradient(150deg, #000000 0%, #020007 45%, #0a0316 72%, #000000 100%);
+  color: #efeaff;
+}
+
+.card.skin-galaxy.red { color: #ffc4e6; }
+
+.card.skin-galaxy .card-fx::before {
+  opacity: 1;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.95), transparent 60%),
+    radial-gradient(1.5px 1.5px at 70% 15%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.7px 1.7px at 45% 65%, rgba(220, 200, 255, 0.9), transparent 60%),
+    radial-gradient(1.4px 1.4px at 85% 55%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(2.2px 2.2px at 12% 82%, rgba(255, 220, 255, 0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 60% 90%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(1.8px 1.8px at 33% 12%, rgba(210, 180, 255, 0.9), transparent 60%),
+    radial-gradient(1.4px 1.4px at 92% 28%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.9px 1.9px at 8% 48%, rgba(240, 220, 255, 0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 55% 42%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.7px 1.7px at 78% 78%, rgba(220, 190, 255, 0.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 40% 88%, rgba(255, 255, 255, 0.7), transparent 60%);
+  background-size: 38% 38%;
+  animation: galaxySpin 120s linear infinite, galaxyTwinkle 9s ease-in-out infinite alternate;
+}
+
+.card.skin-galaxy .card-fx::after {
+  opacity: 0.9;
+  background-image:
+    radial-gradient(1.5px 1.5px at 30% 20%, rgba(255, 200, 255, 0.8), transparent 60%),
+    radial-gradient(1.9px 1.9px at 75% 40%, rgba(200, 170, 255, 0.9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 55% 75%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.7px 1.7px at 15% 55%, rgba(220, 190, 255, 0.85), transparent 60%),
+    radial-gradient(1.4px 1.4px at 88% 82%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(1.8px 1.8px at 65% 8%, rgba(235, 210, 255, 0.85), transparent 60%),
+    radial-gradient(1.4px 1.4px at 5% 12%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.6px 1.6px at 42% 48%, rgba(255, 230, 255, 0.8), transparent 60%);
+  background-size: 24% 24%;
+  animation: galaxySpin 90s linear infinite reverse, galaxyTwinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes galaxySpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes galaxyTwinkle {
+  from { filter: brightness(0.8); }
+  to { filter: brightness(1.5); }
+}
+
 /* ---------- flip card ---------- */
 .flip-wrap {
   position: absolute;
@@ -1697,35 +1770,42 @@ select {
 .skin-item:hover { z-index: 6; border-color: rgba(244, 185, 66, 0.5); }
 .skin-item.is-equipped { border-color: rgba(244, 185, 66, 0.55); background: rgba(244, 185, 66, 0.08); }
 
-/* Hover preview: dim everything else, label the hovered card. */
-.skins-grid:hover .skin-item:not(:hover) { opacity: 0.3; filter: grayscale(1); }
-
-.skin-item:hover::after {
-  content: "PREVIEW";
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  font-family: var(--font-display);
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  color: var(--gold);
-  opacity: 0.85;
+.skin-preview {
+  position: relative;
+  margin-bottom: 4px;
+  padding: 6px 0;
+  perspective: 700px;
+  cursor: pointer;
 }
-
-.skin-preview { margin-bottom: 4px; perspective: 700px; padding: 6px 0; }
 
 .skin-preview .card {
   width: 84px;
   height: 118px;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--scale, 1));
-  transition: transform 0.14s ease-out;
-  will-change: transform;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.12s ease-out, filter 0.15s ease, opacity 0.15s ease;
 }
 
-.skin-item:hover .skin-preview .card { --scale: 1.45; }
+/* PREVIEW only while the pointer is on the card itself. */
+.preview-tag {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.skin-preview:hover .preview-tag { display: grid; }
+.skin-preview:hover .card { filter: grayscale(0.7); opacity: 0.6; }
 
 /* Pointer holo: iridescent sheen that follows the mouse across the card. */
-.skin-preview .card:not(.skin-classic)::before {
+.skin-preview .card:not(.skin-classic)::before,
+.skin-preview-big .card:not(.skin-classic)::before {
   opacity: 1;
   mix-blend-mode: screen;
   animation: none;
@@ -1777,6 +1857,52 @@ select {
 .chips-help ul { margin: 6px 0 6px 18px; }
 .chips-help li::marker { color: rgba(244, 185, 66, 0.6); }
 .chips-help strong { color: var(--cream); }
+
+/* ---------- centered skin preview ---------- */
+.skin-preview-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  background: rgba(3, 10, 6, 0.55);
+  backdrop-filter: blur(7px);
+  animation: overlayIn 0.2s ease;
+}
+
+.skin-preview-big { perspective: 900px; }
+
+.skin-preview-big .card {
+  width: var(--card-w);
+  height: var(--card-h);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.skin-preview-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.skin-preview-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--cream);
+  letter-spacing: 0.06em;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.skin-preview-desc { font-size: 13px; color: #8ba596; }
+.skin-preview-actions { display: flex; gap: 10px; margin-top: 8px; }
 
 /* ============================================================
    INFO

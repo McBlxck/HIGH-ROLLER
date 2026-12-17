@@ -487,6 +487,16 @@ select {
 
 .hud-value.gold { color: var(--gold); text-shadow: 0 0 14px rgba(244, 185, 66, 0.35); }
 
+.hud-value.is-low {
+  color: #ff8f8f;
+  animation: lowPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes lowPulse {
+  0%, 100% { transform: scale(1); text-shadow: 0 0 0 rgba(255, 80, 80, 0); }
+  50% { transform: scale(1.05); color: #ffb3b3; text-shadow: 0 0 16px rgba(255, 80, 80, 0.9); }
+}
+
 .hud-quota { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 140px; }
 
 .quota-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }

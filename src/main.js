@@ -78,7 +78,6 @@
       lose: $('#overlay-lose'),
       deck: $('#overlay-deck'),
       howto: $('#overlay-howto'),
-      stats: $('#overlay-stats'),
       info: $('#overlay-info'),
     },
   };
@@ -281,6 +280,7 @@
       $$('.settings-panel').forEach((p) => {
         p.classList.toggle('is-active', p.dataset.panel === tab.dataset.tab);
       });
+      if (tab.dataset.tab === 'stats') renderStats();
       audio.click();
     });
   });
@@ -385,6 +385,7 @@
   function openSettings(returnTo) {
     settingsReturn = returnTo;
     syncSettingsUI();
+    renderStats();
     showScreen('screen-settings');
   }
 
@@ -428,27 +429,6 @@
         </div>`,
     ).join('');
   }
-
-  function openStats() {
-    disarmStatsReset();
-    renderStats();
-    els.overlays.stats.classList.remove('hidden');
-  }
-
-  function closeStats() {
-    disarmStatsReset();
-    els.overlays.stats.classList.add('hidden');
-  }
-
-  $('#btn-stats').addEventListener('click', () => {
-    audio.click();
-    openStats();
-  });
-
-  $('#btn-stats-close').addEventListener('click', () => {
-    audio.click();
-    closeStats();
-  });
 
   $('#btn-stats-reset').addEventListener('click', () => {
     if (!statsResetArmed) {
@@ -842,6 +822,7 @@
     const pct = Math.min(100, (game.bankroll / game.quota) * 100);
     els.quotaFill.style.width = `${pct}%`;
     els.previewPass.textContent = money(game.pot);
+    els.bankroll.classList.toggle('is-low', game.bankroll < game.roundAnte);
     updatePotHeat();
   }
 
@@ -1691,10 +1672,6 @@
       }
       if (!els.overlays.howto.classList.contains('hidden')) {
         closeHowTo();
-        return;
-      }
-      if (!els.overlays.stats.classList.contains('hidden')) {
-        closeStats();
         return;
       }
       if (typing) return;

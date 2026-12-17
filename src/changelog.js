@@ -5,6 +5,14 @@
 
 const CHANGELOG = [
   {
+    version: '0.20',
+    changes: [
+      'Settings: Stats is now a third tab next to Audio and Display, shown inline.',
+      'Dev Mode controls are visible on every settings tab.',
+      'The bankroll pulses red when it drops below the ante.',
+    ],
+  },
+  {
     version: '0.19',
     changes: [
       'Menu polish: Leaderboard and How To Play swapped places.',

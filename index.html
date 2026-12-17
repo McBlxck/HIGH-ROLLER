@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.19</title>
+  <title>High Roller — Pre-Release V 0.20</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -45,7 +45,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.19</div>
+        <div id="menu-version">Pre-Release V 0.20</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -98,9 +98,8 @@
         <div class="settings-tabs" role="tablist">
           <button class="tab is-active" data-tab="audio" role="tab">AUDIO</button>
           <button class="tab" data-tab="display" role="tab">DISPLAY</button>
+          <button class="tab" data-tab="stats" role="tab">STATS</button>
         </div>
-
-        <button class="btn btn-ghost small stats-btn" id="btn-stats">STATS</button>
 
         <div class="settings-panel is-active" data-panel="audio">
           <label class="setting-row">
@@ -147,27 +146,32 @@
             <button class="toggle" id="set-shake" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
           <button class="btn btn-ghost small" id="btn-reset-settings">RESET DEFAULTS</button>
+        </div>
 
-          <div class="dev-section">
-            <div class="dev-head">
-              <span class="dev-title">DEV MODE</span>
-              <button class="btn btn-ghost small" id="btn-dev-toggle">ENABLE</button>
+        <div class="settings-panel" data-panel="stats">
+          <div class="stats-list" id="stats-list"></div>
+          <button class="btn btn-ghost small" id="btn-stats-reset">RESET STATS</button>
+        </div>
+
+        <div class="dev-section">
+          <div class="dev-head">
+            <span class="dev-title">DEV MODE</span>
+            <button class="btn btn-ghost small" id="btn-dev-toggle">ENABLE</button>
+          </div>
+          <div class="dev-controls hidden" id="dev-controls">
+            <div class="setting-row">
+              <span class="setting-name">Always win</span>
+              <button class="toggle" id="dev-always-win" role="switch" aria-checked="false"><span class="knob"></span></button>
             </div>
-            <div class="dev-controls hidden" id="dev-controls">
-              <div class="setting-row">
-                <span class="setting-name">Always win</span>
-                <button class="toggle" id="dev-always-win" role="switch" aria-checked="false"><span class="knob"></span></button>
-              </div>
-              <div class="setting-row">
-                <span class="setting-name">Timer off</span>
-                <button class="toggle" id="dev-timer-off" role="switch" aria-checked="false"><span class="knob"></span></button>
-              </div>
-              <div class="dev-actions">
-                <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
-                <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
-              </div>
-              <p class="dev-note">Dev runs never touch achievements, stats or the leaderboard.</p>
+            <div class="setting-row">
+              <span class="setting-name">Timer off</span>
+              <button class="toggle" id="dev-timer-off" role="switch" aria-checked="false"><span class="knob"></span></button>
             </div>
+            <div class="dev-actions">
+              <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
+              <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
+            </div>
+            <p class="dev-note">Dev runs never touch achievements, stats or the leaderboard.</p>
           </div>
         </div>
 
@@ -385,17 +389,6 @@
       <p class="overlay-sub" id="deck-sub">13 cards</p>
       <div class="deck-grid" id="deck-grid"></div>
       <button class="btn btn-ghost" id="btn-deck-close">CLOSE</button>
-    </div>
-  </div>
-
-  <!-- ============ STATS ============ -->
-  <div class="overlay hidden" id="overlay-stats">
-    <div class="overlay-card stats-card">
-      <h2 class="overlay-title">STATS</h2>
-      <p class="overlay-sub">Lifetime numbers across every run.</p>
-      <div class="stats-list" id="stats-list"></div>
-      <button class="btn btn-secondary" id="btn-stats-reset">RESET STATS</button>
-      <button class="btn btn-ghost" id="btn-stats-close">CLOSE</button>
     </div>
   </div>
 

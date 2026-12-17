@@ -5,6 +5,15 @@
 
 const CHANGELOG = [
   {
+    version: '0.16',
+    changes: [
+      'Peek now reveals the next 3 cards one after another instead of the whole round.',
+      'The multiplier badge shows the pot multiplier (pot ÷ ante) – no more ×0.x after a win.',
+      'Leaderboard: a run is only saved when it beats your personal best.',
+      'How To Play: corrected the goal wording – cash out to reach the quota.',
+    ],
+  },
+  {
     version: '0.15',
     changes: [
       'House Events every 3rd stage – Tight House, Cold Deck and Greedy House twist the rules.',

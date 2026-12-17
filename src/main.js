@@ -571,10 +571,15 @@
       setScoreStatus('Guest run – score not saved.');
       return;
     }
-    setScoreStatus('Saving score…');
+    setScoreStatus('Checking personal best…');
     try {
+      const best = await Leaderboard.bestFor(session.username);
+      if (score <= best) {
+        setScoreStatus(`No new best (${money(best)}) – score not saved.`);
+        return;
+      }
       await Leaderboard.submitScore(score, difficulty);
-      setScoreStatus(`Score ${money(score)} saved as ${session.username}.`);
+      setScoreStatus(`New best! ${money(score)} saved as ${session.username}.`);
       if ($('#screen-leaderboard').classList.contains('is-active')) {
         renderLeaderboard(boardFilter);
       }
@@ -696,7 +701,7 @@
     updateHud();
     updateStreak(false);
     updatePreviews();
-    game.peekActive = false;
+    game.peekCharges = 0;
     clearPeek();
     renderInventory();
     renderBuffs();
@@ -780,7 +785,9 @@
   function updateStreak(pulse) {
     if (!game) return;
     els.streakLabel.textContent = `STREAK ${game.streak}`;
-    els.multBadge.textContent = `×${formatMult(game.multiplier)}`;
+    /* Show the pot multiplier (pot ÷ ante): 1 at round start, e.g. 1.7 after a $7 win on a $10 ante. */
+    const potMultiplier = game.roundAnte > 0 ? Math.max(1, game.pot / game.roundAnte) : 1;
+    els.multBadge.textContent = `×${formatMult(potMultiplier)}`;
     if (pulse) {
       els.multBadge.animate(
         [
@@ -904,7 +911,7 @@
       startDecisionTimer();
       return;
     }
-    game.peekActive = false;
+    game.peekCharges = 0;
     clearPeek();
     shakeTable();
     toast("TIME'S UP", 'lose');
@@ -1008,7 +1015,7 @@
       setLocked(false);
       startDecisionTimer();
     } else {
-      game.peekActive = false;
+      game.peekCharges = 0;
       clearPeek();
       audio.wrong();
       shakeTable();
@@ -1030,7 +1037,7 @@
 
     stopDecisionTimer();
     clearPeek();
-    game.peekActive = false;
+    game.peekCharges = 0;
     const myRun = runId;
     setLocked(true);
     const res = game.cashOut();
@@ -1341,12 +1348,18 @@
   function showPeek(card) {
     els.peekCard.innerHTML = '';
     els.peekCard.append(cardElement(card, 'medium'));
+    els.peekCard.dataset.label = `NEXT · ${game.peekCharges} LEFT`;
     els.peekCard.classList.remove('hidden');
   }
 
-  /* Peek stays armed for the rest of the round and follows every reveal. */
+  /* Peek reveals the next 3 cards, one after another. */
   function refreshPeek() {
-    if (!game || !game.roundActive || !game.peekActive) {
+    if (!game || !game.roundActive || game.peekCharges <= 0) {
+      clearPeek();
+      return;
+    }
+    game.peekCharges -= 1;
+    if (game.peekCharges <= 0) {
       clearPeek();
       return;
     }
@@ -1369,10 +1382,10 @@
     audio.useItem();
 
     if (id === 'peek') {
-      game.peekActive = true;
+      game.peekCharges = 3;
       const card = game.deck.peek();
       if (card) showPeek(card);
-      toast('NEXT CARD REVEALED', 'push');
+      toast('PEEK ARMED · 3 CARDS', 'push');
     } else if (id === 'double') {
       game.nextGainMultiplier = Math.min(4, game.nextGainMultiplier * 2);
       toast(`DOUBLE DOWN ×${game.nextGainMultiplier}`, 'win');

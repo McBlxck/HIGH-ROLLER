@@ -123,6 +123,19 @@ const Leaderboard = {
       .slice(0, limit);
   },
 
+  /* Highest saved score for a player; used to avoid saving a run that is not a new personal best. */
+  async bestFor(username) {
+    const params = new URLSearchParams({
+      select: 'score',
+      username: `eq.${username}`,
+      order: 'score.desc',
+      limit: '1',
+    });
+    const rows = await sbRequest(`scores?${params.toString()}`);
+    if (!Array.isArray(rows) || !rows.length) return 0;
+    return Number(rows[0].score);
+  },
+
   /* Send feedback to the private feedback box (guests allowed). */
   async submitFeedback(message) {
     const session = this.getSession();

@@ -110,7 +110,7 @@ class Game {
     this.inventory = [];
     this.nextGainMultiplier = 1;
     this.shieldActive = false;
-    this.peekActive = false;
+    this.peekCharges = 0;
 
     /* house events (boss blinds) */
     this.houseEvent = null;

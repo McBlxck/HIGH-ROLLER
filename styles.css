@@ -1873,7 +1873,7 @@ select {
 }
 
 .peek-card::before {
-  content: "NEXT";
+  content: attr(data-label);
   position: absolute;
   top: -18px;
   left: 50%;
@@ -1882,6 +1882,7 @@ select {
   font-size: 9px;
   letter-spacing: 0.2em;
   color: var(--gold);
+  white-space: nowrap;
 }
 
 @keyframes peekIn {

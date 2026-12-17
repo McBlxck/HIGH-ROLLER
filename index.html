@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.12</title>
+  <title>High Roller — Pre-Release V 0.13</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -30,6 +30,7 @@
 
         <nav class="menu-buttons" id="menu-buttons">
           <button class="btn btn-primary" id="btn-play">PLAY</button>
+          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
           <button class="btn btn-gold" id="btn-leaderboard">LEADERBOARD</button>
           <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
           <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
@@ -44,7 +45,7 @@
 
       <footer class="menu-footer">
         <div>xMc Studios</div>
-        <div>Pre-Release V 0.12</div>
+        <div>Pre-Release V 0.13</div>
       </footer>
 
       <button class="corner-btn bottom-right" id="btn-changelog">☰ CHANGELOG</button>
@@ -227,10 +228,6 @@
             <h2 class="screen-title">SHOP</h2>
             <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · next ante <span id="shop-next-ante">$15</span> · quota <span id="shop-next-quota">$750</span></p>
           </div>
-          <div class="shop-balance">
-            <span>BALANCE</span>
-            <strong id="shop-balance">$0</strong>
-          </div>
           <div class="shop-side">
             <div class="shop-balance">
               <span>BALANCE</span>
@@ -256,12 +253,22 @@
 
   </div>
 
+  <!-- ============ BIG WIN FX ============ -->
+  <div class="big-win-fx hidden" id="big-win-fx" aria-hidden="true">
+    <div class="gold-flash"></div>
+    <div class="big-win-text">
+      <span class="big-win-title">BIG CASHOUT</span>
+      <span class="big-win-amount">$0</span>
+    </div>
+  </div>
+
   <!-- ============ OVERLAYS ============ -->
   <div class="overlay hidden" id="overlay-pause">
     <button class="corner-btn" id="btn-feedback-pause">✎ FEEDBACK</button>
     <div class="overlay-card">
       <h2 class="overlay-title">PAUSED</h2>
       <button class="btn btn-primary" id="btn-resume">RESUME</button>
+      <button class="btn btn-secondary" id="btn-howto-pause">HOW TO PLAY</button>
       <button class="btn btn-secondary" id="btn-restart">RESTART RUN</button>
       <button class="btn btn-secondary" id="btn-pause-settings">SETTINGS</button>
       <button class="btn btn-ghost" id="btn-quit">MAIN MENU</button>
@@ -340,6 +347,37 @@
       <p class="overlay-sub" id="deck-sub">13 cards</p>
       <div class="deck-grid" id="deck-grid"></div>
       <button class="btn btn-ghost" id="btn-deck-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <div class="overlay hidden" id="overlay-howto">
+    <div class="overlay-card howto-card">
+      <h2 class="overlay-title">HOW TO PLAY</h2>
+      <div class="howto-scroll">
+        <ul class="howto-list">
+          <li><strong>Goal</strong>Reach the QUOTA to clear a stage – Cashout once your bankroll is at or above it.</li>
+          <li><strong>Ante</strong>Every round costs the ANTE, which becomes the POT.</li>
+          <li><strong>Guess</strong>Call HIGHER or LOWER for the next card (2 is lowest, Ace highest). Ties are a PUSH – try again.</li>
+          <li><strong>Streak</strong>A correct guess grows your streak and multiplier; riskier calls pay more. Cashout banks the pot – a wrong guess or a timeout burns it.</li>
+          <li><strong>Timer</strong>You have 5 seconds per decision.</li>
+          <li><strong>Stages</strong>After a stage: 49% tax, then the SHOP (permanent upgrades and one-use items), then the next stage with a higher ante and quota.</li>
+          <li><strong>Inventory</strong>3 one-use item slots (keys 1–3). Click the deck to view it.</li>
+          <li><strong>Bankrupt</strong>If your bankroll can't cover the ante, you are bankrupt.</li>
+        </ul>
+        <div class="howto-controls">
+          <h3 class="howto-heading">CONTROLS</h3>
+          <p class="howto-keys">
+            <span><kbd>↑</kbd><kbd>H</kbd> Higher</span>
+            <span><kbd>↓</kbd><kbd>L</kbd> Lower</span>
+            <span><kbd>Space</kbd><kbd>P</kbd> Cashout</span>
+            <span><kbd>1–3</kbd> Items</span>
+            <span><kbd>R</kbd> Restart</span>
+            <span><kbd>Esc</kbd> Pause</span>
+          </p>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="btn-howto-close">CLOSE</button>
     </div>
   </div>
 

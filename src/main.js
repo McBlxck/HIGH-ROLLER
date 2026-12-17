@@ -48,6 +48,7 @@
     buffRow: $('#buff-row'),
     peekCard: $('#peek-card'),
     shopConsumables: $('#shop-consumables'),
+    bigWinFx: $('#big-win-fx'),
     deckTitle: $('#deck-title'),
     deckSub: $('#deck-sub'),
     deckGrid: $('#deck-grid'),
@@ -67,6 +68,7 @@
       stageClear: $('#overlay-stage-clear'),
       lose: $('#overlay-lose'),
       deck: $('#overlay-deck'),
+      howto: $('#overlay-howto'),
     },
   };
 
@@ -77,6 +79,7 @@
   let runId = 0;
   let hypeLevel = 0;
   let emberTimer = null;
+  let bigWinTimeout = null;
   let shopOffers = [];
   let shopSold = new Set();
   let consumableOffers = [];
@@ -519,6 +522,30 @@
   $('#btn-feedback-pause').addEventListener('click', openFeedback);
   $('#btn-feedback-close').addEventListener('click', closeFeedback);
 
+  /* ---------- how to play ---------- */
+  function openHowTo() {
+    els.overlays.howto.classList.remove('hidden');
+  }
+
+  function closeHowTo() {
+    els.overlays.howto.classList.add('hidden');
+  }
+
+  $('#btn-howto-menu').addEventListener('click', () => {
+    audio.click();
+    openHowTo();
+  });
+
+  $('#btn-howto-pause').addEventListener('click', () => {
+    audio.click();
+    openHowTo();
+  });
+
+  $('#btn-howto-close').addEventListener('click', () => {
+    audio.click();
+    closeHowTo();
+  });
+
   $('#btn-feedback-send').addEventListener('click', async () => {
     const text = $('#feedback-text').value.trim();
     const status = $('#feedback-status');
@@ -646,6 +673,24 @@
       [{ transform: 'scale(1)' }, { transform: 'scale(1.012)' }, { transform: 'scale(1)' }],
       { duration: 280, easing: 'ease-out' },
     );
+  }
+
+  /* Big cashout (> $500): gold flash, coin rain and jackpot sound. */
+  function bigWinCelebration(amount) {
+    audio.jackpot();
+    thumpTable();
+    coinRain(70);
+    confettiBurst(50);
+    const btnRect = $('#btn-pass').getBoundingClientRect();
+    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 40);
+
+    const fx = els.bigWinFx;
+    fx.querySelector('.big-win-amount').textContent = money(amount);
+    fx.classList.remove('hidden', 'play');
+    void fx.offsetWidth;
+    fx.classList.add('play');
+    clearTimeout(bigWinTimeout);
+    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), 1900);
   }
 
   function updateStreak(pulse) {
@@ -882,10 +927,14 @@
       return;
     }
 
-    audio.cashout();
+    if (res.amount > 500) {
+      bigWinCelebration(res.amount);
+    } else {
+      audio.cashout();
+      const btnRect = $('#btn-pass').getBoundingClientRect();
+      coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 18);
+    }
     toast(`CASHED OUT +${money(res.amount)}`, 'win');
-    const btnRect = $('#btn-pass').getBoundingClientRect();
-    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 18);
     updateHud();
     updateStreak(false);
 
@@ -1308,6 +1357,10 @@
       }
       if (!els.overlays.deck.classList.contains('hidden')) {
         closeDeckView();
+        return;
+      }
+      if (!els.overlays.howto.classList.contains('hidden')) {
+        closeHowTo();
         return;
       }
       if (typing) return;

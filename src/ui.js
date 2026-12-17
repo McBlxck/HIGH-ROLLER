@@ -120,6 +120,26 @@ function emberBurst(count = 20, origin = null) {
   ensureTick();
 }
 
+function coinRain(count = 60) {
+  for (let i = 0; i < count; i += 1) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: -20 - Math.random() * window.innerHeight * 0.5,
+      vx: (Math.random() - 0.5) * 1.5,
+      vy: 2 + Math.random() * 3,
+      g: 0.12,
+      life: 1,
+      decay: 0.004 + Math.random() * 0.003,
+      size: 3 + Math.random() * 5,
+      color: Math.random() < 0.7 ? '#f4b942' : '#ffe9a8',
+      shape: 'coin',
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+    });
+  }
+  ensureTick();
+}
+
 function confettiBurst(count = 90) {
   const palette = ['#f4b942', '#e04848', '#3d79b8', '#2f9e6a', '#f6efdd'];
   for (let i = 0; i < count; i += 1) {

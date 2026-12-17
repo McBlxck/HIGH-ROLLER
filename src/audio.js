@@ -174,6 +174,31 @@ class AudioEngine {
     });
   }
 
+  /* Big cashout (> $500): slot-machine jackpot. */
+  jackpot() {
+    this.resume();
+    /* triumphant chord */
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone({ freq: f, type: 'triangle', dur: 0.9, gain: 0.09, when: i * 0.03, attack: 0.01 });
+    });
+    /* coin cascade */
+    for (let i = 0; i < 18; i += 1) {
+      this.tone({
+        freq: 1600 + Math.random() * 1800,
+        type: 'square',
+        dur: 0.08,
+        gain: 0.03,
+        when: 0.1 + i * 0.055,
+      });
+    }
+    /* rising sparkle */
+    [0, 0.12, 0.24, 0.36].forEach((t, i) => {
+      this.tone({ freq: 880 * Math.pow(2, i / 4), type: 'sine', dur: 0.4, gain: 0.06, when: 0.2 + t });
+    });
+    /* bass boom */
+    this.tone({ freq: 110, slideTo: 55, type: 'sine', dur: 0.5, gain: 0.16 });
+  }
+
   win() {
     this.resume();
     [523, 659, 784, 1047, 1319].forEach((f, i) => {

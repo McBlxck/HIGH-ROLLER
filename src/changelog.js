@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.13',
+    changes: [
+      'How To Play guide, openable from the main menu and the pause menu – covers the goal, ante and pot, streaks, stages, inventory and controls.',
+      'Big cashouts over $500 now trigger a jackpot celebration: gold flash, coin rain and a slot-machine fanfare.',
+    ],
+  },
+  {
     version: '0.12',
     changes: [
       'Stage tax lowered from 59% to 49% – more of your winnings survive the house.',

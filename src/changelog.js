@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.19',
+    changes: [
+      'Menu polish: Leaderboard and How To Play swapped places.',
+      'New info button (bottom-left) with version, studio and an AI-assistance note.',
+    ],
+  },
+  {
     version: '0.18',
     changes: [
       'Pot heat: from $100 the table starts to shake and burn, getting stronger at $250, $500 and $1,000.',

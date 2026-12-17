@@ -1350,6 +1350,26 @@ select {
   bottom: 18px;
 }
 
+.corner-btn.bottom-left {
+  top: auto;
+  right: auto;
+  left: 22px;
+  bottom: 62px;
+}
+
+.info-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1;
+}
+
 /* ============================================================
    CHANGELOG
    ============================================================ */
@@ -1412,6 +1432,44 @@ select {
 }
 
 .changelog-changes li::marker { color: rgba(244, 185, 66, 0.6); }
+
+/* ============================================================
+   INFO
+   ============================================================ */
+.info-card { max-width: 420px; }
+
+.info-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.info-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-bottom: 8px;
+  font-size: 13px;
+  color: #8ba596;
+  letter-spacing: 0.04em;
+}
+
+.info-line strong {
+  font-family: var(--font-display);
+  color: var(--cream);
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+.info-ai {
+  font-size: 12px;
+  color: #a8bcae;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
 
 .feedback-card { max-width: 480px; }
 

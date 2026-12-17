@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.18</title>
+  <title>High Roller — Pre-Release V 0.19</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -30,8 +30,8 @@
 
         <nav class="menu-buttons" id="menu-buttons">
           <button class="btn btn-primary" id="btn-play">PLAY</button>
-          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
           <button class="btn btn-gold" id="btn-leaderboard">LEADERBOARD</button>
+          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
           <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
           <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
         </nav>
@@ -45,9 +45,10 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div>Pre-Release V 0.18</div>
+        <div id="menu-version">Pre-Release V 0.19</div>
       </footer>
 
+      <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
       <button class="corner-btn bottom-right" id="btn-changelog">☰ CHANGELOG</button>
     </section>
 
@@ -441,6 +442,20 @@
       <p class="auth-error" id="dev-error"></p>
       <button class="btn btn-primary" id="btn-dev-confirm">UNLOCK</button>
       <button class="btn btn-ghost" id="btn-dev-cancel">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- ============ INFO ============ -->
+  <div class="overlay hidden" id="overlay-info">
+    <div class="overlay-card info-card">
+      <h2 class="overlay-title">HIGH ROLLER</h2>
+      <p class="overlay-sub">A Higher/Lower card gambling game.</p>
+      <div class="info-lines">
+        <div class="info-line"><span>Version</span><strong id="info-version">Pre-Release</strong></div>
+        <div class="info-line"><span>Studio</span><strong>xmc studios</strong></div>
+      </div>
+      <p class="info-ai">This game was created with the support of AI.</p>
+      <button class="btn btn-ghost" id="btn-info-close">CLOSE</button>
     </div>
   </div>
 

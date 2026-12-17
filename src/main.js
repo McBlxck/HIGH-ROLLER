@@ -79,6 +79,7 @@
       deck: $('#overlay-deck'),
       howto: $('#overlay-howto'),
       stats: $('#overlay-stats'),
+      info: $('#overlay-info'),
     },
   };
 
@@ -636,6 +637,17 @@
   $('#btn-changelog-back').addEventListener('click', () => {
     audio.click();
     showScreen('screen-menu');
+  });
+
+  /* ---------- info ---------- */
+  $('#btn-info').addEventListener('click', () => {
+    audio.click();
+    els.overlays.info.classList.remove('hidden');
+  });
+
+  $('#btn-info-close').addEventListener('click', () => {
+    audio.click();
+    els.overlays.info.classList.add('hidden');
   });
 
   function notifyAchievements(defs) {
@@ -1673,6 +1685,10 @@
         closeDeckView();
         return;
       }
+      if (!els.overlays.info.classList.contains('hidden')) {
+        els.overlays.info.classList.add('hidden');
+        return;
+      }
       if (!els.overlays.howto.classList.contains('hidden')) {
         closeHowTo();
         return;
@@ -1735,6 +1751,7 @@
   renderDifficulties();
   syncSettingsUI();
   syncDevUI();
+  $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();
   if (!session) showAuth();

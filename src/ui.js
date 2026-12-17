@@ -9,6 +9,7 @@ function cardElement(card, size = 'large', skin = null) {
   el.className = ['card', card.suit.color, size, `skin-${skinId}`].filter(Boolean).join(' ');
   el.innerHTML = `
     <div class="card-fx" aria-hidden="true"></div>
+    <div class="card-meteors" aria-hidden="true"></div>
     <div class="card-corner card-corner-tl">
       <span class="card-rank">${card.label}</span>
       <span class="card-suit">${card.suit.symbol}</span>

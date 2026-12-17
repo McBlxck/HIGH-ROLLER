@@ -147,14 +147,6 @@ class Game {
     return Boolean(this.houseEvent && this.houseEvent.id === id);
   }
 
-  /* Suit restriction from the current house event: 'red' | 'black' | null. */
-  suitLock() {
-    if (!this.houseEvent) return null;
-    if (this.houseEvent.id === 'red_only') return 'red';
-    if (this.houseEvent.id === 'black_only') return 'black';
-    return null;
-  }
-
   /* What the next win would pay for each direction (for button previews). */
   preview(direction) {
     if (!this.roundActive || !this.topCard) {
@@ -218,11 +210,6 @@ class Game {
     const correct = direction === 'higher' ? cmp > 0 : cmp < 0;
 
     if (correct) {
-      /* Suit-locked house events: a correct call in the wrong suit pushes. */
-      const lock = this.suitLock();
-      if (lock && card.suit.color !== lock) {
-        return { outcome: 'push', card, prevCard, pot: this.pot, wrongSuit: true };
-      }
       const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);

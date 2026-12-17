@@ -627,7 +627,7 @@ select {
 .double-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 
 .double-hint {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: rgba(200, 212, 204, 0.5);
   padding-left: 4px;
@@ -1039,35 +1039,35 @@ select {
 .card.skin-galaxy .card-fx::before {
   opacity: 1;
   background-image:
-    radial-gradient(2px 2px at 20% 30%, rgba(255, 255, 255, 0.95), transparent 60%),
-    radial-gradient(1.5px 1.5px at 70% 15%, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1.7px 1.7px at 45% 65%, rgba(220, 200, 255, 0.9), transparent 60%),
-    radial-gradient(1.4px 1.4px at 85% 55%, rgba(255, 255, 255, 0.65), transparent 60%),
-    radial-gradient(2.2px 2.2px at 12% 82%, rgba(255, 220, 255, 0.85), transparent 60%),
-    radial-gradient(1.5px 1.5px at 60% 90%, rgba(255, 255, 255, 0.75), transparent 60%),
-    radial-gradient(1.8px 1.8px at 33% 12%, rgba(210, 180, 255, 0.9), transparent 60%),
-    radial-gradient(1.4px 1.4px at 92% 28%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1.9px 1.9px at 8% 48%, rgba(240, 220, 255, 0.85), transparent 60%),
-    radial-gradient(1.5px 1.5px at 55% 42%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1.7px 1.7px at 78% 78%, rgba(220, 190, 255, 0.8), transparent 60%),
-    radial-gradient(1.4px 1.4px at 40% 88%, rgba(255, 255, 255, 0.7), transparent 60%);
+    radial-gradient(3.6px 3.6px at 20% 30%, rgba(255, 255, 255, 0.95), transparent 60%),
+    radial-gradient(3.1px 3.1px at 70% 15%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(3.3px 3.3px at 45% 65%, rgba(220, 200, 255, 0.9), transparent 60%),
+    radial-gradient(3px 3px at 85% 55%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(3.8px 3.8px at 12% 82%, rgba(255, 220, 255, 0.85), transparent 60%),
+    radial-gradient(3.1px 3.1px at 60% 90%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(3.4px 3.4px at 33% 12%, rgba(210, 180, 255, 0.9), transparent 60%),
+    radial-gradient(3px 3px at 92% 28%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(3.5px 3.5px at 8% 48%, rgba(240, 220, 255, 0.85), transparent 60%),
+    radial-gradient(3.1px 3.1px at 55% 42%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(3.3px 3.3px at 78% 78%, rgba(220, 190, 255, 0.8), transparent 60%),
+    radial-gradient(3px 3px at 40% 88%, rgba(255, 255, 255, 0.7), transparent 60%);
   background-size: 38% 38%;
-  animation: galaxySpin 120s linear infinite, galaxyTwinkle 9s ease-in-out infinite alternate;
+  animation: galaxySpin 180s linear infinite, galaxyTwinkle 11s ease-in-out infinite alternate;
 }
 
 .card.skin-galaxy .card-fx::after {
   opacity: 0.9;
   background-image:
-    radial-gradient(1.5px 1.5px at 30% 20%, rgba(255, 200, 255, 0.8), transparent 60%),
-    radial-gradient(1.9px 1.9px at 75% 40%, rgba(200, 170, 255, 0.9), transparent 60%),
-    radial-gradient(1.5px 1.5px at 55% 75%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1.7px 1.7px at 15% 55%, rgba(220, 190, 255, 0.85), transparent 60%),
-    radial-gradient(1.4px 1.4px at 88% 82%, rgba(255, 255, 255, 0.65), transparent 60%),
-    radial-gradient(1.8px 1.8px at 65% 8%, rgba(235, 210, 255, 0.85), transparent 60%),
-    radial-gradient(1.4px 1.4px at 5% 12%, rgba(255, 255, 255, 0.6), transparent 60%),
-    radial-gradient(1.6px 1.6px at 42% 48%, rgba(255, 230, 255, 0.8), transparent 60%);
+    radial-gradient(3.1px 3.1px at 30% 20%, rgba(255, 200, 255, 0.8), transparent 60%),
+    radial-gradient(3.5px 3.5px at 75% 40%, rgba(200, 170, 255, 0.9), transparent 60%),
+    radial-gradient(3.1px 3.1px at 55% 75%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(3.3px 3.3px at 15% 55%, rgba(220, 190, 255, 0.85), transparent 60%),
+    radial-gradient(3px 3px at 88% 82%, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(3.4px 3.4px at 65% 8%, rgba(235, 210, 255, 0.85), transparent 60%),
+    radial-gradient(3px 3px at 5% 12%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(3.2px 3.2px at 42% 48%, rgba(255, 230, 255, 0.8), transparent 60%);
   background-size: 24% 24%;
-  animation: galaxySpin 90s linear infinite reverse, galaxyTwinkle 7s ease-in-out infinite alternate;
+  animation: galaxySpin 140s linear infinite reverse, galaxyTwinkle 8s ease-in-out infinite alternate;
 }
 
 @keyframes galaxySpin {
@@ -1076,8 +1076,53 @@ select {
 }
 
 @keyframes galaxyTwinkle {
-  from { filter: brightness(0.8); }
-  to { filter: brightness(1.5); }
+  from { filter: blur(0.45px) brightness(0.8); }
+  to { filter: blur(0.45px) brightness(1.5); }
+}
+
+/* A few shooting stars racing diagonally downwards across the galaxy card. */
+.card-meteors {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card.skin-galaxy .card-meteors::before,
+.card.skin-galaxy .card-meteors::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  left: 78%;
+  width: 1.5px;
+  height: 26%;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 245, 255, 0.95));
+  transform: rotate(32deg);
+  opacity: 0;
+  animation: meteorFall 2.8s linear infinite;
+}
+
+.card.skin-galaxy .card-meteors::after {
+  height: 20%;
+  animation: meteorFall2 3.6s linear 1.5s infinite;
+}
+
+@keyframes meteorFall {
+  0% { top: -14%; left: 95%; opacity: 0; }
+  5% { opacity: 0.9; }
+  40% { opacity: 0.9; }
+  52% { top: 110%; left: -15%; opacity: 0; }
+  100% { top: 110%; left: -15%; opacity: 0; }
+}
+
+@keyframes meteorFall2 {
+  0% { top: -12%; left: 72%; opacity: 0; }
+  5% { opacity: 0.85; }
+  35% { opacity: 0.85; }
+  48% { top: 112%; left: -35%; opacity: 0; }
+  100% { top: 112%; left: -35%; opacity: 0; }
 }
 
 /* ---------- flip card ---------- */
@@ -1725,14 +1770,32 @@ select {
   padding-right: 6px;
 }
 
-.changelog-entry {
+.changelog-group {
   border-left: 3px solid rgba(255, 255, 255, 0.1);
-  padding: 4px 0 4px 14px;
+  padding-left: 14px;
 }
 
-.changelog-entry.is-current { border-left-color: var(--gold); }
+.changelog-group[open] { border-left-color: var(--gold); }
 
-.changelog-head { display: flex; align-items: center; gap: 10px; }
+.changelog-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  padding: 2px 0;
+}
+
+.changelog-group-head::-webkit-details-marker { display: none; }
+
+.changelog-group-head::before {
+  content: "▸";
+  color: var(--gold);
+  font-size: 12px;
+  width: 12px;
+}
+
+.changelog-group[open] .changelog-group-head::before { content: "▾"; }
 
 .changelog-version {
   font-family: var(--font-display);
@@ -1741,7 +1804,36 @@ select {
   letter-spacing: 0.04em;
 }
 
-.changelog-entry.is-current .changelog-version { color: var(--gold); }
+.changelog-group[open] .changelog-version { color: var(--gold); }
+
+.changelog-count {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #8ba596;
+  text-transform: uppercase;
+}
+
+.changelog-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+
+.changelog-sub {
+  border-left: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-left: 10px;
+}
+
+.changelog-sub-head { display: flex; align-items: center; gap: 8px; }
+
+.changelog-sub-version {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: #cfd8d0;
+  letter-spacing: 0.05em;
+}
 
 .changelog-current {
   font-size: 8px;
@@ -1754,7 +1846,7 @@ select {
 }
 
 .changelog-changes {
-  margin: 6px 0 0;
+  margin: 5px 0 0;
   padding-left: 18px;
   color: #a8bcae;
   font-size: 12.5px;
@@ -2271,7 +2363,7 @@ select {
    ACHIEVEMENTS
    ============================================================ */
 .achievements-wrap {
-  width: min(680px, 92vw);
+  width: min(880px, 94vw);
   background: rgba(8, 22, 15, 0.78);
   border: 3px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
@@ -2292,12 +2384,37 @@ select {
 }
 
 .achievements-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  max-height: 48vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 52vh;
   overflow-y: auto;
   padding-right: 4px;
+}
+
+.ach-group-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #8ba596;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+}
+
+.ach-group-title span {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.ach-group-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .achievement {
@@ -2947,10 +3064,13 @@ select {
   margin-right: 7px;
 }
 
-.howto-controls {
+.howto-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.howto-section + .howto-section {
   border-top: 1px dashed rgba(255, 255, 255, 0.12);
   padding-top: 14px;
 }
@@ -2998,7 +3118,8 @@ select {
   .hud-quota { order: 5; flex-basis: 100%; }
   .deck-zone { display: none; }
   .difficulty-list { grid-template-columns: 1fr; }
-  .achievements-grid { grid-template-columns: 1fr; }
+  .achievements-grid { max-height: 60vh; }
+  .ach-group-items { grid-template-columns: 1fr; }
   .action-row { flex-wrap: wrap; justify-content: center; }
   .btn-action { flex: 1 1 130px; }
   .menu-footer { font-size: 10px; }

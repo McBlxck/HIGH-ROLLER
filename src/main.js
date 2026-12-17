@@ -392,13 +392,12 @@
   });
 
   $('#dev-unlock-all').addEventListener('click', () => {
-    const fresh = Achievements.unlock(Achievements.list.map((a) => a.id));
     CARD_SKINS.forEach((skin) => {
       if (!Cosmetics.owned.includes(skin.id)) Cosmetics.owned.push(skin.id);
     });
     Cosmetics.save();
     renderCosmetics();
-    toast(`UNLOCKED ALL · ${fresh.length} new achievement${fresh.length === 1 ? '' : 's'}`, 'win');
+    toast('UNLOCKED ALL SKINS', 'win');
     audio.achievement();
   });
 
@@ -585,19 +584,38 @@
   /* ---------- achievements ---------- */
   function renderAchievements() {
     const unlocked = Achievements.unlocked();
-    els.achievementsGrid.innerHTML = Achievements.list
-      .map(
-        (a) => `
-        <div class="achievement ${unlocked[a.id] ? 'is-unlocked' : 'is-locked'}">
-          <div class="achievement-icon">${a.icon}</div>
-          <div class="achievement-body">
-            <div class="achievement-title">${a.title}</div>
-            <div class="achievement-desc">${a.desc}</div>
-          </div>
-          <div class="achievement-state">${unlocked[a.id] ? 'UNLOCKED' : 'LOCKED'}</div>
-        </div>`,
-      )
+
+    const groups = [];
+    for (const ach of Achievements.list) {
+      let group = groups.find((entry) => entry.name === ach.group);
+      if (!group) {
+        group = { name: ach.group, items: [] };
+        groups.push(group);
+      }
+      group.items.push(ach);
+    }
+
+    const achCard = (a) => `
+      <div class="achievement ${unlocked[a.id] ? 'is-unlocked' : 'is-locked'}">
+        <div class="achievement-icon">${a.icon}</div>
+        <div class="achievement-body">
+          <div class="achievement-title">${a.title}</div>
+          <div class="achievement-desc">${a.desc}</div>
+        </div>
+        <div class="achievement-state">${unlocked[a.id] ? 'UNLOCKED' : 'LOCKED'}</div>
+      </div>`;
+
+    els.achievementsGrid.innerHTML = groups
+      .map((group) => {
+        const done = group.items.filter((a) => unlocked[a.id]).length;
+        return `
+          <div class="ach-group">
+            <h3 class="ach-group-title">${escapeHtml(group.name)}<span>${done} / ${group.items.length}</span></h3>
+            <div class="ach-group-items">${group.items.map(achCard).join('')}</div>
+          </div>`;
+      })
       .join('');
+
     const count = Achievements.list.filter((a) => unlocked[a.id]).length;
     els.achievementsProgress.textContent = `${count} / ${Achievements.list.length} unlocked`;
   }
@@ -794,18 +812,53 @@
 
   /* ---------- changelog ---------- */
   function renderChangelog() {
-    els.changelogList.innerHTML = CHANGELOG.map(
-      (entry, i) => `
-        <div class="changelog-entry ${i === 0 ? 'is-current' : ''}">
-          <div class="changelog-head">
-            <span class="changelog-version">V ${escapeHtml(entry.version)}</span>
-            ${i === 0 ? '<span class="changelog-current">CURRENT</span>' : ''}
-          </div>
-          <ul class="changelog-changes">
-            ${entry.changes.map((change) => `<li>${escapeHtml(change)}</li>`).join('')}
-          </ul>
-        </div>`,
-    ).join('');
+    const groups = [];
+    for (const entry of CHANGELOG) {
+      const major = entry.version.split('.').slice(0, 2).join('.');
+      let group = groups.find((g) => g.major === major);
+      if (!group) {
+        group = { major, entries: [] };
+        groups.push(group);
+      }
+      group.entries.push(entry);
+    }
+
+    const subEntry = (entry, isCurrent) => `
+      <div class="changelog-sub">
+        <div class="changelog-sub-head">
+          <span class="changelog-sub-version">V ${escapeHtml(entry.version)}</span>
+          ${isCurrent ? '<span class="changelog-current">CURRENT</span>' : ''}
+        </div>
+        <ul class="changelog-changes">
+          ${entry.changes.map((change) => `<li>${escapeHtml(change)}</li>`).join('')}
+        </ul>
+      </div>`;
+
+    els.changelogList.innerHTML = groups
+      .map((group, index) => {
+        const count = group.entries.length;
+        return `
+          <details class="changelog-group" ${index === 0 ? 'open' : ''}>
+            <summary class="changelog-group-head">
+              <span class="changelog-version">V ${escapeHtml(group.major)}</span>
+              <span class="changelog-count">${count} update${count === 1 ? '' : 's'}</span>
+            </summary>
+            <div class="changelog-group-body">
+              ${group.entries.map((entry) => subEntry(entry, entry === CHANGELOG[0])).join('')}
+            </div>
+          </details>`;
+      })
+      .join('');
+
+    /* Accordion: the newest stays expanded, opening another closes it. */
+    els.changelogList.querySelectorAll('.changelog-group').forEach((group) => {
+      group.addEventListener('toggle', () => {
+        if (!group.open) return;
+        els.changelogList.querySelectorAll('.changelog-group').forEach((other) => {
+          if (other !== group) other.open = false;
+        });
+      });
+    });
   }
 
   $('#btn-changelog').addEventListener('click', () => {
@@ -1354,7 +1407,7 @@
       startDecisionTimer();
     } else if (res.outcome === 'push') {
       audio.push();
-      toast(res.wrongSuit ? 'WRONG SUIT · PUSH' : 'PUSH', 'push');
+      toast('PUSH', 'push');
       wrap.classList.add('discard');
       await wait(320);
       if (myRun !== runId) return;

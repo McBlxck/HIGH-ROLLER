@@ -5,6 +5,60 @@
 
 const CHANGELOG = [
   {
+    version: '0.37.10',
+    changes: ['The changelog opens with the newest version expanded and keeps only one version open at a time.'],
+  },
+  {
+    version: '0.37.9',
+    changes: ['The changelog groups updates by version – expand a version to see its smaller updates.'],
+  },
+  {
+    version: '0.37.8',
+    changes: ['The dev UNLOCK ALL button no longer unlocks achievements – it only unlocks card skins.'],
+  },
+  {
+    version: '0.37.7',
+    changes: ['Achievements are shown 3 per row where possible, so the list is shorter.'],
+  },
+  {
+    version: '0.37.6',
+    changes: [
+      'The achievements window is wider.',
+      'Galaxy shooting stars now fall along their diagonal instead of almost straight down.',
+    ],
+  },
+  {
+    version: '0.37.5',
+    changes: ['The Galaxy card now has a few fast shooting stars falling diagonally across it.'],
+  },
+  {
+    version: '0.37.4',
+    changes: ['Galaxy stars are bigger and drift more slowly.'],
+  },
+  {
+    version: '0.37.3',
+    changes: ['Galaxy stars got a very light blur, so they look like soft blobs.'],
+  },
+  {
+    version: '0.37.2',
+    changes: ['Galaxy stars are bigger again.'],
+  },
+  {
+    version: '0.37.1',
+    changes: [
+      'The MAIN MENU button on the run summary is red now.',
+      'Bigger "Right-click to toggle" hint and slightly larger Galaxy stars.',
+    ],
+  },
+  {
+    version: '0.37',
+    changes: [
+      'Removed the suit-locked House Events (Red Only / Black Only).',
+      'Achievements are grouped into tidy sections: Streaks, Stages, Big Money, One and Done, Collection.',
+      'How To Play restructured into clear sections and updated to the current rules.',
+    ],
+  },
+  {
     version: '0.36.1',
     changes: [
       'Pause menu: MAIN MENU and SETTINGS swapped places, and the CARD SKINS button is right-aligned in the bottom row.',

@@ -20,16 +20,6 @@ const HOUSE_EVENTS = [
     name: 'Greedy House',
     desc: 'Ante is 50% higher this stage.',
   },
-  {
-    id: 'red_only',
-    name: 'Red Only',
-    desc: 'Only hearts and diamonds can win.',
-  },
-  {
-    id: 'black_only',
-    name: 'Black Only',
-    desc: 'Only clubs and spades can win.',
-  },
 ];
 
 /* Pick a random house event, avoiding the given id when possible. */

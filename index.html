@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.36.1</title>
+  <title>High Roller — Pre-Release V 0.37.10</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.36.1</div>
+        <div id="menu-version">Pre-Release V 0.37.10</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -397,7 +397,7 @@
       <div class="stats-grid" id="lose-stats"></div>
       <p class="score-status" id="lose-score-status"></p>
       <button class="btn btn-primary" id="btn-lose-retry">TRY AGAIN</button>
-      <button class="btn btn-ghost" id="btn-lose-menu">MAIN MENU</button>
+      <button class="btn btn-danger" id="btn-lose-menu">MAIN MENU</button>
     </div>
   </div>
 
@@ -443,18 +443,45 @@
     <div class="overlay-card howto-card">
       <h2 class="overlay-title">HOW TO PLAY</h2>
       <div class="howto-scroll">
-        <ul class="howto-list">
-          <li><strong>Goal</strong>Reach the QUOTA to clear a stage – Cashout to reach the quota.</li>
-          <li><strong>Ante</strong>Every round costs the ANTE, which becomes the POT.</li>
-          <li><strong>Guess</strong>Call HIGHER or LOWER for the next card (2 is lowest, Ace highest). Ties are a PUSH – try again.</li>
-          <li><strong>Streak</strong>A correct guess grows your streak and multiplier; riskier calls pay more. Cashout banks the pot – a wrong guess or a timeout burns it.</li>
-          <li><strong>Timer</strong>You have 5 seconds per decision.</li>
-          <li><strong>Stages</strong>After a stage: +5% interest, then a progressive tax (25% up to $500, 40% to $1,500, 49% above), then the SHOP (permanent upgrades and one-use items), then the next stage with a higher ante and quota.</li>
-          <li><strong>House Events</strong>Every 3rd stage twists the rules – ties may count as a loss, one rank may lose a copy, or the ante may be 50% higher.</li>
-          <li><strong>Inventory</strong>3 one-use item slots (keys 1–3). Click the deck to view it.</li>
-          <li><strong>Bankrupt</strong>If your bankroll can't cover the ante, you are bankrupt.</li>
-        </ul>
-        <div class="howto-controls">
+        <section class="howto-section">
+          <h3 class="howto-heading">GOAL</h3>
+          <ul class="howto-list">
+            <li><strong>Quota</strong>Cash out until your bankroll reaches the stage QUOTA to clear it.</li>
+            <li><strong>Keep going</strong>Each stage raises the ante and quota – build a bigger run.</li>
+          </ul>
+        </section>
+
+        <section class="howto-section">
+          <h3 class="howto-heading">A ROUND</h3>
+          <ul class="howto-list">
+            <li><strong>Ante</strong>Every round costs the ante, which becomes your pot.</li>
+            <li><strong>Guess</strong>Call HIGHER or LOWER for the next card – 2 is lowest, Ace highest. Ties are a PUSH: nothing happens, try again.</li>
+            <li><strong>Payout</strong>A correct call grows your streak and multiplier. Riskier calls pay far more than safe ones.</li>
+            <li><strong>Timer</strong>5 seconds per decision – running out burns the pot.</li>
+            <li><strong>Cashout</strong>Bank the pot at any time. A wrong guess burns it.</li>
+            <li><strong>Double Down</strong>Right of the pot: double your stake before your first win of a round (right-click toggles it).</li>
+          </ul>
+        </section>
+
+        <section class="howto-section">
+          <h3 class="howto-heading">STAGES & THE HOUSE</h3>
+          <ul class="howto-list">
+            <li><strong>Stage clear</strong>+5% interest on your bankroll, then a progressive tax (25% up to $500, 40% up to $1,500, 49% above).</li>
+            <li><strong>Shop</strong>Spend what is left on permanent upgrades or one-use items before the next stage.</li>
+            <li><strong>House Events</strong>Every 3rd stage twists the rules: Tight House (ties lose), Cold Deck (a rank loses a copy) or Greedy House (ante +50%).</li>
+            <li><strong>Bankrupt</strong>If you cannot pay the ante, the run is over.</li>
+          </ul>
+        </section>
+
+        <section class="howto-section">
+          <h3 class="howto-heading">ITEMS & INVENTORY</h3>
+          <ul class="howto-list">
+            <li><strong>3 slots</strong>One-use items sit on the left (keys 1–3): Peek (next 3 cards), Double Down (next win ×2, stacks to ×4) and Safety Net (keeps the pot on a miss).</li>
+            <li><strong>Deck</strong>Click the card stack to see every card in your deck.</li>
+          </ul>
+        </section>
+
+        <section class="howto-section">
           <h3 class="howto-heading">CONTROLS</h3>
           <p class="howto-keys">
             <span><kbd>↑</kbd><kbd>H</kbd> Higher</span>
@@ -464,7 +491,7 @@
             <span><kbd>R</kbd> Restart</span>
             <span><kbd>Esc</kbd> Pause</span>
           </p>
-        </div>
+        </section>
       </div>
       <button class="btn btn-ghost" id="btn-howto-close">CLOSE</button>
     </div>

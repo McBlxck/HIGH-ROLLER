@@ -4,7 +4,7 @@
    ============================================================ */
 
 const COSMETICS_KEY = 'highroller.cosmetics.v1';
-const CHIP_PRICE = 15;
+const CHIP_PRICE = 20;
 
 const CARD_SKINS = [
   { id: 'classic', name: 'Default', price: 0, desc: 'The original cream card.' },

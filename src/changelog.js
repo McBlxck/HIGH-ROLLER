@@ -5,6 +5,23 @@
 
 const CHANGELOG = [
   {
+    version: '0.26',
+    changes: [
+      'Fixed the Peek description: it reveals the next 3 cards, not the whole stage.',
+      'Card Shop: hovering a card dims the rest and shows a large, tilting preview with a much richer iridescent holo shine.',
+      'The round-lost message shows the stake you actually lost instead of the whole pot.',
+      'Card Burner is out of the shop for now.',
+    ],
+  },
+  {
+    version: '0.25',
+    changes: [
+      'Card skins now shine: the gloss sweeps across the card during the flip and follows your mouse in the shop previews.',
+      'Card skins cost 20 chips; the chip icon is a red-and-black casino chip and a "How do I get chips?" explainer was added to the shop.',
+      'Removed the Card Shop button glow.',
+    ],
+  },
+  {
     version: '0.24',
     changes: [
       'Leaving a run via the pause menu now asks first and ends it with a proper summary – "Lacking ambition" instead of "Bankrupt" – and the score counts for the leaderboard if it beats your personal best.',

@@ -247,23 +247,6 @@ body.crt::after {
 .menu-buttons #btn-play { grid-column: 1 / -1; font-size: 23px; padding: 17px; }
 .menu-buttons #btn-settings { grid-column: 1 / -1; }
 
-/* Subtle lure on the Card Shop button (brighter when something is affordable). */
-#btn-cosmetics::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 14px;
-  pointer-events: none;
-  animation: shopGlow 2.8s ease-in-out infinite;
-}
-
-#btn-cosmetics.can-buy::after { animation-duration: 1.9s; }
-
-@keyframes shopGlow {
-  0%, 100% { box-shadow: 0 0 0 rgba(244, 185, 66, 0); }
-  50% { box-shadow: 0 0 15px rgba(244, 185, 66, 0.45), inset 0 0 8px rgba(244, 185, 66, 0.12); }
-}
-
 .menu-footer {
   position: absolute;
   left: 24px;
@@ -953,6 +936,17 @@ select {
 
 .flip-inner.flipped { transform: rotateY(180deg); }
 
+/* Gloss sweeps across the face while the card flips (cosmetic skins). */
+@keyframes glossSweep {
+  0% { transform: translateX(-150%) skewX(-8deg); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translateX(0) skewX(0); opacity: 1; }
+}
+
+.flip-inner.flipped .flip-front .card:not(.skin-classic)::before {
+  animation: glossSweep 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
 .flip-face {
   position: absolute;
   inset: 0;
@@ -1595,6 +1589,8 @@ select {
    ============================================================ */
 .cosmetics-wrap {
   width: min(760px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
   background: rgba(8, 22, 15, 0.78);
   border: 3px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
@@ -1615,14 +1611,6 @@ select {
 
 .cosmetics-header .screen-title { text-align: left; }
 
-.cosmetics-sub {
-  color: #8ba596;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  margin-top: 6px;
-  max-width: 440px;
-}
-
 .chips-balance { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .chips-balance span { font-size: 10px; letter-spacing: 0.18em; color: #8ba596; }
 
@@ -1633,8 +1621,8 @@ select {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: repeating-conic-gradient(#f4b942 0 24deg, #c98a1e 24deg 48deg);
-  border: 2px solid #5a3c08;
+  background: repeating-conic-gradient(#d92b2b 0 24deg, #1c1412 24deg 48deg);
+  border: 2px solid #1c1412;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   display: inline-block;
   flex: none;
@@ -1645,8 +1633,8 @@ select {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: #f4b942;
-  border: 1px dashed rgba(90, 60, 8, 0.65);
+  background: #d92b2b;
+  border: 1px dashed rgba(255, 235, 235, 0.65);
 }
 
 .chips-balance strong {
@@ -1660,12 +1648,12 @@ select {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
-  max-height: 56vh;
-  overflow-y: auto;
-  padding-right: 4px;
+  padding: 16px 4px 20px;
+  overflow: visible;
 }
 
 .skin-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1675,14 +1663,62 @@ select {
   border: 2px solid rgba(255, 255, 255, 0.09);
   background: rgba(255, 255, 255, 0.04);
   text-align: center;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s ease, opacity 0.2s ease, filter 0.2s ease;
 }
 
-.skin-item:hover { transform: translateY(-2px); }
+.skin-item:hover { z-index: 6; border-color: rgba(244, 185, 66, 0.5); }
 .skin-item.is-equipped { border-color: rgba(244, 185, 66, 0.55); background: rgba(244, 185, 66, 0.08); }
 
-.skin-preview { margin-bottom: 4px; }
-.skin-preview .card { width: 84px; height: 118px; }
+/* Hover preview: dim everything else, label the hovered card. */
+.skins-grid:hover .skin-item:not(:hover) { opacity: 0.3; filter: grayscale(1); }
+
+.skin-item:hover::after {
+  content: "PREVIEW";
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.skin-preview { margin-bottom: 4px; perspective: 700px; padding: 6px 0; }
+
+.skin-preview .card {
+  width: 84px;
+  height: 118px;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--scale, 1));
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+}
+
+.skin-item:hover .skin-preview .card { --scale: 1.45; }
+
+/* Pointer holo: iridescent sheen that follows the mouse across the card. */
+.skin-preview .card:not(.skin-classic)::before {
+  opacity: 1;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0) 36%
+    ),
+    conic-gradient(
+      from var(--angle, 0deg) at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 0, 128, 0.18),
+      rgba(255, 210, 0, 0.18),
+      rgba(0, 255, 150, 0.18),
+      rgba(0, 180, 255, 0.18),
+      rgba(170, 0, 255, 0.18),
+      rgba(255, 0, 128, 0.18)
+    ),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 7px),
+    linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 46%, transparent 62%);
+}
+
 .skin-preview .card .card-center { font-size: 28px; }
 .skin-preview .card .card-rank { font-size: 13px; }
 .skin-preview .card .card-suit { font-size: 10px; }
@@ -1701,6 +1737,22 @@ select {
 
 .skin-btn { width: 100%; font-size: 11px; padding: 8px 10px; }
 .skin-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.chips-help-btn { align-self: flex-start; }
+
+.chips-help {
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #a8bcae;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.chips-help ul { margin: 6px 0 6px 18px; }
+.chips-help li::marker { color: rgba(244, 185, 66, 0.6); }
+.chips-help strong { color: var(--cream); }
 
 /* ============================================================
    INFO

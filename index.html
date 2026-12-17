@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.24</title>
+  <title>High Roller — Pre-Release V 0.26</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.24</div>
+        <div id="menu-version">Pre-Release V 0.26</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -95,10 +95,7 @@
     <section id="screen-cosmetics" class="screen">
       <div class="cosmetics-wrap">
         <header class="cosmetics-header">
-          <div>
-            <h2 class="screen-title">CARD SHOP</h2>
-            <p class="cosmetics-sub">Chips come from cleared stages: 5 (stages 1–2) · 10 (3–4) · 15 (5+).</p>
-          </div>
+          <h2 class="screen-title">CARD SHOP</h2>
           <div class="chips-balance">
             <span>CHIPS</span>
             <div class="chips-amount">
@@ -107,6 +104,18 @@
             </div>
           </div>
         </header>
+
+        <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help">HOW DO I GET CHIPS?</button>
+        <div class="chips-help hidden" id="chips-help">
+          <p><strong>Clear stages</strong> to earn chips – the further you go, the more you get:</p>
+          <ul>
+            <li>Stages 1–2 · <strong>5 chips</strong></li>
+            <li>Stages 3–4 · <strong>10 chips</strong></li>
+            <li>Stage 5 and beyond · <strong>15 chips</strong></li>
+          </ul>
+          <p>Each card skin costs 20 chips. Chips and skins are saved in your browser.</p>
+        </div>
+
         <div class="skins-grid" id="skins-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-cosmetics-back">BACK</button>
       </div>

@@ -600,7 +600,6 @@
   /* ---------- cosmetics shop ---------- */
   function renderCosmetics() {
     $('#chips-balance').textContent = String(Cosmetics.chips);
-    updateShopTeaser();
     els.skinsGrid.innerHTML = CARD_SKINS.map((skin) => {
         const owned = Cosmetics.owned.includes(skin.id);
         const equipped = Cosmetics.equipped === skin.id;
@@ -619,6 +618,29 @@
       .join('');
     $$('#skins-grid .skin-btn').forEach((btn) => {
       btn.addEventListener('click', () => chooseSkin(btn.dataset.skin));
+    });
+
+    /* Pointer holo on the preview cards. */
+    $$('#skins-grid .skin-item').forEach((item) => {
+      const card = item.querySelector('.card');
+      if (!card) return;
+      item.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        card.style.setProperty('--angle', `${Math.round(px * 360)}deg`);
+        card.style.setProperty('--ry', `${((px - 0.5) * 18).toFixed(1)}deg`);
+        card.style.setProperty('--rx', `${((0.5 - py) * 14).toFixed(1)}deg`);
+      });
+      item.addEventListener('pointerleave', () => {
+        card.style.setProperty('--mx', '50%');
+        card.style.setProperty('--my', '50%');
+        card.style.setProperty('--angle', '0deg');
+        card.style.setProperty('--ry', '0deg');
+        card.style.setProperty('--rx', '0deg');
+      });
     });
   }
 
@@ -650,11 +672,10 @@
     showScreen('screen-menu');
   });
 
-  /* Glow the Card Shop entry when there is something to buy. */
-  function updateShopTeaser() {
-    const btn = $('#btn-cosmetics');
-    if (btn) btn.classList.toggle('can-buy', Cosmetics.chips >= CHIP_PRICE);
-  }
+  $('#btn-chips-help').addEventListener('click', () => {
+    audio.click();
+    $('#chips-help').classList.toggle('hidden');
+  });
 
   /* ---------- changelog ---------- */
   function renderChangelog() {
@@ -1220,7 +1241,8 @@
       clearPeek();
       audio.wrong();
       shakeTable();
-      toast(res.tie ? `TIE LOSES −${money(res.lost)}` : `ROUND LOST −${money(res.lost)}`, 'lose');
+      const stake = money(game.roundAnte);
+      toast(res.tie ? `TIE LOSES −${stake}` : `ROUND LOST −${stake}`, 'lose');
       updateHud();
       await wait(800);
       if (myRun !== runId) return;
@@ -1305,7 +1327,6 @@
     const tax = game.applyTax();
     const chips = chipsForStage(game.stage);
     Cosmetics.addChips(chips);
-    updateShopTeaser();
     toast(`+${chips} CHIPS`, 'win', 1800);
     updateHud();
     updateStreak(false);
@@ -1869,7 +1890,6 @@
   renderDifficulties();
   syncSettingsUI();
   syncDevUI();
-  updateShopTeaser();
   $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();

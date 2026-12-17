@@ -90,7 +90,7 @@ const CONSUMABLES = [
     id: 'peek',
     icon: '◉',
     name: 'Peek',
-    desc: 'Reveal the next card for the rest of the round.',
+    desc: 'Reveal the next 3 cards, one after another.',
     basePrice: 45,
   },
   {
@@ -106,13 +106,6 @@ const CONSUMABLES = [
     name: 'Safety Net',
     desc: 'Your next wrong guess or timeout keeps the pot.',
     basePrice: 70,
-  },
-  {
-    id: 'burner',
-    icon: '✹',
-    name: 'Card Burner',
-    desc: 'Destroy a card from your deck.',
-    basePrice: 80,
   },
 ];
 

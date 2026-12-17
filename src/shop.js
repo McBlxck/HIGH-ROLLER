@@ -111,8 +111,10 @@ const CONSUMABLES = [
 
 const INVENTORY_MAX = 3;
 
+const SHOP_PRICE_GROWTH = 1.35; /* 10% gentler than the old 1.5 per stage */
+
 function shopPrice(item, stage) {
-  return Math.round((item.basePrice * Math.pow(1.5, stage - 1)) / 5) * 5;
+  return Math.round((item.basePrice * Math.pow(SHOP_PRICE_GROWTH, stage - 1)) / 5) * 5;
 }
 
 function shopRerollCost(stage) {

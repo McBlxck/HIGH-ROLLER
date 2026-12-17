@@ -104,6 +104,7 @@ class Game {
 
     /* roguelike progression */
     this.stage = 1;
+    this.startedAt = Date.now();
     this.multBonus = 0;
     this.multFactor = 1;
     this.flatGain = 0;
@@ -130,6 +131,11 @@ class Game {
 
   heatFor(streak) {
     return MULTIPLIERS[Math.min(streak, MULTIPLIERS.length - 1)];
+  }
+
+  /* Wall-clock length of the run in seconds. */
+  get runSeconds() {
+    return Math.max(0, Math.round((Date.now() - this.startedAt) / 1000));
   }
 
   get multiplier() {

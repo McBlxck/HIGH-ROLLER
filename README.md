@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.26** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.27** by xmc studios.
 
 ## Run
 
@@ -42,7 +42,10 @@ Setup:
 
 1. Open your Supabase project → **SQL Editor** → New query.
 2. Paste and run [`supabase/schema.sql`](supabase/schema.sql).
-3. That's it – the game connects with the values in `src/supabase-config.js`.
+3. Already ran an older schema? Run [`supabase/leaderboard-update.sql`](supabase/leaderboard-update.sql) once – it adds the run-time column and clears the old leaderboard entries.
+4. That's it – the game connects with the values in `src/supabase-config.js`.
+
+The board ranks by **highest stage reached** and shows each run's **duration**. Rows are grouped so every player appears with their best run only.
 
 What the schema does:
 

@@ -86,13 +86,15 @@ const Leaderboard = {
   },
 
   /* Insert one score. Guests are never saved. */
-  async submitScore(score, difficulty) {
+  async submitScore(score, difficulty, duration = null) {
     const session = this.getSession();
     if (!session || session.guest) return null;
+    const row = { username: session.username, score, difficulty };
+    if (duration !== null) row.duration_seconds = duration;
     const rows = await sbRequest('scores', {
       method: 'POST',
       prefer: 'return=representation',
-      body: [{ username: session.username, score, difficulty }],
+      body: [row],
     });
     return rows && rows[0];
   },
@@ -100,8 +102,8 @@ const Leaderboard = {
   /* Top scores, best run per player. difficulty: 'all' | 'easy' | 'normal' | 'hard' */
   async top(difficulty = 'all', limit = 20) {
     const params = new URLSearchParams({
-      select: 'id,username,score,difficulty,created_at',
-      order: 'score.desc,created_at.asc',
+      select: 'id,username,score,difficulty,duration_seconds,created_at',
+      order: 'score.desc,duration_seconds.asc,created_at.asc',
       limit: '500',
     });
     if (difficulty !== 'all') params.set('difficulty', `eq.${difficulty}`);

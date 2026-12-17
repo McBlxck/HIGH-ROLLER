@@ -10,6 +10,7 @@ create table if not exists public.scores (
   username text not null,
   score integer not null,
   difficulty text not null default 'normal',
+  duration_seconds integer,
   created_at timestamptz not null default now(),
   constraint scores_username_length check (char_length(username) between 1 and 16),
   constraint scores_score_range check (score >= 0 and score <= 1000000000),

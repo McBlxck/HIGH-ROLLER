@@ -833,7 +833,35 @@ select {
   );
 }
 
-.card:not(.skin-classic)::before { opacity: 1; }
+.card:not(.skin-classic)::before {
+  opacity: 1;
+  mix-blend-mode: screen;
+  background-image:
+    conic-gradient(
+      from 0deg at 62% 34%,
+      rgba(255, 0, 128, 0.12),
+      rgba(255, 210, 0, 0.12),
+      rgba(0, 255, 150, 0.12),
+      rgba(0, 180, 255, 0.12),
+      rgba(170, 0, 255, 0.12),
+      rgba(255, 0, 128, 0.12)
+    ),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 7px),
+    linear-gradient(
+      115deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.38) 47%,
+      rgba(255, 255, 255, 0.08) 55%,
+      transparent 66%
+    );
+  animation: holoIdle 7s ease-in-out infinite alternate;
+}
+
+/* Idle shimmer: the reflection drifts slowly even when the card stands still. */
+@keyframes holoIdle {
+  from { transform: translateX(-4%) rotate(-1deg); }
+  to { transform: translateX(4%) rotate(1deg); }
+}
 
 .card.skin-gold {
   background:
@@ -1700,12 +1728,8 @@ select {
 .skin-preview .card:not(.skin-classic)::before {
   opacity: 1;
   mix-blend-mode: screen;
+  animation: none;
   background-image:
-    radial-gradient(
-      circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.9),
-      rgba(255, 255, 255, 0) 36%
-    ),
     conic-gradient(
       from var(--angle, 0deg) at var(--mx, 50%) var(--my, 50%),
       rgba(255, 0, 128, 0.18),
@@ -1900,6 +1924,15 @@ select {
   font-variant-numeric: tabular-nums;
   color: var(--cream);
   flex: none;
+}
+
+.lb-time {
+  font-size: 11px;
+  color: #8ba596;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  min-width: 52px;
+  text-align: right;
 }
 
 .leaderboard-empty { padding: 28px 10px; text-align: center; color: #8ba596; font-size: 14px; }

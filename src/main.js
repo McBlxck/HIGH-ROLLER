@@ -531,7 +531,8 @@
               <span class="lb-rank">${i + 1}</span>
               <span class="lb-name">${escapeHtml(row.username)}</span>
               <span class="lb-diff ${escapeHtml(row.difficulty)}">${escapeHtml(String(row.difficulty).toUpperCase())}</span>
-              <span class="lb-score">${money(row.score)}</span>
+              <span class="lb-score">STAGE ${Number(row.score) || 1}</span>
+              <span class="lb-time">${formatPlaytime(Number(row.duration_seconds) || 0)}</span>
             </li>`,
           )
           .join('');
@@ -751,7 +752,8 @@
       setScoreStatus('Dev mode – score not saved.');
       return;
     }
-    const score = Math.round(game.peakBankroll);
+    const score = game.stage;
+    const duration = game.runSeconds;
     const difficulty = game.difficulty.key;
     if (!session || session.guest) {
       setScoreStatus('Guest run – score not saved.');
@@ -761,11 +763,11 @@
     try {
       const best = await Leaderboard.bestFor(session.username);
       if (score <= best) {
-        setScoreStatus(`No new best (${money(best)}) – score not saved.`);
+        setScoreStatus(`No new best (Stage ${best}) – not saved.`);
         return;
       }
-      await Leaderboard.submitScore(score, difficulty);
-      setScoreStatus(`New best! ${money(score)} saved as ${session.username}.`);
+      await Leaderboard.submitScore(score, difficulty, duration);
+      setScoreStatus(`New best! Stage ${score} in ${formatPlaytime(duration)} saved as ${session.username}.`);
       if ($('#screen-leaderboard').classList.contains('is-active')) {
         renderLeaderboard(boardFilter);
       }
@@ -1293,9 +1295,9 @@
 
   function fillStats(container) {
     container.innerHTML = `
-      <div class="stat"><span>Rounds</span><strong>${game.rounds}</strong></div>
+      <div class="stat"><span>Stage</span><strong>${game.stage}</strong></div>
       <div class="stat"><span>Best streak</span><strong>${game.bestStreak}</strong></div>
-      <div class="stat"><span>Peak pot</span><strong>${money(game.peakPot)}</strong></div>`;
+      <div class="stat"><span>Run time</span><strong>${formatPlaytime(game.runSeconds)}</strong></div>`;
   }
 
   function showLose(reason = 'bankrupt') {

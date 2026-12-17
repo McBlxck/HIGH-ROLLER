@@ -5,6 +5,15 @@
 
 const CHANGELOG = [
   {
+    version: '0.27',
+    changes: [
+      'Card Shop hover: removed the white glare at the mouse – the iridescent shine stays.',
+      'In-game cards carry the same holo shine: it drifts while idle and sweeps with the flip.',
+      'Leaderboard ranks by highest stage now and shows the run time; old entries were cleared.',
+      'Shop prices scale 10% slower with each stage.',
+    ],
+  },
+  {
     version: '0.26',
     changes: [
       'Fixed the Peek description: it reveals the next 3 cards, not the whole stage.',

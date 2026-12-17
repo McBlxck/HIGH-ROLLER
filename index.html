@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.21</title>
+  <title>High Roller — Pre-Release V 0.23</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -31,8 +31,9 @@
         <nav class="menu-buttons" id="menu-buttons">
           <button class="btn btn-primary" id="btn-play">PLAY</button>
           <button class="btn btn-gold" id="btn-leaderboard">LEADERBOARD</button>
-          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
           <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
+          <button class="btn btn-secondary" id="btn-cosmetics">CARD SHOP</button>
+          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
           <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
         </nav>
 
@@ -45,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.21</div>
+        <div id="menu-version">Pre-Release V 0.23</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -87,6 +88,27 @@
         <h2 class="screen-title">CHANGELOG</h2>
         <div class="changelog-list" id="changelog-list"></div>
         <button class="btn btn-secondary back-btn" id="btn-changelog-back">BACK</button>
+      </div>
+    </section>
+
+    <!-- ============ CARD SHOP ============ -->
+    <section id="screen-cosmetics" class="screen">
+      <div class="cosmetics-wrap">
+        <header class="cosmetics-header">
+          <div>
+            <h2 class="screen-title">CARD SHOP</h2>
+            <p class="cosmetics-sub">Chips come from cleared stages: 5 (stages 1–2) · 10 (3–4) · 15 (5+).</p>
+          </div>
+          <div class="chips-balance">
+            <span>CHIPS</span>
+            <div class="chips-amount">
+              <strong id="chips-balance">0</strong>
+              <span class="chip-icon" aria-hidden="true"></span>
+            </div>
+          </div>
+        </header>
+        <div class="skins-grid" id="skins-grid"></div>
+        <button class="btn btn-secondary back-btn" id="btn-cosmetics-back">BACK</button>
       </div>
     </section>
 
@@ -210,7 +232,13 @@
           <div class="inventory" id="inventory"></div>
           <div class="pot-burn" aria-hidden="true"></div>
 
-          <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
+          <div class="pot-zone">
+            <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
+            <button class="double-btn" id="btn-double-down" title="Double your stake for this round">
+              DOUBLE DOWN
+              <span class="double-amount" id="double-amount">$20</span>
+            </button>
+          </div>
 
           <div class="house-event hidden" id="house-event">
             <span class="house-event-tag">HOUSE EVENT</span>
@@ -466,6 +494,7 @@
   <script src="src/shop.js"></script>
   <script src="src/changelog.js"></script>
   <script src="src/stats.js"></script>
+  <script src="src/cosmetics.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

@@ -36,6 +36,9 @@
     quotaFill: $('#quota-fill'),
     streakLabel: $('#streak-label'),
     multBadge: $('#mult-badge'),
+    doubleBtn: $('#btn-double-down'),
+    doubleAmount: $('#double-amount'),
+    skinsGrid: $('#skins-grid'),
     gameWrap: $('.game-wrap'),
     devBadge: $('#dev-badge'),
     devToggle: $('#btn-dev-toggle'),
@@ -592,6 +595,58 @@
     showScreen('screen-menu');
   });
 
+  /* ---------- cosmetics shop ---------- */
+  function renderCosmetics() {
+    $('#chips-balance').textContent = String(Cosmetics.chips);
+    els.skinsGrid.innerHTML = CARD_SKINS.map((skin) => {
+        const owned = Cosmetics.owned.includes(skin.id);
+        const equipped = Cosmetics.equipped === skin.id;
+        const affordable = Cosmetics.chips >= skin.price;
+        const label = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `BUY ${skin.price}`;
+        const disabled = equipped || (!owned && !affordable);
+        const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
+        return `
+          <div class="skin-item ${equipped ? 'is-equipped' : ''}">
+            <div class="skin-preview">${preview.outerHTML}</div>
+            <div class="skin-name">${skin.name}</div>
+            <div class="skin-desc">${skin.desc}</div>
+            <button class="btn ${owned ? 'btn-secondary' : 'btn-gold'} skin-btn" data-skin="${skin.id}" ${disabled ? 'disabled' : ''}>${label}</button>
+          </div>`;
+      })
+      .join('');
+    $$('#skins-grid .skin-btn').forEach((btn) => {
+      btn.addEventListener('click', () => chooseSkin(btn.dataset.skin));
+    });
+  }
+
+  function chooseSkin(id) {
+    const skin = CARD_SKINS.find((s) => s.id === id);
+    if (!skin) return;
+    if (Cosmetics.owned.includes(id)) {
+      Cosmetics.equip(id);
+      toast(`${skin.name} equipped`, 'win');
+      audio.click();
+    } else if (Cosmetics.buy(id)) {
+      toast(`${skin.name} unlocked & equipped!`, 'win');
+      audio.jackpot();
+    } else {
+      audio.wrong();
+      return;
+    }
+    renderCosmetics();
+  }
+
+  $('#btn-cosmetics').addEventListener('click', () => {
+    audio.click();
+    renderCosmetics();
+    showScreen('screen-cosmetics');
+  });
+
+  $('#btn-cosmetics-back').addEventListener('click', () => {
+    audio.click();
+    showScreen('screen-menu');
+  });
+
   /* ---------- changelog ---------- */
   function renderChangelog() {
     els.changelogList.innerHTML = CHANGELOG.map(
@@ -823,6 +878,13 @@
     els.quotaFill.style.width = `${pct}%`;
     els.previewPass.textContent = money(game.pot);
     els.bankroll.classList.toggle('is-low', game.bankroll < game.roundAnte);
+    els.doubleAmount.textContent = money(game.pot * 2);
+    els.doubleBtn.disabled = !(
+      game.roundActive &&
+      !game.roundDoubled &&
+      game.streak === 0 &&
+      game.bankroll >= game.roundAnte
+    );
     updatePotHeat();
   }
 
@@ -1121,7 +1183,7 @@
       startDecisionTimer();
     } else if (res.outcome === 'push') {
       audio.push();
-      toast('PUSH', 'push');
+      toast(res.wrongSuit ? 'WRONG SUIT · PUSH' : 'PUSH', 'push');
       wrap.classList.add('discard');
       await wait(320);
       if (myRun !== runId) return;
@@ -1219,6 +1281,9 @@
     checkRunAchievements();
     Stats.recordStageClear(game.stage);
     const tax = game.applyTax();
+    const chips = chipsForStage(game.stage);
+    Cosmetics.addChips(chips);
+    toast(`+${chips} CHIPS`, 'win', 1800);
     updateHud();
     updateStreak(false);
     updatePreviews();
@@ -1634,6 +1699,21 @@
     if (!game) return;
     startRun(game.difficulty.key);
   }
+
+  /* Double the stake for this round (before your first win). */
+  $('#btn-double-down').addEventListener('click', () => {
+    if (!game || locked || paused || anyOverlayOpen()) return;
+    if (!game.doubleDown()) {
+      audio.wrong();
+      return;
+    }
+    audio.cashout();
+    thumpTable();
+    toast('DOUBLE DOWN!', 'win');
+    updateHud();
+    updateStreak(false);
+    updatePreviews();
+  });
 
   function showRunRestarted() {
     const el = $('#run-restarted');

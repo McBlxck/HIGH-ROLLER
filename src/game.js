@@ -88,6 +88,7 @@ class Game {
     this.deck = deck;
     this.bankroll = this.difficulty.startBankroll;
     this.ante = this.difficulty.ante;
+    this.roundAnte = this.ante;
     this.quota = this.difficulty.quota;
     this.peakBankroll = this.bankroll;
     this.pot = 0;
@@ -135,14 +136,17 @@ class Game {
     return this.lastMultiplier;
   }
 
-  /* The ante actually paid this stage (Greedy House raises it by 50%). */
-  get roundAnte() {
-    const greedy = this.houseEvent && this.houseEvent.id === 'greedy_house';
-    return Math.round(this.ante * (greedy ? 1.5 : 1));
-  }
-
+  /* The ante actually paid this round (Greedy House raises it by 50%). */
   hasHouseEvent(id) {
     return Boolean(this.houseEvent && this.houseEvent.id === id);
+  }
+
+  /* Suit restriction from the current house event: 'red' | 'black' | null. */
+  suitLock() {
+    if (!this.houseEvent) return null;
+    if (this.houseEvent.id === 'red_only') return 'red';
+    if (this.houseEvent.id === 'black_only') return 'black';
+    return null;
   }
 
   /* What the next win would pay for each direction (for button previews). */
@@ -159,6 +163,9 @@ class Game {
   }
 
   startRound() {
+    const greedy = this.hasHouseEvent('greedy_house');
+    this.roundAnte = Math.round(this.ante * (greedy ? 1.5 : 1));
+    this.roundDoubled = false;
     const ante = this.roundAnte;
     if (this.bankroll < ante) {
       return { ok: false, reason: 'bankrupt' };
@@ -205,6 +212,11 @@ class Game {
     const correct = direction === 'higher' ? cmp > 0 : cmp < 0;
 
     if (correct) {
+      /* Suit-locked house events: a correct call in the wrong suit pushes. */
+      const lock = this.suitLock();
+      if (lock && card.suit.color !== lock) {
+        return { outcome: 'push', card, prevCard, pot: this.pot, wrongSuit: true };
+      }
       const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
@@ -245,6 +257,17 @@ class Game {
     this.streak = 0;
     this.roundActive = false;
     return { outcome: 'lose', card, prevCard, lost };
+  }
+
+  /* Double the stake for this round – only before your first win. */
+  doubleDown() {
+    if (!this.roundActive || this.roundDoubled || this.streak > 0) return false;
+    if (this.bankroll < this.roundAnte) return false;
+    this.bankroll -= this.roundAnte;
+    this.pot += this.roundAnte;
+    this.roundAnte *= 2;
+    this.roundDoubled = true;
+    return true;
   }
 
   cashOut() {

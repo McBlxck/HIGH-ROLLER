@@ -3,9 +3,10 @@
    DOM helpers: cards, toasts, particle effects.
    ============================================================ */
 
-function cardElement(card, size = 'large') {
+function cardElement(card, size = 'large', skin = null) {
+  const skinId = skin || (typeof Cosmetics !== 'undefined' ? Cosmetics.equipped : 'classic');
   const el = document.createElement('div');
-  el.className = ['card', card.suit.color, size].filter(Boolean).join(' ');
+  el.className = ['card', card.suit.color, size, `skin-${skinId}`].filter(Boolean).join(' ');
   el.innerHTML = `
     <div class="card-corner card-corner-tl">
       <span class="card-rank">${card.label}</span>

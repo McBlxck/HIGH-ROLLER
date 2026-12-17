@@ -5,6 +5,22 @@
 
 const CHANGELOG = [
   {
+    version: '0.23',
+    changes: [
+      'Gem card skins now have a subtle crystalline facet texture.',
+      'Card Shop: a casino chip icon next to your chip count, and a Default card option to return to the classic look.',
+      'Double Down sits next to the pot: double your stake before your first win of a round – the doubled pot is shown on the button.',
+    ],
+  },
+  {
+    version: '0.22',
+    changes: [
+      'Ante toggle: double the ante for the next round to double the pot – and the risk.',
+      'Two new House Events: Red Only and Black Only – only those suits can win, other suits push.',
+      'Card Shop with six textured, glossy card skins (gold, diamond, ruby, emerald, amethyst, sapphire) for 15 chips each. Chips come from cleared stages, and the main menu is now a tidy button grid.',
+    ],
+  },
+  {
     version: '0.21',
     changes: [
       'Mega jackpot for cashouts of $1,500 or more: spinning gold rays, extra coin and confetti waves, and an even grander fanfare.',

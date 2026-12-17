@@ -37,6 +37,7 @@
     streakLabel: $('#streak-label'),
     multBadge: $('#mult-badge'),
     doubleBtn: $('#btn-double-down'),
+    doubleLabel: $('.double-label'),
     doubleAmount: $('#double-amount'),
     skinsGrid: $('#skins-grid'),
     gameWrap: $('.game-wrap'),
@@ -82,6 +83,8 @@
       deck: $('#overlay-deck'),
       howto: $('#overlay-howto'),
       info: $('#overlay-info'),
+      chips: $('#overlay-chips'),
+      skinpicker: $('#overlay-skinpicker'),
     },
   };
 
@@ -388,6 +391,17 @@
     audio.cashout();
   });
 
+  $('#dev-unlock-all').addEventListener('click', () => {
+    const fresh = Achievements.unlock(Achievements.list.map((a) => a.id));
+    CARD_SKINS.forEach((skin) => {
+      if (!Cosmetics.owned.includes(skin.id)) Cosmetics.owned.push(skin.id);
+    });
+    Cosmetics.save();
+    renderCosmetics();
+    toast(`UNLOCKED ALL · ${fresh.length} new achievement${fresh.length === 1 ? '' : 's'}`, 'win');
+    audio.achievement();
+  });
+
   function openSettings(returnTo) {
     settingsReturn = returnTo;
     syncSettingsUI();
@@ -627,23 +641,10 @@
       const card = previewEl.querySelector('.card');
       const id = previewEl.closest('.skin-item').dataset.skin;
       previewEl.addEventListener('pointermove', (e) => {
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-        card.style.setProperty('--angle', `${Math.round(px * 360)}deg`);
-        card.style.setProperty('--ry', `${((px - 0.5) * 16).toFixed(1)}deg`);
-        card.style.setProperty('--rx', `${((0.5 - py) * 12).toFixed(1)}deg`);
+        if (card) applyCardTilt(card, e.clientX, e.clientY);
       });
       previewEl.addEventListener('pointerleave', () => {
-        if (!card) return;
-        card.style.setProperty('--mx', '50%');
-        card.style.setProperty('--my', '50%');
-        card.style.setProperty('--angle', '0deg');
-        card.style.setProperty('--ry', '0deg');
-        card.style.setProperty('--rx', '0deg');
+        if (card) resetCardTilt(card);
       });
       previewEl.addEventListener('click', () => openSkinPreview(id));
     });
@@ -667,34 +668,32 @@
   }
 
   /* ---------- centered skin preview ---------- */
-  function setPreviewTilt(mx, my) {
-    const card = $('#skin-preview-big .card');
-    if (!card) return;
-    card.style.setProperty('--mx', mx);
-    card.style.setProperty('--my', my);
-    card.style.setProperty('--angle', `${Math.round(parseFloat(mx) * 3.6)}deg`);
-    card.style.setProperty('--ry', `${((parseFloat(mx) / 100 - 0.5) * 24).toFixed(1)}deg`);
-    card.style.setProperty('--rx', `${((0.5 - parseFloat(my) / 100) * 18).toFixed(1)}deg`);
-  }
-
-  function resetPreviewTilt() {
-    const card = $('#skin-preview-big .card');
-    if (!card) return;
-    card.style.setProperty('--mx', '50%');
-    card.style.setProperty('--my', '50%');
-    card.style.setProperty('--angle', '0deg');
-    card.style.setProperty('--ry', '0deg');
-    card.style.setProperty('--rx', '0deg');
-  }
-
   function openSkinPreview(id) {
     const skin = CARD_SKINS.find((s) => s.id === id);
     if (!skin) return;
     previewSkinId = id;
 
     const big = $('#skin-preview-big');
-    big.innerHTML = '';
-    big.append(cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', id));
+    big.innerHTML = `
+      <div class="preview-flip" id="preview-flip">
+        <div class="preview-flip-inner">
+          <div class="preview-face preview-front"></div>
+          <div class="preview-face preview-back">
+            <div class="card back-card skin-${skin.id} back-${skin.id}">
+              <div class="card-fx" aria-hidden="true"></div>
+              <div class="back-emblem">
+                <span class="back-logo">HIGH ROLLER</span>
+                <span class="back-suits">♠ ♥ ♦ ♣</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    big.querySelector('.preview-front').append(cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', id));
+    big.querySelector('#preview-flip').addEventListener('click', () => {
+      big.querySelector('#preview-flip').classList.toggle('is-flipped');
+      audio.flip();
+    });
 
     $('#skin-preview-name').textContent = skin.name;
     $('#skin-preview-desc').textContent = skin.desc;
@@ -706,7 +705,6 @@
     action.disabled = equipped || (!owned && Cosmetics.chips < skin.price);
 
     $('#skin-preview-layer').classList.remove('hidden');
-    resetPreviewTilt();
   }
 
   function closeSkinPreview() {
@@ -715,15 +713,12 @@
   }
 
   $('#skin-preview-layer').addEventListener('pointermove', (e) => {
-    const card = $('#skin-preview-big .card');
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-    setPreviewTilt(`${(px * 100).toFixed(1)}%`, `${(py * 100).toFixed(1)}%`);
+    $$('#skin-preview-big .card').forEach((card) => applyCardTilt(card, e.clientX, e.clientY, 1.5));
   });
 
-  $('#skin-preview-layer').addEventListener('pointerleave', resetPreviewTilt);
+  $('#skin-preview-layer').addEventListener('pointerleave', () => {
+    $$('#skin-preview-big .card').forEach((card) => resetCardTilt(card));
+  });
 
   $('#btn-skin-preview-buy').addEventListener('click', () => {
     if (!previewSkinId) return;
@@ -747,9 +742,54 @@
     showScreen('screen-menu');
   });
 
+  /* ---------- mid-run skin picker (pause menu) ---------- */
+  function refreshTopCardSkin() {
+    if (!game || !game.topCard) return;
+    els.topCardSlot.innerHTML = '';
+    els.topCardSlot.append(cardElement(game.topCard));
+  }
+
+  function renderSkinPicker() {
+    const owned = CARD_SKINS.filter((skin) => Cosmetics.owned.includes(skin.id));
+    $('#picker-grid').innerHTML = owned
+      .map(
+        (skin) => `
+        <button class="picker-item ${Cosmetics.equipped === skin.id ? 'is-equipped' : ''}" data-skin="${skin.id}">
+          ${cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id).outerHTML}
+          <span class="picker-name">${skin.name}</span>
+        </button>`,
+      )
+      .join('');
+
+    $$('#picker-grid .picker-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Cosmetics.equip(btn.dataset.skin);
+        renderSkinPicker();
+        refreshTopCardSkin();
+        audio.click();
+      });
+    });
+  }
+
+  $('#btn-pause-skins').addEventListener('click', () => {
+    audio.click();
+    renderSkinPicker();
+    els.overlays.skinpicker.classList.remove('hidden');
+  });
+
+  $('#btn-picker-close').addEventListener('click', () => {
+    audio.click();
+    els.overlays.skinpicker.classList.add('hidden');
+  });
+
   $('#btn-chips-help').addEventListener('click', () => {
     audio.click();
-    $('#chips-help').classList.toggle('hidden');
+    els.overlays.chips.classList.remove('hidden');
+  });
+
+  $('#btn-chips-close').addEventListener('click', () => {
+    audio.click();
+    els.overlays.chips.classList.add('hidden');
   });
 
   /* ---------- changelog ---------- */
@@ -812,6 +852,8 @@
     if (game.stage >= 10) ids.push('stage_10');
     if (game.multiplier >= 20) ids.push('mult_20');
     if (Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0) >= 5) ids.push('collector');
+    if (game.streak >= 25) ids.push('streak_25');
+    if (game.stage >= 15) ids.push('stage_15');
     const fresh = Achievements.unlock(ids);
     if (fresh.length) notifyAchievements(fresh);
   }
@@ -985,12 +1027,13 @@
     els.quotaFill.style.width = `${pct}%`;
     els.previewPass.textContent = money(game.pot);
     els.bankroll.classList.toggle('is-low', game.bankroll < game.roundAnte);
-    els.doubleAmount.textContent = money(game.pot * 2);
+    const doubled = game.roundDoubled;
+    els.doubleLabel.textContent = doubled ? 'UNDO DOUBLE' : 'DOUBLE DOWN';
+    els.doubleAmount.textContent = money(doubled ? game.roundAnte / 2 : game.pot * 2);
     els.doubleBtn.disabled = !(
       game.roundActive &&
-      !game.roundDoubled &&
       game.streak === 0 &&
-      game.bankroll >= game.roundAnte
+      (doubled || game.bankroll >= game.roundAnte)
     );
     updatePotHeat();
   }
@@ -1227,6 +1270,27 @@
     el.textContent = text;
     els.cardStage.append(el);
     setTimeout(() => el.remove(), 950);
+  }
+
+  /* Pointer tilt + holo position for any card (shop, preview and in-game). */
+  function applyCardTilt(card, clientX, clientY, strength = 1) {
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+    card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    card.style.setProperty('--angle', `${Math.round(px * 360)}deg`);
+    card.style.setProperty('--ry', `${((px - 0.5) * 16 * strength).toFixed(1)}deg`);
+    card.style.setProperty('--rx', `${((0.5 - py) * 12 * strength).toFixed(1)}deg`);
+  }
+
+  function resetCardTilt(card) {
+    card.style.setProperty('--mx', '50%');
+    card.style.setProperty('--my', '50%');
+    card.style.setProperty('--angle', '0deg');
+    card.style.setProperty('--ry', '0deg');
+    card.style.setProperty('--rx', '0deg');
   }
 
   function createFlipCard(card) {
@@ -1736,7 +1800,7 @@
     for (let rank = 2; rank <= 14; rank += 1) total += game.deck.countOf(rank);
     const burning = deckViewMode === 'burn';
     els.deckTitle.textContent = burning ? 'BURN A CARD' : 'YOUR DECK';
-    els.deckSub.textContent = `${total} cards${burning ? ' · pick one to destroy' : ''} · ${game.deck.remaining} left in the pile`;
+    els.deckSub.textContent = `${total} cards${burning ? ' · pick one to destroy' : ''}`;
 
     els.deckGrid.innerHTML = '';
     for (let rank = 2; rank <= 14; rank += 1) {
@@ -1804,6 +1868,18 @@
   $('#btn-pass').addEventListener('click', handlePass);
   $('#btn-pause').addEventListener('click', togglePause);
 
+  /* In-game cards tilt and shift their holo with the pointer too. */
+  els.table.addEventListener('pointermove', (e) => {
+    const card = e.target.closest ? e.target.closest('.card') : null;
+    if (card) applyCardTilt(card, e.clientX, e.clientY, 1.3);
+  });
+
+  els.table.addEventListener('pointerout', (e) => {
+    const card = e.target.closest ? e.target.closest('.card') : null;
+    if (!card || (e.relatedTarget && card.contains(e.relatedTarget))) return;
+    resetCardTilt(card);
+  });
+
   $('#btn-resume').addEventListener('click', () => {
     paused = false;
     disarmQuit();
@@ -1822,18 +1898,25 @@
   }
 
   /* Double the stake for this round (before your first win). */
-  $('#btn-double-down').addEventListener('click', () => {
+  function toggleDoubleDown() {
     if (!game || locked || paused || anyOverlayOpen()) return;
-    if (!game.doubleDown()) {
+    const changed = game.roundDoubled ? game.undoDoubleDown() : game.doubleDown();
+    if (!changed) {
       audio.wrong();
       return;
     }
     audio.cashout();
     thumpTable();
-    toast('DOUBLE DOWN!', 'win');
+    toast(game.roundDoubled ? 'DOUBLE DOWN!' : 'DOUBLE DOWN OFF', game.roundDoubled ? 'win' : 'push');
     updateHud();
     updateStreak(false);
     updatePreviews();
+  }
+
+  $('#btn-double-down').addEventListener('click', toggleDoubleDown);
+  $('#btn-double-down').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    toggleDoubleDown();
   });
 
   function showRunRestarted() {
@@ -1906,6 +1989,14 @@
       }
       if (!els.overlays.info.classList.contains('hidden')) {
         els.overlays.info.classList.add('hidden');
+        return;
+      }
+      if (!els.overlays.chips.classList.contains('hidden')) {
+        els.overlays.chips.classList.add('hidden');
+        return;
+      }
+      if (!els.overlays.skinpicker.classList.contains('hidden')) {
+        els.overlays.skinpicker.classList.add('hidden');
         return;
       }
       if (!els.overlays.howto.classList.contains('hidden')) {

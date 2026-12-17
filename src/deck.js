@@ -106,10 +106,11 @@ class Deck {
   }
 
   draw() {
-    if (this.drawPile.length === 0) {
-      this.drawPile = shuffleCards(this.buildCards());
-    }
-    return this.drawPile.pop();
+    if (this.drawPile.length === 0) this.drawPile = shuffleCards(this.buildCards());
+    const card = this.drawPile.pop();
+    /* Refill immediately: the stack never runs out, every draw is from a full deck. */
+    this.drawPile = shuffleCards(this.buildCards());
+    return card;
   }
 
   get remaining() {

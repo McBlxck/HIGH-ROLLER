@@ -276,6 +276,17 @@ class Game {
     return true;
   }
 
+  /* Undo the doubling (same restrictions as doubling). */
+  undoDoubleDown() {
+    if (!this.roundActive || !this.roundDoubled || this.streak > 0) return false;
+    const half = this.roundAnte / 2;
+    this.pot -= half;
+    this.roundAnte = half;
+    this.bankroll += half;
+    this.roundDoubled = false;
+    return true;
+  }
+
   cashOut() {
     if (!this.roundActive) return null;
     const amount = this.pot;

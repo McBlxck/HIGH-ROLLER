@@ -18,6 +18,8 @@ const ACHIEVEMENTS = [
   { id: 'stage_10', icon: '10', title: 'High Society', desc: 'Reach stage 10 in a run.' },
   { id: 'mult_20', icon: '×', title: 'Multiplier Maniac', desc: 'Hit a ×20 multiplier on a single win.' },
   { id: 'collector', icon: '✦', title: 'Fully Loaded', desc: 'Own 5 upgrades in a single run.' },
+  { id: 'streak_25', icon: '25', title: 'Quarter Century', desc: 'Guess right 25 times in a row.' },
+  { id: 'stage_15', icon: '15', title: 'Kingpin', desc: 'Reach stage 15 in a run.' },
 ];
 
 function achLoad() {

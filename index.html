@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.32</title>
+  <title>High Roller — Pre-Release V 0.36.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -34,7 +34,7 @@
           <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
           <button class="btn btn-secondary" id="btn-cosmetics">CARD SHOP</button>
           <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
-          <button class="btn btn-secondary" id="btn-settings">SETTINGS</button>
+          <button class="btn btn-ghost" id="btn-settings">SETTINGS</button>
         </nav>
 
         <div class="difficulty-panel hidden" id="difficulty-panel">
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.32</div>
+        <div id="menu-version">Pre-Release V 0.36.1</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -106,13 +106,6 @@
         </header>
 
         <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help">HOW DO I GET CHIPS?</button>
-        <div class="chips-help hidden" id="chips-help">
-          <p><strong>Clear stages</strong> to earn chips:</p>
-          <ul>
-            <li>Every cleared stage · <strong>5 chips</strong></li>
-          </ul>
-          <p>Each card skin costs 20 chips. Chips and skins are saved in your browser.</p>
-        </div>
 
         <div class="skins-grid" id="skins-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-cosmetics-back">BACK</button>
@@ -211,6 +204,7 @@
             <div class="dev-actions">
               <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
               <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
+              <button class="btn btn-ghost small" id="dev-unlock-all">UNLOCK ALL</button>
             </div>
             <p class="dev-note">Dev runs never touch achievements, stats or the leaderboard.</p>
           </div>
@@ -253,10 +247,13 @@
 
           <div class="pot-zone">
             <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
-            <button class="double-btn" id="btn-double-down" title="Double your stake for this round">
-              DOUBLE DOWN
-              <span class="double-amount" id="double-amount">$20</span>
-            </button>
+            <div class="double-wrap">
+              <button class="double-btn" id="btn-double-down" title="Double your stake for this round">
+                <span class="double-label">DOUBLE DOWN</span>
+                <span class="double-amount" id="double-amount">$20</span>
+              </button>
+              <span class="double-hint">Right-click to toggle</span>
+            </div>
           </div>
 
           <div class="house-event hidden" id="house-event">
@@ -356,8 +353,9 @@
       <button class="btn btn-primary" id="btn-resume">RESUME</button>
       <button class="btn btn-secondary" id="btn-howto-pause">HOW TO PLAY</button>
       <button class="btn btn-secondary" id="btn-restart">RESTART RUN</button>
-      <button class="btn btn-secondary" id="btn-pause-settings">SETTINGS</button>
-      <button class="btn btn-ghost" id="btn-quit">MAIN MENU</button>
+      <button class="btn btn-danger" id="btn-quit">MAIN MENU</button>
+      <button class="btn btn-ghost" id="btn-pause-settings">SETTINGS</button>
+      <button class="btn btn-ghost pause-skins-btn" id="btn-pause-skins">CARD SKINS</button>
     </div>
   </div>
 
@@ -497,6 +495,30 @@
       </div>
       <p class="info-ai">This game was created with the support of AI.</p>
       <button class="btn btn-ghost" id="btn-info-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ SKIN PICKER (mid-run) ============ -->
+  <div class="overlay hidden" id="overlay-skinpicker">
+    <div class="overlay-card picker-card">
+      <h2 class="overlay-title">CARD SKINS</h2>
+      <div class="picker-grid" id="picker-grid"></div>
+      <button class="btn btn-ghost" id="btn-picker-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ CHIPS HELP ============ -->
+  <div class="overlay hidden" id="overlay-chips">
+    <div class="overlay-card">
+      <h2 class="overlay-title">CHIPS</h2>
+      <p class="overlay-sub">Clear stages to earn chips.</p>
+      <div class="chips-reward">
+        <span class="chip-icon" aria-hidden="true"></span>
+        <strong>+5</strong>
+        <span>per cleared stage</span>
+      </div>
+      <p class="info-ai">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
+      <button class="btn btn-ghost" id="btn-chips-close">CLOSE</button>
     </div>
   </div>
 

@@ -5,6 +5,77 @@
 
 const CHANGELOG = [
   {
+    version: '0.36.1',
+    changes: [
+      'Pause menu: MAIN MENU and SETTINGS swapped places, and the CARD SKINS button is right-aligned in the bottom row.',
+    ],
+  },
+  {
+    version: '0.36',
+    changes: [
+      'The card stack never runs out: every draw comes from a full deck (the deck overview no longer shows a remaining count).',
+      'Card skins picker: removed the subtitle.',
+      'Bigger "Right-click to toggle" hint.',
+      'Settings buttons are grey now, and the pause menu MAIN MENU button is red.',
+    ],
+  },
+  {
+    version: '0.35.2',
+    changes: ['The CARD SKINS button moved below MAIN MENU in the pause menu.'],
+  },
+  {
+    version: '0.35.1',
+    changes: [
+      'Dark, skin-tinted rank and suit text on the Ruby, Emerald, Amethyst and Sapphire cards for better readability.',
+      'The CARD SKINS button now sits above RESUME in the pause menu.',
+    ],
+  },
+  {
+    version: '0.35',
+    changes: [
+      'Card skin backs now use the full skin look – texture, holo and shimmer – with a HIGH ROLLER emblem.',
+      'Cleaner chips explainer in the Card Shop.',
+      'New CARD SKINS button in the pause menu to switch skins mid-run (only unlocked ones are shown).',
+    ],
+  },
+  {
+    version: '0.34.1',
+    changes: [
+      'In-game cards tilt a bit more on hover.',
+      'Card skin previews now show a back that matches the skin.',
+    ],
+  },
+  {
+    version: '0.34',
+    changes: [
+      'Hover holo and card tilt now also work on the in-game cards.',
+      'Card Shop preview: click the big card to flip it and see the back.',
+      'Double Down has a "Right-click to toggle" hint, and right-click now toggles the doubling.',
+      'Galaxy skin: sharper look with more black, and the same holo as the other skins on hover.',
+    ],
+  },
+  {
+    version: '0.33.1',
+    changes: [
+      'Galaxy holo: a broad iridescent sheen instead of a glowing blob stuck to the mouse.',
+    ],
+  },
+  {
+    version: '0.33',
+    changes: [
+      'Dev mode: an UNLOCK ALL button unlocks every achievement and card skin.',
+      'Two new achievements: Quarter Century (25 in a row) and Kingpin (reach stage 15).',
+      'Card Shop prices: Gold 10 chips, Galaxy 30 chips.',
+      'Galaxy skin: an extra mouse-reactive aurora holo in the shop preview.',
+    ],
+  },
+  {
+    version: '0.32.1',
+    changes: [
+      'Galaxy skin: a subtle iridescent shimmer band that drifts across the card.',
+    ],
+  },
+  {
     version: '0.32',
     changes: [
       'Galaxy skin: much deeper black, slower and slightly larger stars.',

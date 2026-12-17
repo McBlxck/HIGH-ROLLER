@@ -146,6 +146,7 @@ body.crt::after {
 .btn-primary { background: linear-gradient(#43b581, #227a52); }
 .btn-secondary { background: linear-gradient(#3d79b8, #224a75); }
 .btn-gold { background: linear-gradient(#f0b84a, #b9791a); color: #2a1c07; }
+.btn-danger { background: linear-gradient(#e35a4f, #ad3030); color: var(--cream); }
 .btn-ghost {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.18);
@@ -623,6 +624,15 @@ select {
 .double-btn:hover:not(:disabled) { filter: brightness(1.18); transform: translateY(-1px); }
 .double-btn:active:not(:disabled) { transform: translateY(1px); }
 
+.double-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+
+.double-hint {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: rgba(200, 212, 204, 0.5);
+  padding-left: 4px;
+}
+
 .double-btn:disabled {
   opacity: 0.38;
   cursor: default;
@@ -816,6 +826,12 @@ select {
   font-family: var(--font-display);
 }
 
+/* In-game cards tilt with the pointer (same vars as the shop previews). */
+.table .card {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.12s ease-out;
+}
+
 /* ---------- card skins (cosmetics) ---------- */
 .card::before {
   content: "";
@@ -838,7 +854,7 @@ select {
   mix-blend-mode: screen;
   background-image:
     conic-gradient(
-      from 0deg at 62% 34%,
+      from var(--angle, 0deg) at var(--mx, 62%) var(--my, 34%),
       rgba(255, 0, 128, 0.12),
       rgba(255, 210, 0, 0.12),
       rgba(0, 255, 150, 0.12),
@@ -887,9 +903,9 @@ select {
     repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 21px),
     radial-gradient(circle at 30% 14%, rgba(255, 255, 255, 0.55), transparent 38%),
     linear-gradient(135deg, #ff9aa8 0%, #d13a50 18%, #6a0c1a 45%, #e04a5e 60%, #8a1024 80%, #c22036 100%);
-  color: #ffe1e6;
+  color: #3f0a12;
 }
-.card.skin-ruby.red { color: #ffd3da; }
+.card.skin-ruby.red { color: #8e1526; }
 
 .card.skin-emerald {
   background:
@@ -897,9 +913,9 @@ select {
     repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 21px),
     radial-gradient(circle at 30% 14%, rgba(255, 255, 255, 0.55), transparent 38%),
     linear-gradient(135deg, #9be8c0 0%, #2f9e6a 22%, #0c4a2e 46%, #46c98a 60%, #10593a 80%, #7fe0b0 100%);
-  color: #e8fff2;
+  color: #06301f;
 }
-.card.skin-emerald.red { color: #ffd9c9; }
+.card.skin-emerald.red { color: #7d2a1e; }
 
 .card.skin-amethyst {
   background:
@@ -907,9 +923,9 @@ select {
     repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 21px),
     radial-gradient(circle at 30% 14%, rgba(255, 255, 255, 0.55), transparent 38%),
     linear-gradient(135deg, #e3b8ff 0%, #9b4fd1 22%, #3d1260 46%, #b46ae8 60%, #4d1a78 80%, #d9a3ff 100%);
-  color: #f6e8ff;
+  color: #2b0b46;
 }
-.card.skin-amethyst.red { color: #ffd0e8; }
+.card.skin-amethyst.red { color: #7f1f5c; }
 
 .card.skin-sapphire {
   background:
@@ -917,9 +933,9 @@ select {
     repeating-linear-gradient(62deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 21px),
     radial-gradient(circle at 30% 14%, rgba(255, 255, 255, 0.55), transparent 38%),
     linear-gradient(135deg, #a8d4ff 0%, #3d79b8 22%, #0c2a4a 46%, #5a9ad8 60%, #103a63 80%, #8fc0f0 100%);
-  color: #e8f3ff;
+  color: #071f38;
 }
-.card.skin-sapphire.red { color: #ffc4d0; }
+.card.skin-sapphire.red { color: #7c2030; }
 
 .card:not(.skin-classic)::after { border-color: rgba(255, 255, 255, 0.22); }
 .card.skin-gold::after,
@@ -928,6 +944,12 @@ select {
 .card:not(.skin-classic) .card-center { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
 .card.skin-gold .card-center,
 .card.skin-diamond .card-center { text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7); }
+
+/* Dark gem text gets a light shadow instead of a dark one. */
+.card.skin-ruby .card-center,
+.card.skin-emerald .card-center,
+.card.skin-amethyst .card-center,
+.card.skin-sapphire .card-center { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3); }
 
 /* ---------- galaxy skin (animated) ---------- */
 .card-fx {
@@ -948,15 +970,71 @@ select {
 
 .card.skin-galaxy {
   background:
-    radial-gradient(circle at 72% 20%, rgba(190, 90, 255, 0.16), transparent 42%),
-    radial-gradient(circle at 22% 78%, rgba(140, 60, 220, 0.14), transparent 48%),
-    radial-gradient(circle at 48% 48%, rgba(90, 20, 160, 0.1), transparent 60%),
-    radial-gradient(ellipse at 50% 112%, rgba(70, 0, 110, 0.22), transparent 60%),
+    radial-gradient(circle at 72% 20%, rgba(190, 90, 255, 0.1), transparent 42%),
+    radial-gradient(circle at 22% 78%, rgba(140, 60, 220, 0.08), transparent 48%),
+    radial-gradient(circle at 48% 48%, rgba(90, 20, 160, 0.06), transparent 60%),
+    radial-gradient(ellipse at 50% 112%, rgba(70, 0, 110, 0.14), transparent 60%),
     linear-gradient(150deg, #000000 0%, #020007 45%, #0a0316 72%, #000000 100%);
   color: #efeaff;
 }
 
 .card.skin-galaxy.red { color: #ffc4e6; }
+
+/* Galaxy: elongated drifting nebula streaks instead of blobs. */
+.card.skin-galaxy::before,
+.skin-preview .card.skin-galaxy:not(.skin-classic)::before,
+.skin-preview-big .card.skin-galaxy:not(.skin-classic)::before {
+  inset: -18%;
+  background-image:
+    radial-gradient(ellipse 80% 14% at 32% 26%, rgba(190, 90, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 65% 10% at 72% 55%, rgba(255, 100, 220, 0.14), transparent 70%),
+    radial-gradient(ellipse 85% 12% at 22% 78%, rgba(120, 60, 220, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 8% at 84% 16%, rgba(90, 40, 200, 0.16), transparent 68%);
+  mix-blend-mode: screen;
+  animation: galaxyNebula 38s ease-in-out infinite alternate;
+}
+
+@keyframes galaxyNebula {
+  from { transform: rotate(-12deg) translate(-2%, 1%) scale(1.02); }
+  to { transform: rotate(-9deg) translate(3%, -2%) scale(1.06); }
+}
+
+/* Distinct galaxy shimmer: an iridescent band drifting inside the frame. */
+.card.skin-galaxy::after {
+  border-color: rgba(170, 130, 255, 0.35);
+  background-image: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(180, 140, 255, 0.08) 38%,
+    rgba(120, 200, 255, 0.06) 52%,
+    rgba(255, 140, 240, 0.06) 64%,
+    transparent 82%
+  );
+  background-size: 220% 100%;
+  animation: galaxyShimmer 9s ease-in-out infinite alternate;
+}
+
+/* Galaxy holo: same iridescent sheen as the other skins, on the FX layer. */
+.card.skin-galaxy .card-fx {
+  background-image:
+    conic-gradient(
+      from var(--angle, 0deg) at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 0, 128, 0.18),
+      rgba(255, 210, 0, 0.18),
+      rgba(0, 255, 150, 0.18),
+      rgba(0, 180, 255, 0.18),
+      rgba(170, 0, 255, 0.18),
+      rgba(255, 0, 128, 0.18)
+    ),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 7px),
+    linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 46%, transparent 62%);
+  mix-blend-mode: screen;
+}
+
+@keyframes galaxyShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
 
 .card.skin-galaxy .card-fx::before {
   opacity: 1;
@@ -1844,20 +1922,6 @@ select {
 
 .chips-help-btn { align-self: flex-start; }
 
-.chips-help {
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px dashed rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 14px 18px;
-  color: #a8bcae;
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-
-.chips-help ul { margin: 6px 0 6px 18px; }
-.chips-help li::marker { color: rgba(244, 185, 66, 0.6); }
-.chips-help strong { color: var(--cream); }
-
 /* ---------- centered skin preview ---------- */
 .skin-preview-layer {
   position: absolute;
@@ -1875,6 +1939,131 @@ select {
 }
 
 .skin-preview-big { perspective: 900px; }
+
+/* Click the big card to flip it and see the back. */
+.preview-flip { perspective: 900px; cursor: pointer; }
+
+.preview-flip-inner {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.preview-flip.is-flipped .preview-flip-inner { transform: rotateY(180deg); }
+
+.preview-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.preview-back { transform: rotateY(180deg); }
+
+.back-card {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.back-emblem {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-logo {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--back-glow, rgba(255, 240, 210, 0.9));
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.back-suits {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--back-glow, rgba(255, 240, 210, 0.9));
+  opacity: 0.8;
+}
+
+/* Emblem tint per skin – the texture itself comes from the skin. */
+.back-gold { --back-glow: #ffe9a8; }
+.back-diamond { --back-glow: #f2fbff; }
+.back-ruby { --back-glow: #ffd3da; }
+.back-emerald { --back-glow: #d6ffe9; }
+.back-amethyst { --back-glow: #f0dcff; }
+.back-sapphire { --back-glow: #d8ecff; }
+.back-galaxy { --back-glow: #e8e0ff; }
+
+/* ============================================================
+   SKIN PICKER (mid-run)
+   ============================================================ */
+.picker-card { max-width: 560px; }
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 6px 4px 10px;
+}
+
+.picker-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.picker-item:hover { transform: translateY(-2px); border-color: rgba(244, 185, 66, 0.4); }
+.picker-item.is-equipped { border-color: var(--gold); background: rgba(244, 185, 66, 0.1); }
+
+.picker-item .card { width: 62px; height: 88px; border-width: 2px; }
+.picker-item .card .card-center { font-size: 22px; }
+.picker-item .card .card-rank { font-size: 11px; }
+.picker-item .card .card-suit { font-size: 9px; }
+.picker-item .card .card-corner-tl { top: 4px; left: 5px; }
+.picker-item .card .card-corner-br { bottom: 4px; right: 5px; }
+.picker-item .card::after { inset: 4px; border-radius: 5px; }
+
+.picker-name { font-size: 10px; letter-spacing: 0.06em; color: var(--cream-dim); }
+.picker-item.is-equipped .picker-name { color: var(--gold); }
+
+.pause-skins-btn { align-self: flex-end; font-size: 12px; padding: 8px 20px; }
+
+.chips-reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 185, 66, 0.35);
+  background: rgba(244, 185, 66, 0.08);
+  color: #a8bcae;
+  font-size: 13px;
+}
+
+.chips-reward strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--gold);
+}
 
 .skin-preview-big .card {
   width: var(--card-w);

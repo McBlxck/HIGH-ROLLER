@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.17',
+    changes: [
+      'Bigger HUD – stage, bankroll, ante and the quota readout are easier to read.',
+      'The card count under the deck is gone: the deck stays clickable, open it to see what is left.',
+    ],
+  },
+  {
     version: '0.16',
     changes: [
       'Peek now reveals the next 3 cards one after another instead of the whole round.',

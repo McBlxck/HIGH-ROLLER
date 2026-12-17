@@ -460,19 +460,19 @@ select {
 .hud {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2.4vw, 28px);
+  gap: clamp(14px, 2.6vw, 32px);
   background: rgba(5, 14, 10, 0.62);
   border: 2px solid rgba(255, 255, 255, 0.07);
   border-radius: 14px;
-  padding: 10px 18px;
+  padding: 14px 24px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
   flex: none;
 }
 
-.hud-block { display: flex; flex-direction: column; gap: 2px; min-width: 84px; }
+.hud-block { display: flex; flex-direction: column; gap: 2px; min-width: 96px; }
 
 .hud-label {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   color: #8ba596;
   text-transform: uppercase;
@@ -480,26 +480,28 @@ select {
 
 .hud-value {
   font-family: var(--font-display);
-  font-size: clamp(16px, 2vw, 22px);
+  font-size: clamp(19px, 2.3vw, 26px);
   color: var(--cream);
   font-variant-numeric: tabular-nums;
 }
 
 .hud-value.gold { color: var(--gold); text-shadow: 0 0 14px rgba(244, 185, 66, 0.35); }
 
-.hud-quota { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+.hud-quota { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 140px; }
 
 .quota-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 
 .quota-text {
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.8vw, 19px);
   color: var(--gold);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 12px rgba(244, 185, 66, 0.35);
 }
 
 .quota-bar {
-  height: 12px;
+  height: 14px;
   background: rgba(0, 0, 0, 0.45);
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -517,8 +519,8 @@ select {
 
 .btn-pause {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid rgba(255, 255, 255, 0.14);

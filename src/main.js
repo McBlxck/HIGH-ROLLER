@@ -34,7 +34,6 @@
     pot: $('#hud-pot'),
     quotaText: $('#hud-quota-text'),
     quotaFill: $('#quota-fill'),
-    deckCount: $('#deck-count'),
     streakLabel: $('#streak-label'),
     multBadge: $('#mult-badge'),
     btnHigher: $('#btn-higher'),
@@ -719,7 +718,6 @@
     els.quotaText.textContent = `${money(game.bankroll)} / ${money(game.quota)}`;
     const pct = Math.min(100, (game.bankroll / game.quota) * 100);
     els.quotaFill.style.width = `${pct}%`;
-    els.deckCount.textContent = String(game.deck.remaining);
     els.previewPass.textContent = money(game.pot);
   }
 

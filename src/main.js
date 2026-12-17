@@ -877,20 +877,36 @@
 
   /* Big cashout (> $500): gold flash, coin rain and jackpot sound. */
   function bigWinCelebration(amount) {
-    audio.jackpot();
+    const mega = amount >= 1500;
+    if (mega) audio.megaJackpot();
+    else audio.jackpot();
     thumpTable();
-    coinRain(70);
-    confettiBurst(50);
+    coinRain(mega ? 120 : 70);
+    confettiBurst(mega ? 90 : 50);
     const btnRect = $('#btn-pass').getBoundingClientRect();
-    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, 40);
+    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, mega ? 70 : 40);
 
     const fx = els.bigWinFx;
+    fx.classList.toggle('mega', mega);
+    fx.querySelector('.big-win-title').textContent = mega ? 'MEGA JACKPOT' : 'BIG CASHOUT';
     fx.querySelector('.big-win-amount').textContent = money(amount);
     fx.classList.remove('hidden', 'play');
     void fx.offsetWidth;
     fx.classList.add('play');
     clearTimeout(bigWinTimeout);
-    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), 1900);
+    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), mega ? 3300 : 1900);
+
+    if (mega) {
+      [300, 650, 1000].forEach((delay, i) => {
+        setTimeout(() => {
+          coinRain(70);
+          confettiBurst(50);
+          emberBurst(24);
+          audio.cashout();
+          if (i < 2) thumpTable();
+        }, delay);
+      });
+    }
   }
 
   function updateStreak(pulse) {

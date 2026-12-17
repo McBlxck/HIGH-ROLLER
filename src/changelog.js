@@ -5,6 +5,12 @@
 
 const CHANGELOG = [
   {
+    version: '0.21',
+    changes: [
+      'Mega jackpot for cashouts of $1,500 or more: spinning gold rays, extra coin and confetti waves, and an even grander fanfare.',
+    ],
+  },
+  {
     version: '0.20',
     changes: [
       'Settings: Stats is now a third tab next to Audio and Display, shown inline.',

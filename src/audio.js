@@ -200,6 +200,41 @@ class AudioEngine {
     this.tone({ freq: 110, slideTo: 55, type: 'sine', dur: 0.5, gain: 0.16 });
   }
 
+  /* Mega cashout (>= $1,500): the full casino explosion. */
+  megaJackpot() {
+    this.resume();
+    /* massive chord stack */
+    [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone({ freq: f, type: 'triangle', dur: 1.5, gain: 0.07, when: i * 0.02, attack: 0.01 });
+    });
+    /* bass drop */
+    this.tone({ freq: 130.81, slideTo: 40, type: 'sine', dur: 0.95, gain: 0.22 });
+    /* long coin cascade */
+    for (let i = 0; i < 40; i += 1) {
+      this.tone({
+        freq: 1400 + Math.random() * 2400,
+        type: 'square',
+        dur: 0.07,
+        gain: 0.024,
+        when: 0.1 + i * 0.045,
+      });
+    }
+    /* three rising arpeggio sweeps */
+    [0, 0.5, 1.0].forEach((start, n) => {
+      [0, 4, 7, 12, 16].forEach((semi, i) => {
+        this.tone({
+          freq: 440 * Math.pow(2, (semi + n * 5) / 12),
+          type: 'sine',
+          dur: 0.3,
+          gain: 0.06,
+          when: start + i * 0.06,
+        });
+      });
+    });
+    /* shimmer tail */
+    this.noise({ dur: 1.2, gain: 0.05, freq: 6000, q: 1.5 });
+  }
+
   win() {
     this.resume();
     [523, 659, 784, 1047, 1319].forEach((f, i) => {

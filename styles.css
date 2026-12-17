@@ -247,6 +247,23 @@ body.crt::after {
 .menu-buttons #btn-play { grid-column: 1 / -1; font-size: 23px; padding: 17px; }
 .menu-buttons #btn-settings { grid-column: 1 / -1; }
 
+/* Subtle lure on the Card Shop button (brighter when something is affordable). */
+#btn-cosmetics::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 14px;
+  pointer-events: none;
+  animation: shopGlow 2.8s ease-in-out infinite;
+}
+
+#btn-cosmetics.can-buy::after { animation-duration: 1.9s; }
+
+@keyframes shopGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(244, 185, 66, 0); }
+  50% { box-shadow: 0 0 15px rgba(244, 185, 66, 0.45), inset 0 0 8px rgba(244, 185, 66, 0.12); }
+}
+
 .menu-footer {
   position: absolute;
   left: 24px;

@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.24',
+    changes: [
+      'Leaving a run via the pause menu now asks first and ends it with a proper summary – "Lacking ambition" instead of "Bankrupt" – and the score counts for the leaderboard if it beats your personal best.',
+      'The Card Shop button gives a subtle glow to draw you in.',
+    ],
+  },
+  {
     version: '0.23',
     changes: [
       'Gem card skins now have a subtle crystalline facet texture.',

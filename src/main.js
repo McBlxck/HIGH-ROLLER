@@ -93,6 +93,8 @@
   let hypeLevel = 0;
   let emberTimer = null;
   let bigWinTimeout = null;
+  let quitArmed = false;
+  let quitTimer = null;
   let runRestartedTimeout = null;
   let shopOffers = [];
   let shopSold = new Set();
@@ -598,6 +600,7 @@
   /* ---------- cosmetics shop ---------- */
   function renderCosmetics() {
     $('#chips-balance').textContent = String(Cosmetics.chips);
+    updateShopTeaser();
     els.skinsGrid.innerHTML = CARD_SKINS.map((skin) => {
         const owned = Cosmetics.owned.includes(skin.id);
         const equipped = Cosmetics.equipped === skin.id;
@@ -646,6 +649,12 @@
     audio.click();
     showScreen('screen-menu');
   });
+
+  /* Glow the Card Shop entry when there is something to buy. */
+  function updateShopTeaser() {
+    const btn = $('#btn-cosmetics');
+    if (btn) btn.classList.toggle('can-buy', Cosmetics.chips >= CHIP_PRICE);
+  }
 
   /* ---------- changelog ---------- */
   function renderChangelog() {
@@ -817,6 +826,7 @@
      ============================================================ */
   function startRun(difficultyKey) {
     runId += 1;
+    disarmQuit();
     document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
     game = new Game(difficultyKey, new Deck());
     game.devAlwaysWin = devActive() && devAlwaysWin;
@@ -1266,11 +1276,23 @@
       <div class="stat"><span>Peak pot</span><strong>${money(game.peakPot)}</strong></div>`;
   }
 
-  function showLose() {
+  function showLose(reason = 'bankrupt') {
     audio.lose();
+    $('#lose-title').textContent = reason === 'quit' ? 'Lacking ambition' : 'BANKRUPT';
+    $('#lose-sub').textContent =
+      reason === 'quit' ? 'You walked away from the table.' : 'The house always wins… eventually.';
     fillStats($('#lose-stats'));
     els.overlays.lose.classList.remove('hidden');
     submitRunScore();
+  }
+
+  function endRun(reason) {
+    stopDecisionTimer();
+    clearPeek();
+    if (game) game.peekCharges = 0;
+    paused = false;
+    hideOverlays();
+    showLose(reason);
   }
 
   /* ---------- stage clear → tax → shop ---------- */
@@ -1283,6 +1305,7 @@
     const tax = game.applyTax();
     const chips = chipsForStage(game.stage);
     Cosmetics.addChips(chips);
+    updateShopTeaser();
     toast(`+${chips} CHIPS`, 'win', 1800);
     updateHud();
     updateStreak(false);
@@ -1686,6 +1709,7 @@
 
   $('#btn-resume').addEventListener('click', () => {
     paused = false;
+    disarmQuit();
     els.overlays.pause.classList.add('hidden');
     audio.click();
   });
@@ -1732,9 +1756,30 @@
   });
 
   $('#btn-quit').addEventListener('click', () => {
+    if (!quitArmed) {
+      quitArmed = true;
+      const btn = $('#btn-quit');
+      btn.textContent = 'SURE?';
+      btn.classList.add('is-armed');
+      clearTimeout(quitTimer);
+      quitTimer = setTimeout(disarmQuit, 2600);
+      audio.click();
+      return;
+    }
+    disarmQuit();
     audio.click();
-    goMenu();
+    endRun('quit');
   });
+
+  function disarmQuit() {
+    quitArmed = false;
+    clearTimeout(quitTimer);
+    const btn = $('#btn-quit');
+    if (btn) {
+      btn.textContent = 'MAIN MENU';
+      btn.classList.remove('is-armed');
+    }
+  }
 
   $('#btn-lose-retry').addEventListener('click', () => {
     audio.click();
@@ -1824,6 +1869,7 @@
   renderDifficulties();
   syncSettingsUI();
   syncDevUI();
+  updateShopTeaser();
   $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();

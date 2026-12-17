@@ -67,3 +67,5 @@ supabase/  schema.sql
 ```
 
 All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.
+
+Dev Mode Password: highroller123

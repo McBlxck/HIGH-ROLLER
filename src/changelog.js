@@ -5,6 +5,35 @@
 
 const CHANGELOG = [
   {
+    version: '0.42.4',
+    changes: ['The language button is square with the same border as SETTINGS.'],
+  },
+  {
+    version: '0.42.3',
+    changes: ['The language button is exactly as tall as SETTINGS, sitting right next to it.'],
+  },
+  {
+    version: '0.42.2',
+    changes: ['Language button: SETTINGS is back to its original full-width size, with the globe poking out to its right and lifting on hover.'],
+  },
+  {
+    version: '0.42.1',
+    changes: [
+      'Language switch: sits right next to SETTINGS, opens to the right without moving the menu, and the English option shows the Union Jack.',
+    ],
+  },
+  {
+    version: '0.42',
+    changes: [
+      'German language support: switch between English and Deutsch with the globe button in the main menu or in the settings.',
+      'The UI is translated – the changelog itself stays English.',
+    ],
+  },
+  {
+    version: '0.41.17',
+    changes: ['A subtle woven texture on the background.'],
+  },
+  {
     version: '0.41.16',
     changes: ['Joker cards removed from the decks, and the deck cards are a bit shorter again.'],
   },

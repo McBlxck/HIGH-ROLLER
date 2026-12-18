@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.41.16</title>
+  <title>High Roller — Pre-Release V 0.42.4</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,12 +29,37 @@
         </div>
 
         <nav class="menu-buttons" id="menu-buttons">
-          <button class="btn btn-primary" id="btn-play">PLAY</button>
-          <button class="btn btn-gold" id="btn-leaderboard">LEADERBOARD</button>
-          <button class="btn btn-secondary" id="btn-achievements">ACHIEVEMENTS</button>
-          <button class="btn btn-secondary" id="btn-cosmetics">CARD SHOP</button>
-          <button class="btn btn-secondary" id="btn-howto-menu">HOW TO PLAY</button>
-          <button class="btn btn-ghost" id="btn-settings">SETTINGS</button>
+          <button class="btn btn-primary" id="btn-play" data-i18n="menu.play">PLAY</button>
+          <button class="btn btn-gold" id="btn-leaderboard" data-i18n="menu.leaderboard">LEADERBOARD</button>
+          <button class="btn btn-secondary" id="btn-achievements" data-i18n="menu.achievements">ACHIEVEMENTS</button>
+          <button class="btn btn-secondary" id="btn-cosmetics" data-i18n="menu.cardShop">CARD SHOP</button>
+          <button class="btn btn-secondary" id="btn-howto-menu" data-i18n="menu.howToPlay">HOW TO PLAY</button>
+          <div class="menu-settings-row">
+            <button class="btn btn-ghost" id="btn-settings" data-i18n="menu.settings">SETTINGS</button>
+            <div class="lang-switch" id="lang-switch">
+              <button class="lang-btn" id="btn-language" aria-expanded="false" aria-label="Language">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <ellipse cx="12" cy="12" rx="4" ry="9" />
+                  <path d="M3 12h18" />
+                  <path d="M4.5 7.5h15M4.5 16.5h15" />
+                </svg>
+              </button>
+              <div class="lang-options">
+                <button class="lang-option" data-lang="en">
+                  <svg class="flag" viewBox="0 0 60 30" aria-hidden="true">
+                    <rect width="60" height="30" fill="#012169" />
+                    <path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" stroke-width="6" />
+                    <path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" stroke-width="3" />
+                    <path d="M30 0 V30 M0 15 H60" stroke="#fff" stroke-width="10" />
+                    <path d="M30 0 V30 M0 15 H60" stroke="#C8102E" stroke-width="6" />
+                  </svg>
+                  <span data-i18n="lang.english">English</span>
+                </button>
+                <button class="lang-option" data-lang="de"><span class="flag flag-de"></span><span data-i18n="lang.german">Deutsch</span></button>
+              </div>
+            </div>
+          </div>
         </nav>
 
         <div class="difficulty-panel hidden" id="difficulty-panel">
@@ -46,7 +71,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.41.16</div>
+        <div id="menu-version">Pre-Release V 0.42.4</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -56,7 +81,7 @@
     <!-- ============ LEADERBOARD ============ -->
     <section id="screen-leaderboard" class="screen">
       <div class="leaderboard-wrap">
-        <h2 class="screen-title">LEADERBOARD</h2>
+        <h2 class="screen-title" data-i18n="leaderboard.title">LEADERBOARD</h2>
 
         <div class="leaderboard-tabs">
           <button class="tab is-active" data-board="all">ALL</button>
@@ -75,7 +100,7 @@
     <!-- ============ ACHIEVEMENTS ============ -->
     <section id="screen-achievements" class="screen">
       <div class="achievements-wrap">
-        <h2 class="screen-title">ACHIEVEMENTS</h2>
+        <h2 class="screen-title" data-i18n="achievements.title">ACHIEVEMENTS</h2>
         <p class="achievements-progress" id="achievements-progress">0 / 8 unlocked</p>
         <div class="achievements-grid" id="achievements-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-achievements-back">BACK</button>
@@ -95,9 +120,9 @@
     <section id="screen-cosmetics" class="screen">
       <div class="cosmetics-wrap">
         <header class="cosmetics-header">
-          <h2 class="screen-title">CARD SHOP</h2>
+          <h2 class="screen-title" data-i18n="cosmetics.title">CARD SHOP</h2>
           <div class="chips-balance">
-            <span>CHIPS</span>
+            <span data-i18n="cosmetics.chips">CHIPS</span>
             <div class="chips-amount">
               <strong id="chips-balance">0</strong>
               <span class="chip-icon chip-purple" aria-hidden="true"></span>
@@ -105,12 +130,12 @@
           </div>
         </header>
 
-        <p class="cosmetics-note">Only cosmetic – card skins never change gameplay.</p>
+        <p class="cosmetics-note" data-i18n="cosmetics.note">Only cosmetic – card skins never change gameplay.</p>
 
-        <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help">HOW DO I GET CHIPS?</button>
+        <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help" data-i18n="cosmetics.help">HOW DO I GET CHIPS?</button>
 
         <div class="skins-grid" id="skins-grid"></div>
-        <button class="btn btn-secondary back-btn" id="btn-cosmetics-back">BACK</button>
+        <button class="btn btn-secondary back-btn" id="btn-cosmetics-back" data-i18n="cosmetics.back">BACK</button>
       </div>
 
       <div class="skin-preview-layer hidden" id="skin-preview-layer">
@@ -129,43 +154,50 @@
     <!-- ============ SETTINGS ============ -->
     <section id="screen-settings" class="screen">
       <div class="settings-wrap">
-        <h2 class="screen-title">SETTINGS</h2>
+        <h2 class="screen-title" data-i18n="settings.title">SETTINGS</h2>
 
         <div class="settings-tabs" role="tablist">
-          <button class="tab is-active" data-tab="audio" role="tab">AUDIO</button>
-          <button class="tab" data-tab="display" role="tab">DISPLAY</button>
-          <button class="tab" data-tab="stats" role="tab">STATS</button>
+          <button class="tab is-active" data-tab="audio" role="tab" data-i18n="settings.audio">AUDIO</button>
+          <button class="tab" data-tab="display" role="tab" data-i18n="settings.display">DISPLAY</button>
+          <button class="tab" data-tab="stats" role="tab" data-i18n="settings.stats">STATS</button>
         </div>
 
         <div class="settings-panel is-active" data-panel="audio">
           <label class="setting-row">
-            <span class="setting-name">Master Volume</span>
+            <span class="setting-name" data-i18n="settings.master">Master Volume</span>
             <input type="range" id="set-master" min="0" max="100" step="1" />
             <output id="out-master">80%</output>
           </label>
           <label class="setting-row">
-            <span class="setting-name">Music</span>
+            <span class="setting-name" data-i18n="settings.music">Music</span>
             <input type="range" id="set-music" min="0" max="100" step="1" />
             <output id="out-music">45%</output>
           </label>
           <label class="setting-row">
-            <span class="setting-name">Sound Effects</span>
+            <span class="setting-name" data-i18n="settings.sfx">Sound Effects</span>
             <input type="range" id="set-sfx" min="0" max="100" step="1" />
             <output id="out-sfx">80%</output>
           </label>
           <div class="setting-row">
-            <span class="setting-name">Mute All</span>
+            <span class="setting-name" data-i18n="settings.mute">Mute All</span>
             <button class="toggle" id="set-muted" role="switch" aria-checked="false"><span class="knob"></span></button>
           </div>
         </div>
 
         <div class="settings-panel" data-panel="display">
+          <label class="setting-row">
+            <span class="setting-name" data-i18n="settings.language">Language</span>
+            <select id="set-lang">
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </label>
           <div class="setting-row">
-            <span class="setting-name">Fullscreen</span>
+            <span class="setting-name" data-i18n="settings.fullscreen">Fullscreen</span>
             <button class="toggle" id="set-fullscreen" role="switch" aria-checked="false"><span class="knob"></span></button>
           </div>
           <label class="setting-row">
-            <span class="setting-name">UI Scale</span>
+            <span class="setting-name" data-i18n="settings.scale">UI Scale</span>
             <select id="set-scale">
               <option value="auto">Auto</option>
               <option value="1">100%</option>
@@ -174,14 +206,14 @@
             </select>
           </label>
           <div class="setting-row">
-            <span class="setting-name">CRT Effect</span>
+            <span class="setting-name" data-i18n="settings.crt">CRT Effect</span>
             <button class="toggle" id="set-crt" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
           <div class="setting-row">
-            <span class="setting-name">Screen Shake</span>
+            <span class="setting-name" data-i18n="settings.shake">Screen Shake</span>
             <button class="toggle" id="set-shake" role="switch" aria-checked="true"><span class="knob"></span></button>
           </div>
-          <button class="btn btn-ghost small" id="btn-reset-settings">RESET DEFAULTS</button>
+          <button class="btn btn-ghost small" id="btn-reset-settings" data-i18n="settings.reset">RESET DEFAULTS</button>
         </div>
 
         <div class="settings-panel" data-panel="stats">
@@ -213,7 +245,7 @@
           </div>
         </div>
 
-        <button class="btn btn-secondary back-btn" id="btn-settings-back">BACK</button>
+        <button class="btn btn-secondary back-btn" id="btn-settings-back" data-i18n="settings.back">BACK</button>
       </div>
     </section>
 
@@ -222,20 +254,20 @@
       <div class="game-wrap">
         <header class="hud">
           <div class="hud-block">
-            <span class="hud-label">STAGE</span>
+            <span class="hud-label" data-i18n="hud.stage">STAGE</span>
             <span class="hud-value" id="hud-stage">1</span>
           </div>
           <div class="hud-block">
-            <span class="hud-label">BANKROLL</span>
+            <span class="hud-label" data-i18n="hud.bankroll">BANKROLL</span>
             <span class="hud-value gold" id="hud-bankroll">$100</span>
           </div>
           <div class="hud-block">
-            <span class="hud-label">ANTE</span>
+            <span class="hud-label" data-i18n="hud.ante">ANTE</span>
             <span class="hud-value" id="hud-ante">$10</span>
           </div>
           <div class="hud-quota">
             <div class="quota-head">
-              <span class="hud-label">QUOTA</span>
+              <span class="hud-label" data-i18n="hud.quota">QUOTA</span>
               <span class="quota-text" id="hud-quota-text">$0 / $500</span>
             </div>
             <div class="quota-bar"><div class="quota-fill" id="quota-fill"></div></div>
@@ -249,13 +281,13 @@
           <div class="pot-burn" aria-hidden="true"></div>
 
           <div class="pot-zone">
-            <div class="pot-chip"><span>POT</span><strong id="hud-pot">$10</strong></div>
+            <div class="pot-chip"><span data-i18n="hud.pot">POT</span><strong id="hud-pot">$10</strong></div>
             <div class="double-wrap">
               <button class="double-btn" id="btn-double-down" title="Double your stake for this round">
                 <span class="double-label">DOUBLE DOWN</span>
                 <span class="double-amount" id="double-amount">$20</span>
               </button>
-              <span class="double-hint">Right-click to toggle</span>
+              <span class="double-hint" data-i18n="hud.rightClick">Right-click to toggle</span>
             </div>
           </div>
 
@@ -290,9 +322,9 @@
           </div>
 
           <div class="action-row">
-            <button class="btn-action higher" id="btn-higher"><span class="arrow">▲</span>HIGHER</button>
-            <button class="btn-action pass" id="btn-pass">CASHOUT<span class="btn-preview" id="preview-pass">$0</span></button>
-            <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span>LOWER</button>
+            <button class="btn-action higher" id="btn-higher"><span class="arrow">▲</span><span data-i18n="hud.higher">HIGHER</span></button>
+            <button class="btn-action pass" id="btn-pass"><span data-i18n="hud.cashout">CASHOUT</span><span class="btn-preview" id="preview-pass">$0</span></button>
+            <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span><span data-i18n="hud.lower">LOWER</span></button>
           </div>
 
           <div class="run-restarted" id="run-restarted" aria-live="polite">Run restarted</div>
@@ -308,12 +340,12 @@
       <div class="shop-wrap">
         <header class="shop-header">
           <div>
-            <h2 class="screen-title">SHOP</h2>
+            <h2 class="screen-title" data-i18n="shop.title">SHOP</h2>
             <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · next ante <span id="shop-next-ante">$15</span> · quota <span id="shop-next-quota">$750</span></p>
           </div>
           <div class="shop-side">
             <div class="shop-balance">
-              <span>BALANCE</span>
+              <span data-i18n="shop.balance">BALANCE</span>
               <strong id="shop-balance">$0</strong>
             </div>
             <button class="btn btn-ghost small" id="btn-shop-deck">VIEW DECK</button>
@@ -322,7 +354,7 @@
 
         <div class="shop-items" id="shop-items"></div>
 
-        <h3 class="shop-section-title">CONSUMABLES</h3>
+        <h3 class="shop-section-title" data-i18n="shop.consumables">CONSUMABLES</h3>
         <div class="shop-items shop-consumables" id="shop-consumables"></div>
 
         <div class="shop-owned" id="shop-owned"></div>
@@ -350,13 +382,13 @@
   <div class="overlay hidden" id="overlay-pause">
     <button class="corner-btn" id="btn-feedback-pause">✎ FEEDBACK</button>
     <div class="overlay-card">
-      <h2 class="overlay-title">PAUSED</h2>
-      <button class="btn btn-primary" id="btn-resume">RESUME</button>
-      <button class="btn btn-secondary" id="btn-howto-pause">HOW TO PLAY</button>
-      <button class="btn btn-secondary" id="btn-restart">RESTART RUN</button>
+      <h2 class="overlay-title" data-i18n="pause.paused">PAUSED</h2>
+      <button class="btn btn-ghost pause-skins-btn" id="btn-pause-skins" data-i18n="pause.skins">CARD SKINS</button>
+      <button class="btn btn-primary" id="btn-resume" data-i18n="pause.resume">RESUME</button>
+      <button class="btn btn-secondary" id="btn-howto-pause" data-i18n="pause.howto">HOW TO PLAY</button>
+      <button class="btn btn-secondary" id="btn-restart" data-i18n="pause.restart">RESTART RUN</button>
       <button class="btn btn-danger" id="btn-quit">MAIN MENU</button>
-      <button class="btn btn-ghost" id="btn-pause-settings">SETTINGS</button>
-      <button class="btn btn-ghost pause-skins-btn" id="btn-pause-skins">CARD SKINS</button>
+      <button class="btn btn-ghost" id="btn-pause-settings" data-i18n="pause.settings">SETTINGS</button>
     </div>
   </div>
 
@@ -387,10 +419,10 @@
         </div>
       </div>
 
-      <div class="stake-complete-note hidden" id="clear-stake-note">STAKE COMPLETE · Stage 10 cleared</div>
+      <div class="stake-complete-note hidden" id="clear-stake-note" data-i18n="stage.stakeComplete">STAKE COMPLETE · Stage 10 cleared</div>
 
       <button class="btn btn-primary" id="btn-enter-shop">ENTER SHOP</button>
-      <button class="btn btn-ghost hidden" id="btn-finish-run">FINISH RUN</button>
+      <button class="btn btn-ghost hidden" id="btn-finish-run" data-i18n="stage.finish">FINISH RUN</button>
     </div>
   </div>
 
@@ -400,54 +432,54 @@
       <p class="overlay-sub" id="lose-sub">The house always wins… eventually.</p>
       <div class="stats-grid" id="lose-stats"></div>
       <p class="score-status" id="lose-score-status"></p>
-      <button class="btn btn-primary" id="btn-lose-retry">TRY AGAIN</button>
-      <button class="btn btn-danger" id="btn-lose-menu">MAIN MENU</button>
+      <button class="btn btn-primary" id="btn-lose-retry" data-i18n="lose.retry">TRY AGAIN</button>
+      <button class="btn btn-danger" id="btn-lose-menu" data-i18n="lose.menu">MAIN MENU</button>
     </div>
   </div>
 
   <!-- ============ LOGIN / ACCOUNT ============ -->
   <div class="overlay hidden" id="overlay-auth">
     <div class="overlay-card auth-card">
-      <h2 class="overlay-title">WELCOME</h2>
-      <p class="overlay-sub">Log in to keep your progress online, or play as a guest.</p>
+      <h2 class="overlay-title" data-i18n="auth.welcome">WELCOME</h2>
+      <p class="overlay-sub" data-i18n="auth.sub">Log in to keep your progress online, or play as a guest.</p>
       <div class="auth-fields">
-        <input class="text-input" id="auth-username" type="text" placeholder="Username" maxlength="16" autocomplete="username" spellcheck="false" />
-        <input class="text-input" id="auth-password" type="password" placeholder="Password" maxlength="32" autocomplete="current-password" />
+        <input class="text-input" id="auth-username" type="text" placeholder="Username" maxlength="16" autocomplete="username" spellcheck="false" data-i18n-placeholder="auth.username" />
+        <input class="text-input" id="auth-password" type="password" placeholder="Password" maxlength="32" autocomplete="current-password" data-i18n-placeholder="auth.password" />
       </div>
       <p class="auth-error" id="auth-error"></p>
-      <button class="btn btn-primary" id="btn-login">LOG IN</button>
-      <button class="btn btn-secondary" id="btn-register">CREATE ACCOUNT</button>
-      <button class="btn btn-ghost" id="btn-guest">PLAY AS GUEST</button>
-      <p class="auth-note">Guest progress stays in this browser only.</p>
+      <button class="btn btn-primary" id="btn-login" data-i18n="auth.login">LOG IN</button>
+      <button class="btn btn-secondary" id="btn-register" data-i18n="auth.register">CREATE ACCOUNT</button>
+      <button class="btn btn-ghost" id="btn-guest" data-i18n="auth.guest">PLAY AS GUEST</button>
+      <p class="auth-note" data-i18n="auth.note">Guest progress stays in this browser only.</p>
     </div>
   </div>
 
   <!-- ============ FEEDBACK ============ -->
   <div class="overlay hidden" id="overlay-feedback">
     <div class="overlay-card feedback-card">
-      <h2 class="overlay-title">FEEDBACK</h2>
-      <p class="overlay-sub">Bugs, ideas, anything – tell us what you think.</p>
-      <textarea class="text-input feedback-text" id="feedback-text" rows="5" maxlength="1000" placeholder="Your feedback…"></textarea>
+      <h2 class="overlay-title" data-i18n="feedback.title">FEEDBACK</h2>
+      <p class="overlay-sub" data-i18n="feedback.sub">Bugs, ideas, anything – tell us what you think.</p>
+      <textarea class="text-input feedback-text" id="feedback-text" rows="5" maxlength="1000" placeholder="Your feedback…" data-i18n-placeholder="feedback.placeholder"></textarea>
       <p class="auth-error" id="feedback-status"></p>
-      <button class="btn btn-primary" id="btn-feedback-send">SEND</button>
-      <button class="btn btn-ghost" id="btn-feedback-close">CLOSE</button>
+      <button class="btn btn-primary" id="btn-feedback-send" data-i18n="feedback.send">SEND</button>
+      <button class="btn btn-ghost" id="btn-feedback-close" data-i18n="feedback.close">CLOSE</button>
     </div>
   </div>
 
   <!-- ============ DECK VIEW ============ -->
   <div class="overlay hidden" id="overlay-deck">
     <div class="overlay-card deck-card">
-      <h2 class="overlay-title" id="deck-title">YOUR DECK</h2>
+      <h2 class="overlay-title" id="deck-title" data-i18n="deck.title">YOUR DECK</h2>
       <p class="overlay-sub" id="deck-sub">13 cards</p>
       <div class="deck-grid" id="deck-grid"></div>
-      <button class="btn btn-ghost" id="btn-deck-close">CLOSE</button>
+      <button class="btn btn-ghost" id="btn-deck-close" data-i18n="deck.close">CLOSE</button>
     </div>
   </div>
 
   <!-- ============ HOW TO PLAY ============ -->
   <div class="overlay hidden" id="overlay-howto">
     <div class="overlay-card howto-card">
-      <h2 class="overlay-title">HOW TO PLAY</h2>
+      <h2 class="overlay-title" data-i18n="howto.title">HOW TO PLAY</h2>
       <div class="howto-scroll">
         <section class="howto-section">
           <h3 class="howto-heading">GOAL</h3>
@@ -510,7 +542,7 @@
           </p>
         </section>
       </div>
-      <button class="btn btn-ghost" id="btn-howto-close">CLOSE</button>
+      <button class="btn btn-ghost" id="btn-howto-close" data-i18n="howto.close">CLOSE</button>
     </div>
   </div>
 
@@ -536,7 +568,7 @@
       <div class="deckpick-mod" id="deckpick-mod">NO MODIFIER</div>
       <div class="deckpick-rack" id="stake-rack"></div>
       <div class="stake-list" id="stake-list"></div>
-      <button class="btn btn-ghost" id="btn-deckpick-close">BACK</button>
+      <button class="btn btn-ghost" id="btn-deckpick-close" data-i18n="deckpick.back">BACK</button>
     </div>
   </div>
 
@@ -545,8 +577,8 @@
     <div class="overlay-card info-card">
       <h2 class="overlay-title">HIGH ROLLER</h2>
       <div class="info-lines">
-        <div class="info-line"><span>Version</span><strong id="info-version">Pre-Release</strong></div>
-        <div class="info-line"><span>Studio</span><strong>xmc studios</strong></div>
+        <div class="info-line"><span data-i18n="info.version">Version</span><strong id="info-version">Pre-Release</strong></div>
+        <div class="info-line"><span data-i18n="info.studio">Studio</span><strong>xmc studios</strong></div>
       </div>
       <p class="info-ai">This game was created with the support of AI.</p>
       <button class="btn btn-ghost" id="btn-info-close">CLOSE</button>
@@ -556,24 +588,24 @@
   <!-- ============ SKIN PICKER (mid-run) ============ -->
   <div class="overlay hidden" id="overlay-skinpicker">
     <div class="overlay-card picker-card">
-      <h2 class="overlay-title">CARD SKINS</h2>
+      <h2 class="overlay-title" data-i18n="skinpicker.title">CARD SKINS</h2>
       <div class="picker-grid" id="picker-grid"></div>
-      <button class="btn btn-ghost" id="btn-picker-close">CLOSE</button>
+      <button class="btn btn-ghost" id="btn-picker-close" data-i18n="skinpicker.close">CLOSE</button>
     </div>
   </div>
 
   <!-- ============ CHIPS HELP ============ -->
   <div class="overlay hidden" id="overlay-chips">
     <div class="overlay-card">
-      <h2 class="overlay-title">CHIPS</h2>
-      <p class="overlay-sub">Complete stakes to earn chips.</p>
+      <h2 class="overlay-title" data-i18n="chips.title">CHIPS</h2>
+      <p class="overlay-sub" data-i18n="chips.sub">Complete stakes to earn chips.</p>
       <div class="chips-reward-list">
-        <div class="chips-reward"><span class="chip-icon chip-green" aria-hidden="true"></span><strong>5</strong><span>Easy stake</span></div>
-        <div class="chips-reward"><span class="chip-icon chip-yellow" aria-hidden="true"></span><strong>10</strong><span>Medium stake</span></div>
-        <div class="chips-reward"><span class="chip-icon chip-red" aria-hidden="true"></span><strong>15</strong><span>Hard stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-green" aria-hidden="true"></span><strong>5</strong><span data-i18n="chips.easy">Easy stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-yellow" aria-hidden="true"></span><strong>10</strong><span data-i18n="chips.medium">Medium stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-red" aria-hidden="true"></span><strong>15</strong><span data-i18n="chips.hard">Hard stake</span></div>
       </div>
-      <p class="info-ai">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
-      <button class="btn btn-ghost" id="btn-chips-close">CLOSE</button>
+      <p class="info-ai" data-i18n="chips.note">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
+      <button class="btn btn-ghost" id="btn-chips-close" data-i18n="chips.close">CLOSE</button>
     </div>
   </div>
 
@@ -593,6 +625,7 @@
   <script src="src/changelog.js"></script>
   <script src="src/stats.js"></script>
   <script src="src/cosmetics.js"></script>
+  <script src="src/i18n.js"></script>
   <script src="src/ui.js"></script>
   <script src="src/main.js"></script>
 </body>

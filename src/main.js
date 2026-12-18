@@ -39,6 +39,8 @@
     doubleBtn: $('#btn-double-down'),
     doubleLabel: $('.double-label'),
     doubleAmount: $('#double-amount'),
+    langSwitch: $('#lang-switch'),
+    languageBtn: $('#btn-language'),
     skinsGrid: $('#skins-grid'),
     gameWrap: $('.game-wrap'),
     devBadge: $('#dev-badge'),
@@ -586,6 +588,38 @@
     }
   });
 
+  $('#btn-language').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = els.langSwitch.classList.toggle('is-open');
+    els.languageBtn.setAttribute('aria-expanded', String(open));
+    audio.click();
+  });
+
+  $$('.lang-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.click();
+      applyLanguage(btn.dataset.lang);
+    });
+  });
+
+  $('#set-lang').addEventListener('change', (e) => applyLanguage(e.target.value));
+
+  function applyLanguage(lang) {
+    currentLang = lang;
+    settings.lang = lang;
+    saveSettings(settings);
+    applyTranslations();
+    $('#set-lang').value = lang;
+    els.langSwitch.classList.remove('is-open');
+    els.languageBtn.setAttribute('aria-expanded', 'false');
+    disarmQuit();
+    if (game) {
+      updateHud();
+      updateStreak(false);
+      updatePreviews();
+    }
+  }
+
   function openSettings(returnTo) {
     settingsReturn = returnTo;
     syncSettingsUI();
@@ -850,7 +884,7 @@
         const owned = Cosmetics.owned.includes(skin.id);
         const equipped = Cosmetics.equipped === skin.id;
         const affordable = Cosmetics.chips >= skin.price;
-        const label = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `BUY ${skin.price}`;
+        const label = equipped ? t('cosmetics.equipped') : owned ? t('cosmetics.equip') : t('cosmetics.buy', { n: skin.price });
         const disabled = equipped || (!owned && !affordable);
         const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
         return `
@@ -1290,7 +1324,7 @@
     els.previewPass.textContent = money(game.pot);
     els.bankroll.classList.toggle('is-low', game.bankroll < game.roundAnte);
     const doubled = game.roundDoubled;
-    els.doubleLabel.textContent = doubled ? 'UNDO DOUBLE' : 'DOUBLE DOWN';
+    els.doubleLabel.textContent = doubled ? t('hud.undoDouble') : t('hud.double');
     els.doubleAmount.textContent = money(doubled ? game.roundAnte / 2 : game.pot * 2);
     els.doubleBtn.disabled = !(
       game.roundActive &&
@@ -1701,11 +1735,11 @@
   }
 
   function showLose(reason = 'bankrupt') {
-    const titles = { bankrupt: 'BANKRUPT', quit: 'Lacking ambition', complete: 'Run complete' };
+    const titles = { bankrupt: t('lose.bankrupt'), quit: t('lose.quit'), complete: t('lose.complete') };
     const subs = {
-      bankrupt: 'The house always wins… eventually.',
-      quit: 'You walked away from the table.',
-      complete: 'Stage 10 beaten – the stake is yours.',
+      bankrupt: t('lose.bankruptSub'),
+      quit: t('lose.quitSub'),
+      complete: t('lose.completeSub'),
     };
     if (reason === 'complete') audio.win();
     else audio.lose();
@@ -1758,7 +1792,7 @@
 
     /* Stage 10 done: endless mode or finish the run. */
     $('#clear-stake-note').classList.toggle('hidden', !newlyCompleted);
-    $('#btn-enter-shop').textContent = newlyCompleted ? 'ENDLESS MODE' : 'ENTER SHOP';
+    $('#btn-enter-shop').textContent = newlyCompleted ? t('stage.endless') : t('stage.enterShop');
     $('#btn-finish-run').classList.toggle('hidden', !newlyCompleted);
   }
 
@@ -1830,7 +1864,7 @@
     const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
     const rerollCost = shopRerollCost(game.stage);
     const rerollBtn = $('#btn-shop-reroll');
-    rerollBtn.textContent = freeLeft > 0 ? 'REROLL FREE' : `REROLL ${money(rerollCost)}`;
+    rerollBtn.textContent = freeLeft > 0 ? t('shop.rerollFree') : t('shop.reroll', { n: money(rerollCost) });
     rerollBtn.disabled = freeLeft === 0 && game.bankroll < rerollCost;
 
     $('#shop-items').innerHTML = shopOffers
@@ -2101,7 +2135,7 @@
     let total = 0;
     for (let rank = 2; rank <= 14; rank += 1) total += game.deck.countOf(rank);
     const burning = deckViewMode === 'burn';
-    els.deckTitle.textContent = burning ? 'BURN A CARD' : 'YOUR DECK';
+    els.deckTitle.textContent = burning ? t('deck.burn') : t('deck.title');
     els.deckSub.textContent = `${total} cards${burning ? ' · pick one to destroy' : ''}`;
 
     els.deckGrid.innerHTML = '';
@@ -2258,7 +2292,7 @@
     clearTimeout(quitTimer);
     const btn = $('#btn-quit');
     if (btn) {
-      btn.textContent = 'MAIN MENU';
+      btn.textContent = t('pause.mainMenu');
       btn.classList.remove('is-armed');
     }
   }
@@ -2363,6 +2397,9 @@
   renderDecks();
   syncSettingsUI();
   syncDevUI();
+  currentLang = settings.lang || 'en';
+  $('#set-lang').value = currentLang;
+  applyTranslations();
   $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();

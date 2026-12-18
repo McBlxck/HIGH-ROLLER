@@ -136,6 +136,9 @@ const I18N = {
 
     'lang.english': 'English',
     'lang.german': 'Deutsch',
+
+    'update.title': 'UPDATE AVAILABLE',
+    'update.refresh': 'Press F5 to refresh',
   },
 
   de: {
@@ -268,6 +271,9 @@ const I18N = {
 
     'lang.english': 'English',
     'lang.german': 'Deutsch',
+
+    'update.title': 'UPDATE VERFÜGBAR',
+    'update.refresh': 'Mit F5 aktualisieren',
   },
 };
 

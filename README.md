@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.45.5** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.46.1** by xmc studios.
 
 ## Run
 
@@ -43,7 +43,7 @@ The global scoreboard is stored in Supabase and read/written directly from the b
 Setup:
 
 1. Open your Supabase project → **SQL Editor** → New query.
-2. Paste and run [`supabase/schema.sql`](supabase/schema.sql) (leaderboard + feedback) and [`supabase/players.sql`](supabase/players.sql) (accounts + cloud progress).
+2. Paste and run [`supabase/schema.sql`](supabase/schema.sql) (leaderboard + feedback), [`supabase/players.sql`](supabase/players.sql) (accounts + cloud progress) and [`supabase/app-version.sql`](supabase/app-version.sql) (update checker).
 3. Already ran an older schema? Run [`supabase/leaderboard-update.sql`](supabase/leaderboard-update.sql) once – it adds the run-time column and clears the old leaderboard entries.
 4. That's it – the game connects with the values in `src/supabase-config.js`.
 
@@ -61,14 +61,22 @@ What the schema does:
 
 Players enter a display name (or play as guest – guest runs are not saved). Scores are inserted at the end of a run and the board is re-fetched when it's opened or after a new entry. Feedback is available from the main menu and the pause menu.
 
+### Update checker
+
+`public.app_meta` holds a single row with the latest released version. On start (and every few minutes) the game reads it and shows "UPDATE AVAILABLE · old → new · Press F5 to refresh" in the main menu when the open page is older. To announce a release, update the row:
+
+```sql
+update public.app_meta set latest_version = '0.47', updated_at = now() where id = 1;
+```
+
 > The publishable key in `src/supabase-config.js` is public by design. **Never** put the `service_role` / secret key in the frontend.
 
 ## Structure
 
 ```
 index.html · styles.css · README.md
-src/  deck.js · events.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · achievements.js · changelog.js · ui.js · main.js
-supabase/  schema.sql
+src/  deck.js · decks.js · events.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · cloud.js · update-check.js · achievements.js · cosmetics.js · stats.js · i18n.js · changelog.js · ui.js · main.js
+supabase/  schema.sql · players.sql · app-version.sql · leaderboard-update.sql
 ```
 
 All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.

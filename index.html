@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.45.5</title>
+  <title>High Roller — Pre-Release V 0.46.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -60,6 +60,11 @@
               </div>
             </div>
           </div>
+          <div class="update-banner hidden" id="update-banner" role="status">
+            <span class="update-tag" data-i18n="update.title">UPDATE AVAILABLE</span>
+            <span class="update-versions">0.45.5 → 0.46</span>
+            <span class="update-hint" data-i18n="update.refresh">Press F5 to refresh</span>
+          </div>
         </nav>
 
         <div class="difficulty-panel hidden" id="difficulty-panel">
@@ -71,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.45.5</div>
+        <div id="menu-version">Pre-Release V 0.46.1</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -664,6 +669,7 @@
   <script src="src/supabase-config.js"></script>
   <script src="src/leaderboard.js"></script>
   <script src="src/cloud.js"></script>
+  <script src="src/update-check.js"></script>
   <script src="src/achievements.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/changelog.js"></script>

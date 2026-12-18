@@ -5,6 +5,17 @@
 
 const CHANGELOG = [
   {
+    version: '0.46.1',
+    changes: ['The update hint now sits under the settings button in the main menu.'],
+  },
+  {
+    version: '0.46',
+    changes: [
+      'Update checker: the main menu shows "UPDATE AVAILABLE · old → new · Press F5 to refresh" when Supabase reports a newer version.',
+      'Run supabase/app-version.sql once to create the version table.',
+    ],
+  },
+  {
     version: '0.45.5',
     changes: [
       'Every purchasable card skin costs 20 chips now (the default stays free).',

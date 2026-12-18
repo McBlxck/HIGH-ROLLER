@@ -257,6 +257,44 @@ body.crt::after {
   width: min(440px, 86vw);
 }
 
+/* Update hint – only visible when Supabase reports a newer version. */
+.update-banner {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 185, 66, 0.5);
+  background: rgba(244, 185, 66, 0.1);
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: updateGlow 2.4s ease-in-out infinite;
+}
+
+.update-banner.hidden { display: none; }
+
+.update-tag { font-family: var(--font-display); color: var(--gold); }
+
+.update-versions {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--cream);
+}
+
+.update-hint { color: #a8bcae; }
+
+@keyframes updateGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(244, 185, 66, 0); }
+  50% { box-shadow: 0 0 18px rgba(244, 185, 66, 0.25); }
+}
+
 .menu-buttons .btn { width: 100%; padding: 13px 14px; font-size: 15px; }
 .menu-buttons #btn-play { grid-column: 1 / -1; font-size: 23px; padding: 17px; }
 

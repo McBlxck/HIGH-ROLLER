@@ -276,11 +276,19 @@ body.crt::after {
 }
 
 .difficulty-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 16px;
   width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 66, 0.4) transparent;
 }
+
+.difficulty-list::-webkit-scrollbar { height: 8px; }
+.difficulty-list::-webkit-scrollbar-thumb { background: rgba(244, 185, 66, 0.35); border-radius: 999px; }
+.difficulty-list::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); border-radius: 999px; }
 
 .difficulty-card {
   display: flex;
@@ -339,7 +347,17 @@ body.crt::after {
 }
 
 /* ---------- decks & stakes ---------- */
-.deck-card { position: relative; }
+.deck-card { position: relative; flex: 0 0 250px; min-height: 260px; }
+
+.deck-sigil {
+  position: absolute;
+  right: 14px;
+  bottom: 46px;
+  font-size: 72px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
 
 .deck-mod {
   align-self: flex-start;
@@ -355,7 +373,7 @@ body.crt::after {
 }
 
 .deck-progress {
-  margin-top: 8px;
+  margin-top: auto;
   font-size: 10px;
   letter-spacing: 0.08em;
   color: #8ba596;
@@ -2005,6 +2023,13 @@ select {
 
 .cosmetics-header .screen-title { text-align: left; }
 
+.cosmetics-note {
+  color: #8ba596;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin-top: -6px;
+}
+
 .chips-balance { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .chips-balance span { font-size: 10px; letter-spacing: 0.18em; color: #8ba596; }
 
@@ -2036,6 +2061,7 @@ select {
 
 .chip-green { --chip-a: #2f9e6a; --chip-b: #0b1a12; }
 .chip-yellow { --chip-a: #f4d35e; --chip-b: #1c1412; --chip-dash: rgba(0, 0, 0, 0.45); }
+.chip-red { --chip-a: #d92b2b; --chip-b: #1c1412; }
 .chip-purple { --chip-a: #9b4fd1; --chip-b: #1a0b2a; }
 
 .chips-balance strong {
@@ -3166,17 +3192,29 @@ select {
 /* ============================================================
    HOW TO PLAY
    ============================================================ */
-.howto-card { width: min(560px, 92vw); }
+.howto-card { width: min(760px, 94vw); }
 
 .howto-scroll {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-height: min(46vh, 440px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-height: min(56vh, 520px);
   overflow-y: auto;
   padding: 2px 10px 2px 2px;
   text-align: left;
 }
+
+.howto-section {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.howto-wide { grid-column: 1 / -1; }
 
 .howto-list {
   list-style: none;
@@ -3188,8 +3226,8 @@ select {
 .howto-list li {
   position: relative;
   padding-left: 16px;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: #c3d4c9;
 }
 
@@ -3215,11 +3253,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.howto-section + .howto-section {
-  border-top: 1px dashed rgba(255, 255, 255, 0.12);
-  padding-top: 14px;
 }
 
 .howto-heading {
@@ -3267,6 +3300,7 @@ select {
   .difficulty-list { grid-template-columns: 1fr; }
   .achievements-grid { max-height: 60vh; }
   .ach-group-items { grid-template-columns: 1fr; }
+  .howto-scroll { grid-template-columns: 1fr; }
   .action-row { flex-wrap: wrap; justify-content: center; }
   .btn-action { flex: 1 1 130px; }
   .menu-footer { font-size: 10px; }

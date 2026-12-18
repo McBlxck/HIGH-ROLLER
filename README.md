@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.39.3** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.41** by xmc studios.
 
 ## Run
 
@@ -26,7 +26,7 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 | Medium | $15 | $500 |
 | Hard | $20 | $1,000 |
 
-Decks: **The Parlor** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake.
+Decks: **The Parlor** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 for easy / medium / hard) for cosmetic card skins.
 
 Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3` Use inventory item · `R` Restart run · `Esc` Pause
 
@@ -43,7 +43,7 @@ The global scoreboard is stored in Supabase and read/written directly from the b
 Setup:
 
 1. Open your Supabase project → **SQL Editor** → New query.
-2. Paste and run [`supabase/schema.sql`](supabase/schema.sql).
+2. Paste and run [`supabase/schema.sql`](supabase/schema.sql) (leaderboard + feedback) and [`supabase/players.sql`](supabase/players.sql) (accounts + cloud progress).
 3. Already ran an older schema? Run [`supabase/leaderboard-update.sql`](supabase/leaderboard-update.sql) once – it adds the run-time column and clears the old leaderboard entries.
 4. That's it – the game connects with the values in `src/supabase-config.js`.
 

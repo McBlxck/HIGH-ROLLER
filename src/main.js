@@ -68,6 +68,7 @@
     accountName: $('#account-name'),
     authOverlay: $('#overlay-auth'),
     authUsername: $('#auth-username'),
+    authPassword: $('#auth-password'),
     authError: $('#auth-error'),
     leaderboardList: $('#leaderboard-list'),
     leaderboardNote: $('#leaderboard-note'),
@@ -160,11 +161,13 @@
      Main menu
      ============================================================ */
   function renderDecks() {
-    els.difficultyList.innerHTML = DECKS.map((deck) => {
+    const sigils = ['♠', '♥', '♦', '♣'];
+    els.difficultyList.innerHTML = DECKS.map((deck, i) => {
       const done = DeckProgress.deckCount(deck.id);
       return `
         <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''}" data-deck="${deck.id}">
           <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
+          <span class="deck-sigil" aria-hidden="true">${sigils[i % sigils.length]}</span>
           <span class="diff-name">${deck.name}</span>
           <span class="diff-tagline">${deck.tagline}</span>
           <span class="deck-mod">${deck.modifierLabel}</span>
@@ -179,13 +182,24 @@
     });
   }
 
+  /* Mouse wheel scrolls the deck row horizontally. */
+  els.difficultyList.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      els.difficultyList.scrollLeft += e.deltaY;
+    },
+    { passive: false },
+  );
+
   function openDeckPick(deckId) {
     const deck = DECKS.find((d) => d.id === deckId);
     if (!deck) return;
     $('#deckpick-name').textContent = deck.name;
     $('#deckpick-desc').textContent = deck.desc;
     $('#deckpick-mod').textContent = deck.modifierLabel;
-    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-purple' };
+    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red' };
     $('#stake-list').innerHTML = STAKES.map((stake) => {
       const done = DeckProgress.isComplete(deckId, stake.id);
       const quota = deck.modifier === 'quota' ? Math.round(stake.quota * 1.5) : stake.quota;
@@ -436,6 +450,52 @@
     audio.achievement();
   });
 
+  /* Reset every player's cloud progress (accounts & leaderboard survive). */
+  let resetStage = 0;
+  let resetTimer = null;
+
+  function disarmReset() {
+    resetStage = 0;
+    clearTimeout(resetTimer);
+    const btn = $('#dev-reset-all');
+    if (btn) {
+      btn.textContent = 'RESET ALL PLAYERS';
+      btn.classList.remove('is-armed');
+    }
+  }
+
+  $('#dev-reset-all').addEventListener('click', async () => {
+    const btn = $('#dev-reset-all');
+    if (resetStage === 0) {
+      resetStage = 1;
+      btn.textContent = 'SURE?';
+      btn.classList.add('is-armed');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 4000);
+      audio.click();
+      return;
+    }
+    if (resetStage === 1) {
+      resetStage = 2;
+      btn.textContent = 'REALLY SURE?';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 4000);
+      audio.click();
+      return;
+    }
+    disarmReset();
+    try {
+      await Cloud.resetAll();
+      CLOUD_SYNC_KEYS.forEach((key) => localStorage.removeItem(key));
+      refreshMetaUI();
+      toast('ALL PLAYERS RESET', 'win');
+      audio.cashout();
+    } catch (err) {
+      toast(`Reset failed: ${err.message}`, 'lose');
+      audio.wrong();
+    }
+  });
+
   function openSettings(returnTo) {
     settingsReturn = returnTo;
     syncSettingsUI();
@@ -519,6 +579,7 @@
   function showAuth() {
     els.authError.textContent = '';
     els.authUsername.value = session && !session.guest ? session.username : '';
+    els.authPassword.value = '';
     els.authOverlay.classList.remove('hidden');
     setTimeout(() => els.authUsername.focus(), 60);
   }
@@ -527,26 +588,39 @@
     els.authOverlay.classList.add('hidden');
   }
 
-  function validateName(username) {
-    if (!/^[A-Za-z0-9_]{2,16}$/.test(username)) return 'Name: 2–16 letters, numbers or underscore.';
+  function validateAuth(username, password) {
+    if (!/^[A-Za-z0-9_]{2,16}$/.test(username)) return 'Username: 2–16 letters, numbers or underscore.';
+    if (password.length < 3) return 'Password: at least 3 characters.';
     return null;
   }
 
-  function startWithName() {
+  async function loginFlow(mode) {
     els.authError.textContent = '';
     const username = els.authUsername.value.trim();
-    const problem = validateName(username);
+    const password = els.authPassword.value;
+    const problem = validateAuth(username, password);
     if (problem) {
       els.authError.textContent = problem;
       return;
     }
-    session = Leaderboard.setUser(username);
-    updateAccountChip();
-    hideAuth();
-    audio.cashout();
+    try {
+      const cloudSession =
+        mode === 'login' ? await Cloud.login(username, password) : await Cloud.register(username, password);
+      session = Leaderboard.setUser(cloudSession.username);
+      updateAccountChip();
+      const data = await Cloud.pull();
+      Cloud.applyToLocal(data);
+      refreshMetaUI();
+      hideAuth();
+      audio.cashout();
+    } catch (err) {
+      els.authError.textContent = err.message || 'Could not log in.';
+      audio.wrong();
+    }
   }
 
-  $('#btn-name-play').addEventListener('click', startWithName);
+  $('#btn-login').addEventListener('click', () => loginFlow('login'));
+  $('#btn-register').addEventListener('click', () => loginFlow('register'));
 
   $('#btn-guest').addEventListener('click', () => {
     session = Leaderboard.playAsGuest();
@@ -556,15 +630,28 @@
   });
 
   $('#btn-logout').addEventListener('click', () => {
+    Cloud.logout();
     Leaderboard.logout();
     session = null;
     updateAccountChip();
     showAuth();
   });
 
-  els.authUsername.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') startWithName();
+  $('#auth-password').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loginFlow('login');
   });
+
+  /* Re-read all locally stored meta state into the UI (after a cloud pull). */
+  function refreshMetaUI() {
+    Cosmetics.load();
+    Stats.load();
+    DeckProgress.load();
+    updateAccountChip();
+    renderDecks();
+    renderAchievements();
+    renderStats();
+    renderCosmetics();
+  }
 
   async function renderLeaderboard(filter = 'all') {
     els.leaderboardList.innerHTML = '<li class="leaderboard-empty">Loading…</li>';
@@ -2192,5 +2279,14 @@
   $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();
-  if (!session) showAuth();
+  if (!session) {
+    showAuth();
+  } else if (Cloud.session && !session.guest) {
+    Cloud.pull()
+      .then((data) => {
+        Cloud.applyToLocal(data);
+        refreshMetaUI();
+      })
+      .catch(() => {});
+  }
 })();

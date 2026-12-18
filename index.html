@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.39.3</title>
+  <title>High Roller — Pre-Release V 0.41</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.39.3</div>
+        <div id="menu-version">Pre-Release V 0.41</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -100,10 +100,12 @@
             <span>CHIPS</span>
             <div class="chips-amount">
               <strong id="chips-balance">0</strong>
-              <span class="chip-icon" aria-hidden="true"></span>
+              <span class="chip-icon chip-purple" aria-hidden="true"></span>
             </div>
           </div>
         </header>
+
+        <p class="cosmetics-note">Only cosmetic – card skins never change gameplay.</p>
 
         <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help">HOW DO I GET CHIPS?</button>
 
@@ -205,6 +207,7 @@
               <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
               <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
               <button class="btn btn-ghost small" id="dev-unlock-all">UNLOCK ALL</button>
+              <button class="btn btn-ghost small" id="dev-reset-all">RESET ALL PLAYERS</button>
             </div>
             <p class="dev-note">Dev runs never touch achievements, stats or the leaderboard.</p>
           </div>
@@ -406,14 +409,16 @@
   <div class="overlay hidden" id="overlay-auth">
     <div class="overlay-card auth-card">
       <h2 class="overlay-title">WELCOME</h2>
-      <p class="overlay-sub">Enter a name for the leaderboard, or jump straight in as a guest.</p>
+      <p class="overlay-sub">Log in to keep your progress online, or play as a guest.</p>
       <div class="auth-fields">
-        <input class="text-input" id="auth-username" type="text" placeholder="Your name" maxlength="16" autocomplete="nickname" spellcheck="false" />
+        <input class="text-input" id="auth-username" type="text" placeholder="Username" maxlength="16" autocomplete="username" spellcheck="false" />
+        <input class="text-input" id="auth-password" type="password" placeholder="Password" maxlength="32" autocomplete="current-password" />
       </div>
       <p class="auth-error" id="auth-error"></p>
-      <button class="btn btn-primary" id="btn-name-play">PLAY</button>
+      <button class="btn btn-primary" id="btn-login">LOG IN</button>
+      <button class="btn btn-secondary" id="btn-register">CREATE ACCOUNT</button>
       <button class="btn btn-ghost" id="btn-guest">PLAY AS GUEST</button>
-      <p class="auth-note">Guest scores are not saved to the leaderboard.</p>
+      <p class="auth-note">Guest progress stays in this browser only.</p>
     </div>
   </div>
 
@@ -448,7 +453,8 @@
           <h3 class="howto-heading">GOAL</h3>
           <ul class="howto-list">
             <li><strong>Quota</strong>Cash out until your bankroll reaches the stage QUOTA to clear it.</li>
-            <li><strong>Keep going</strong>Each stage raises the ante and quota – build a bigger run.</li>
+            <li><strong>Stakes</strong>Clear stage 10 to complete a stake. Finish all three stakes of a deck and it sparkles.</li>
+            <li><strong>Endless</strong>After stage 10 you can keep going in ENDLESS MODE.</li>
           </ul>
         </section>
 
@@ -456,39 +462,49 @@
           <h3 class="howto-heading">A ROUND</h3>
           <ul class="howto-list">
             <li><strong>Ante</strong>Every round costs the ante, which becomes your pot.</li>
-            <li><strong>Guess</strong>Call HIGHER or LOWER for the next card – 2 is lowest, Ace highest. Ties are a PUSH: nothing happens, try again.</li>
-            <li><strong>Payout</strong>A correct call grows your streak and multiplier. Riskier calls pay far more than safe ones.</li>
-            <li><strong>Timer</strong>5 seconds per decision – running out burns the pot.</li>
+            <li><strong>Guess</strong>Call HIGHER or LOWER – 2 is lowest, Ace highest. Ties are a PUSH.</li>
+            <li><strong>Payout</strong>Correct calls grow your streak and multiplier. Riskier calls pay far more.</li>
+            <li><strong>Timer</strong>5 seconds per decision (3 on The Hourglass) – running out burns the pot.</li>
             <li><strong>Cashout</strong>Bank the pot at any time. A wrong guess burns it.</li>
-            <li><strong>Double Down</strong>Right of the pot: double your stake before your first win of a round (right-click toggles it).</li>
+            <li><strong>Double Down</strong>Next to the pot: double your stake before your first win (right-click toggles).</li>
+          </ul>
+        </section>
+
+        <section class="howto-section">
+          <h3 class="howto-heading">DECKS & STAKES</h3>
+          <ul class="howto-list">
+            <li><strong>Four decks</strong>The Parlor (fair), The Collector (quota +50%), The Hourglass (3s timer), The Haunted House (more House Events).</li>
+            <li><strong>Stakes</strong>Easy, Medium and Hard – higher stakes mean a bigger ante and quota.</li>
+            <li><strong>Rewards</strong>Completing stakes earns chips for card skins (cosmetic only).</li>
           </ul>
         </section>
 
         <section class="howto-section">
           <h3 class="howto-heading">STAGES & THE HOUSE</h3>
           <ul class="howto-list">
-            <li><strong>Stage clear</strong>+5% interest on your bankroll, then a progressive tax (25% up to $500, 40% up to $1,500, 49% above).</li>
-            <li><strong>Shop</strong>Spend what is left on permanent upgrades or one-use items before the next stage.</li>
-            <li><strong>House Events</strong>Every 3rd stage twists the rules: Tight House (ties lose), Cold Deck (a rank loses a copy) or Greedy House (ante +50%).</li>
-            <li><strong>Bankrupt</strong>If you cannot pay the ante, the run is over.</li>
+            <li><strong>Stage clear</strong>+5% interest, then a progressive tax (25/40/49%).</li>
+            <li><strong>Shop</strong>Buy permanent upgrades or one-use items with what is left.</li>
+            <li><strong>House Events</strong>Every 3rd stage (2nd on Haunted): Tight House, Cold Deck or Greedy House.</li>
+            <li><strong>Bankrupt</strong>Can't pay the ante? The run is over.</li>
           </ul>
         </section>
 
         <section class="howto-section">
           <h3 class="howto-heading">ITEMS & INVENTORY</h3>
           <ul class="howto-list">
-            <li><strong>3 slots</strong>One-use items sit on the left (keys 1–3): Peek (next 3 cards), Double Down (next win ×2, stacks to ×4) and Safety Net (keeps the pot on a miss).</li>
+            <li><strong>2 slots</strong>One-use items sit on the left (keys 1–2): Peek, Double Down, Safety Net.</li>
+            <li><strong>Shop stock</strong>Each upgrade max 3×, one consumable per shop. Free Reroll grants a free reroll each shop.</li>
             <li><strong>Deck</strong>Click the card stack to see every card in your deck.</li>
           </ul>
         </section>
 
-        <section class="howto-section">
+        <section class="howto-section howto-wide">
           <h3 class="howto-heading">CONTROLS</h3>
           <p class="howto-keys">
             <span><kbd>↑</kbd><kbd>H</kbd> Higher</span>
             <span><kbd>↓</kbd><kbd>L</kbd> Lower</span>
             <span><kbd>Space</kbd><kbd>P</kbd> Cashout</span>
-            <span><kbd>1–3</kbd> Items</span>
+            <span><kbd>1–2</kbd> Items</span>
             <span><kbd>R</kbd> Restart</span>
             <span><kbd>Esc</kbd> Pause</span>
           </p>
@@ -553,7 +569,7 @@
       <div class="chips-reward-list">
         <div class="chips-reward"><span class="chip-icon chip-green" aria-hidden="true"></span><strong>5</strong><span>Easy stake</span></div>
         <div class="chips-reward"><span class="chip-icon chip-yellow" aria-hidden="true"></span><strong>10</strong><span>Medium stake</span></div>
-        <div class="chips-reward"><span class="chip-icon chip-purple" aria-hidden="true"></span><strong>15</strong><span>Hard stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-red" aria-hidden="true"></span><strong>15</strong><span>Hard stake</span></div>
       </div>
       <p class="info-ai">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
       <button class="btn btn-ghost" id="btn-chips-close">CLOSE</button>
@@ -570,6 +586,7 @@
   <script src="src/audio.js"></script>
   <script src="src/supabase-config.js"></script>
   <script src="src/leaderboard.js"></script>
+  <script src="src/cloud.js"></script>
   <script src="src/achievements.js"></script>
   <script src="src/shop.js"></script>
   <script src="src/changelog.js"></script>

@@ -5,6 +5,24 @@
 
 const CHANGELOG = [
   {
+    version: '0.41',
+    changes: [
+      'The deck selection is a horizontal row of taller cards – scroll it with the mouse wheel.',
+      'Stake chips: Easy green-black, Medium yellow-black, Hard red-black; the chip currency is purple-black.',
+      'Card Shop shows an "Only cosmetic" note.',
+      'How To Play rebuilt as a two-column card layout with complete, updated content.',
+      'Small text corrections (the "Black Border" achievement is now "Fully Polished").',
+    ],
+  },
+  {
+    version: '0.40',
+    changes: [
+      'Player accounts: log in with a username and password to keep achievements, chips, skins, stats and deck progress in Supabase instead of the browser.',
+      'Guests keep playing with browser-only progress.',
+      'Dev mode: RESET ALL PLAYERS (Sure? → Really sure?) wipes every player progress – the leaderboard stays.',
+    ],
+  },
+  {
     version: '0.39.3',
     changes: ['The medium stake chip is yellow-and-black.'],
   },

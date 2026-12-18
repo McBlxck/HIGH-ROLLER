@@ -80,6 +80,9 @@ class Game {
     this.topCard = null;
     this.roundActive = false;
     this.lastMultiplier = 1;
+    /* Double Down stays on for the rest of the stage once activated. */
+    this.doubleIntent = false;
+    this.roundDoubled = false;
 
     /* roguelike progression */
     this.stage = 1;
@@ -166,6 +169,14 @@ class Game {
     }
     this.bankroll -= ante;
     this.pot = ante;
+    /* Double Down intent survives cashouts, pushes and losses within a stage:
+       every new round doubles itself while the bankroll can cover it. */
+    if (this.doubleIntent && this.bankroll >= ante) {
+      this.bankroll -= ante;
+      this.pot += ante;
+      this.roundAnte *= 2;
+      this.roundDoubled = true;
+    }
     this.streak = 0;
     this.lastMultiplier = 1;
     this.rounds += 1;
@@ -328,6 +339,9 @@ class Game {
     this.stageCashouts = 0;
     this.lastMultiplier = 1;
     this.roundActive = false;
+    /* A new stage means a fresh Double Down decision. */
+    this.doubleIntent = false;
+    this.roundDoubled = false;
     this.rollHouseEvent();
     return this.stage;
   }

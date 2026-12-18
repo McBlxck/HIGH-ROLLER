@@ -18,6 +18,12 @@ const Cloud = {
   session: null,
   applying: false,
   pushTimer: null,
+  /* True while the active leaderboard session is a guest: never touch the cloud. */
+  localOnly: false,
+
+  get active() {
+    return Boolean(this.session) && !this.localOnly;
+  },
 
   load() {
     try {
@@ -25,7 +31,19 @@ const Cloud = {
     } catch {
       this.session = null;
     }
+    this.normalizeSession();
     return this.session;
+  },
+
+  /* Older saved sessions may miss the key – derive it from the username. */
+  normalizeSession() {
+    const session = this.session;
+    if (!session || session.key) return session;
+    const key = String(session.username || '').toLowerCase();
+    if (!key) return session;
+    session.key = key;
+    this.setSession(session);
+    return session;
   },
 
   setSession(session) {
@@ -70,24 +88,51 @@ const Cloud = {
   },
 
   async pull() {
-    if (!this.session) return {};
+    const session = this.normalizeSession();
+    if (!this.active || !session || !session.key) return {};
     const rows = await sbRequest(
-      `player_data?username_key=eq.${encodeURIComponent(this.session.key)}&select=data`,
+      `player_data?username_key=eq.${encodeURIComponent(session.key)}&select=data`,
     );
     return rows.length ? rows[0].data || {} : {};
   },
 
-  /* Write pulled data into localStorage without triggering a push. */
+  /*
+   * Merge pulled data into localStorage without triggering a push.
+   * Cloud values only overwrite keys that are actually present in the
+   * cloud record – local keys without a cloud counterpart are kept.
+   */
   applyToLocal(data) {
     this.applying = true;
     try {
       for (const key of CLOUD_SYNC_KEYS) {
-        if (data[key] === undefined) localStorage.removeItem(key);
-        else localStorage.setItem(key, JSON.stringify(data[key]));
+        if (data[key] === undefined) continue;
+        localStorage.setItem(key, JSON.stringify(data[key]));
       }
     } finally {
       this.applying = false;
     }
+  },
+
+  /*
+   * Pull, merge down, then upload anything that only exists locally.
+   * Returns the pulled cloud data.
+   */
+  async sync() {
+    if (!this.active) return {};
+    const data = await this.pull();
+    this.applyToLocal(data);
+    const local = this.snapshot();
+    const hasLocalOnly = CLOUD_SYNC_KEYS.some(
+      (key) => local[key] !== undefined && data[key] === undefined,
+    );
+    if (hasLocalOnly) {
+      try {
+        await this.push();
+      } catch {
+        /* push() already logged a warning */
+      }
+    }
+    return data;
   },
 
   snapshot() {
@@ -105,20 +150,41 @@ const Cloud = {
   },
 
   schedulePush() {
-    if (!this.session) return;
+    if (!this.active) return;
     clearTimeout(this.pushTimer);
     this.pushTimer = setTimeout(() => {
+      this.pushTimer = null;
       this.push().catch(() => {});
     }, 800);
   },
 
-  async push() {
-    if (!this.session) return;
-    await sbRequest(`player_data?username_key=eq.${encodeURIComponent(this.session.key)}`, {
-      method: 'PATCH',
-      prefer: 'return=minimal',
-      body: { data: this.snapshot(), updated_at: new Date().toISOString() },
-    });
+  /* Upsert: works even when the player_data row does not exist yet. */
+  async push({ keepalive = false } = {}) {
+    const session = this.normalizeSession();
+    if (!this.active || !session || !session.key) return;
+    try {
+      await sbRequest('player_data', {
+        method: 'POST',
+        prefer: 'resolution=merge-duplicates,return=minimal',
+        body: {
+          username_key: session.key,
+          data: this.snapshot(),
+          updated_at: new Date().toISOString(),
+        },
+        keepalive,
+      });
+    } catch (err) {
+      console.warn('Cloud progress could not be saved:', err);
+      throw err;
+    }
+  },
+
+  /* Send a pending debounced push right away (page hide / tab switch). */
+  flush() {
+    if (!this.pushTimer) return;
+    clearTimeout(this.pushTimer);
+    this.pushTimer = null;
+    this.push({ keepalive: true }).catch(() => {});
   },
 
   /* Wipes every player's progress (accounts and the leaderboard survive). */
@@ -142,3 +208,9 @@ try {
 } catch {
   /* some browsers refuse patching Storage – cloud sync then only pushes on login */
 }
+
+/* Do not lose the last 800 ms of progress when the page is left. */
+window.addEventListener('pagehide', () => Cloud.flush());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) Cloud.flush();
+});

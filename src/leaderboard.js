@@ -30,7 +30,7 @@ function sbWriteSession(value) {
   }
 }
 
-async function sbRequest(path, { method = 'GET', body = null, prefer = null } = {}) {
+async function sbRequest(path, { method = 'GET', body = null, prefer = null, keepalive = false } = {}) {
   if (!SB_URL || !SB_KEY) throw new Error('Supabase is not configured.');
   const headers = {
     apikey: SB_KEY,
@@ -43,6 +43,7 @@ async function sbRequest(path, { method = 'GET', body = null, prefer = null } = 
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
+    keepalive,
   });
 
   const text = await res.text();

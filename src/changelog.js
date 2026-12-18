@@ -5,6 +5,24 @@
 
 const CHANGELOG = [
   {
+    version: '0.44.3',
+    changes: [
+      'Cloud progress no longer gets wiped when Supabase has no (or partial) data – local saves are merged, never deleted.',
+      'Cloud saves now upsert, so a missing player row is created instead of silently dropping the upload.',
+      'Local progress is uploaded after login when the cloud is missing it, and pending saves are flushed when the page closes.',
+      'Guest sessions never push to the cloud anymore.',
+    ],
+  },
+  {
+    version: '0.44.2',
+    changes: [
+      'The shop window is a bit wider.',
+      'Shop tooltips now share their item card\u2019s background.',
+      'The pot is centered on the table with the Double Down button right beside it.',
+      'Double Down now stays on for the whole stage – every new round is doubled again until you undo it or the stage ends.',
+    ],
+  },
+  {
     version: '0.44.1',
     changes: [
       'Shop upgrade cards: the description now slides down in a hover tooltip instead of staying on the card.',

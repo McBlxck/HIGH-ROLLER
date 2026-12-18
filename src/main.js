@@ -821,9 +821,10 @@
       const cloudSession =
         mode === 'login' ? await Cloud.login(username, password) : await Cloud.register(username, password);
       session = Leaderboard.setUser(cloudSession.username);
+      Cloud.localOnly = false;
       updateAccountChip();
-      const data = await Cloud.pull();
-      Cloud.applyToLocal(data);
+      /* Merge the cloud save down, then upload local-only progress. */
+      await Cloud.sync();
       refreshMetaUI();
       hideAuth();
       audio.cashout();
@@ -838,6 +839,8 @@
 
   $('#btn-guest').addEventListener('click', () => {
     session = Leaderboard.playAsGuest();
+    /* Guests stay fully local – no cloud reads or writes. */
+    Cloud.localOnly = true;
     updateAccountChip();
     hideAuth();
     audio.click();
@@ -845,6 +848,7 @@
 
   $('#btn-logout').addEventListener('click', () => {
     Cloud.logout();
+    Cloud.localOnly = false;
     Leaderboard.logout();
     session = null;
     updateAccountChip();
@@ -1420,7 +1424,7 @@
     els.doubleBtn.disabled = !(
       game.roundActive &&
       game.streak === 0 &&
-      (doubled || game.bankroll >= game.roundAnte)
+      (doubled || game.doubleIntent || game.bankroll >= game.roundAnte)
     );
     updatePotHeat();
   }
@@ -2410,10 +2414,22 @@
     startRun(game.deckDef.id, game.stakeDef.id);
   }
 
-  /* Double the stake for this round (before your first win). */
+  /* Double the stake for this round (before your first win).
+     The intent flag keeps it active for every following round of the stage. */
   function toggleDoubleDown() {
     if (!game || locked || paused || anyOverlayOpen()) return;
-    const changed = game.roundDoubled ? game.undoDoubleDown() : game.doubleDown();
+    let changed;
+    if (game.roundDoubled) {
+      changed = game.undoDoubleDown();
+      if (changed) game.doubleIntent = false;
+    } else if (game.doubleIntent) {
+      /* Intent is on but this round could not double (low bankroll) – switch it off. */
+      game.doubleIntent = false;
+      changed = true;
+    } else {
+      changed = game.doubleDown();
+      if (changed) game.doubleIntent = true;
+    }
     if (!changed) {
       audio.wrong();
       return;
@@ -2580,14 +2596,12 @@
   $('#info-version').textContent = $('#menu-version').textContent;
   showScreen('screen-menu');
   updateAccountChip();
+  Cloud.localOnly = Boolean(session && session.guest);
   if (!session) {
     showAuth();
-  } else if (Cloud.session && !session.guest) {
-    Cloud.pull()
-      .then((data) => {
-        Cloud.applyToLocal(data);
-        refreshMetaUI();
-      })
+  } else if (Cloud.active) {
+    Cloud.sync()
+      .then(() => refreshMetaUI())
       .catch(() => {});
   }
 })();

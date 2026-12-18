@@ -23,6 +23,13 @@
   --card-h: calc(var(--card-w) * 1.4);
   --font-display: "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif;
   --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Shared surface for shop item cards and their hover tooltips, so the two
+     never drift apart. The base is opaque because the tooltip floats above
+     the page instead of sitting inside the translucent shop panel. */
+  --card-surface-base: linear-gradient(180deg, #11261a, #0a1911);
+  --card-surface-sheen:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+    radial-gradient(ellipse at 50% 0%, rgba(244, 185, 66, 0.08), transparent 70%);
 }
 
 html, body { height: 100%; }
@@ -893,15 +900,22 @@ select {
 .pot-zone {
   position: absolute;
   top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
+  left: 0;
+  right: 0;
+  display: grid;
+  /* Symmetric side columns keep the pot chip exactly on the table's center
+     axis, no matter how wide the double-down button gets. */
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 10px;
   z-index: 3;
+  pointer-events: none;
 }
 
 .pot-chip {
+  grid-column: 2;
+  justify-self: center;
+  pointer-events: auto;
   position: relative;
   transform: rotate(-1.5deg);
   background: linear-gradient(#231a10, #15100a);
@@ -939,13 +953,25 @@ select {
 .double-btn:hover:not(:disabled) { filter: brightness(1.18); transform: translateY(-1px); }
 .double-btn:active:not(:disabled) { transform: translateY(1px); }
 
-.double-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.double-wrap {
+  grid-column: 3;
+  justify-self: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: auto;
+}
 
 .double-hint {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 4px;
+  white-space: nowrap;
   font-size: 12px;
   letter-spacing: 0.06em;
   color: rgba(200, 212, 204, 0.5);
-  padding-left: 4px;
 }
 
 .double-btn:disabled {
@@ -2896,7 +2922,7 @@ select {
    SHOP
    ============================================================ */
 .shop-wrap {
-  width: min(920px, 94vw);
+  width: min(1040px, 94vw);
   max-height: 94vh;
   overflow-y: auto;
   background:
@@ -3036,9 +3062,7 @@ select {
   padding: 14px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
-    radial-gradient(ellipse at 50% 0%, rgba(244, 185, 66, 0.08), transparent 70%);
+  background: var(--card-surface-sheen), var(--card-surface-base);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
@@ -3127,7 +3151,7 @@ select {
   padding: 9px 12px 10px;
   border-radius: 10px;
   border: 1px solid rgba(244, 185, 66, 0.45);
-  background: linear-gradient(180deg, rgba(20, 42, 30, 0.98), rgba(7, 18, 12, 0.98));
+  background: var(--card-surface-sheen), var(--card-surface-base);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: #a8c0b0;
   line-height: 1.45;

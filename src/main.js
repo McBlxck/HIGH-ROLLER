@@ -115,6 +115,7 @@
   let devAlwaysWin = false;
   let devTimerOff = false;
   let previewSkinId = null;
+  let deckPickId = null;
 
   const DEFAULT_DECISION_SECONDS = 5;
   const decisionSeconds = () => (game && game.decisionSeconds ? game.decisionSeconds : DEFAULT_DECISION_SECONDS);
@@ -263,6 +264,10 @@
 
     const deckCards = DECKS.map((deck, i) => {
       const done = DeckProgress.deckCount(deck.id);
+      const rewardSkin = CARD_SKINS.find((s) => s.deckReward === deck.id);
+      const rewardMini = rewardSkin
+        ? `<span class="deck-reward-mini" aria-hidden="true">${cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', rewardSkin.id).outerHTML}<span class="reward-ribbon">DECK REWARD</span></span>`
+        : '';
       const chipRow = STAKES.map((stake) => {
         const filled = DeckProgress.isComplete(deck.id, stake.id);
         const isNew = pending.includes(`${deck.id}:${stake.id}`);
@@ -276,6 +281,7 @@
       return `
         <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''}" data-deck="${deck.id}">
           <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
+          ${rewardMini}
           <span class="deck-sigil" aria-hidden="true">${sigils[i % sigils.length]}</span>
           <span class="diff-name">${deck.name}</span>
           <span class="diff-tagline">${deck.tagline}</span>
@@ -366,6 +372,7 @@
   function openDeckPick(deckId) {
     const deck = DECKS.find((d) => d.id === deckId);
     if (!deck) return;
+    deckPickId = deckId;
     $('#deckpick-name').textContent = deck.name;
     $('#deckpick-desc').textContent = deck.desc;
     $('#deckpick-mod').textContent = deck.modifierLabel;
@@ -431,6 +438,19 @@
         renderDeckReward(deckId);
         renderCosmetics();
       });
+    }
+
+    /* The card opens the big preview – it works from here too. */
+    const previewEl = container.querySelector('.skin-preview');
+    if (previewEl) {
+      const card = previewEl.querySelector('.card');
+      previewEl.addEventListener('pointermove', (e) => {
+        if (card) applyCardTilt(card, e.clientX, e.clientY);
+      });
+      previewEl.addEventListener('pointerleave', () => {
+        if (card) resetCardTilt(card);
+      });
+      previewEl.addEventListener('click', () => openSkinPreview(skin.id));
     }
   }
 
@@ -1081,6 +1101,7 @@
       return;
     }
     renderCosmetics();
+    if (deckPickId && !els.overlays.deckpick.classList.contains('hidden')) renderDeckReward(deckPickId);
   }
 
   /* ---------- centered skin preview ---------- */
@@ -2574,6 +2595,10 @@
     const typing = e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
 
     if (e.key === 'Escape') {
+      if (!document.querySelector('#skin-preview-layer').classList.contains('hidden')) {
+        closeSkinPreview();
+        return;
+      }
       if (!els.feedbackOverlay.classList.contains('hidden')) {
         closeFeedback();
         return;

@@ -93,7 +93,7 @@ const I18N = {
     'chips.easy': 'Easy stake',
     'chips.medium': 'Medium stake',
     'chips.hard': 'Hard stake',
-    'chips.note': 'Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.',
+    'chips.note': 'Spend them in the Card Shop on card skins.',
     'chips.close': 'CLOSE',
 
     'deck.title': 'YOUR DECK',
@@ -225,7 +225,7 @@ const I18N = {
     'chips.easy': 'Easy-Stake',
     'chips.medium': 'Medium-Stake',
     'chips.hard': 'Hard-Stake',
-    'chips.note': 'Gib sie im Karten-Shop für Karten-Skins aus. Chips und Skins werden in deinem Browser gespeichert.',
+    'chips.note': 'Gib sie im Karten-Shop für Karten-Skins aus.',
     'chips.close': 'SCHLIESSEN',
 
     'deck.title': 'DEIN DECK',

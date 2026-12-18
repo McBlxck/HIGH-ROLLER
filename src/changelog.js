@@ -5,6 +5,25 @@
 
 const CHANGELOG = [
   {
+    version: '0.45.5',
+    changes: [
+      'Every purchasable card skin costs 20 chips now (the default stays free).',
+      'The Sands of Time card has a richer sand texture: two grain scales, dune arcs, more wind ripples and deeper shading.',
+    ],
+  },
+  {
+    version: '0.45.4',
+    changes: ['Removed the "Chips and skins are saved in your browser" line from the chips help.'],
+  },
+  {
+    version: '0.45.3',
+    changes: [
+      'The stake selection stays centered on screen, with the deck reward panel sitting beside it on the left.',
+      'Every deck card in the deck selection shows its reward skin.',
+      'The big card preview now also works from the stake selection – and Escape closes it.',
+    ],
+  },
+  {
     version: '0.45.2',
     changes: [
       'Deck reward skins are shown beside the stake selection of their deck – complete all stakes to unlock the skin (and equip it right there).',

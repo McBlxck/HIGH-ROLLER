@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.37.10** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.39.3** by xmc studios.
 
 ## Run
 
@@ -12,26 +12,28 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - The top card is face up. Guess **Higher** or **Lower** for the next card (2 is lowest, Ace is highest).
 - A correct guess raises your streak and the pot. The payout scales with the risk: guessing against the odds pays much more than a safe call.
 - A tie is a **push** – nothing happens, try again.
-- Each decision has a **5 second timer** with a ticking countdown. Run out of time and the round is lost (the pot burns).
+- Each decision has a **5 second timer** (3 seconds on The Hourglass deck) with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it. Cashouts over $500 trigger a jackpot celebration.
-- Reach the quota to clear a stage: you first earn **5% interest** (max $150) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (×1.5 per stage) and the next stage begins.
-- Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage.
+- Reach the quota to clear a stage: you first earn **5% interest** (max $150) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (ante ×1.5, quota ×1.65 per stage) and the next stage begins.
+- Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage – every 2nd stage on The Haunted House.
 - If you can't pay the ante, you're bankrupt and the run ends.
 - **Restart Run** in the pause menu (or `R`) resets the current run instantly.
 - **Achievements** (main menu) unlock for streaks, a $2,000 pot and single-pot stage clears per difficulty. They are stored locally in your browser.
 
-| Difficulty | Ante | Quota |
+| Stake | Ante | Quota |
 | --- | --- | --- |
 | Easy | $10 | $300 |
-| Normal | $15 | $500 |
+| Medium | $15 | $500 |
 | Hard | $20 | $1,000 |
+
+Decks: **The Parlor** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake.
 
 Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3` Use inventory item · `R` Restart run · `Esc` Pause
 
 ## Items
 
-- **Shop upgrades** (permanent): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias.
-- **One-use items** (3-slot inventory, bought in the shop): Peek (reveal the next 3 cards), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot).
+- **Shop upgrades** (permanent, max 3 each): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias, Free Reroll.
+- **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot).
 - Click the deck in-game or in the shop to inspect your deck.
 
 ## Leaderboard (Supabase)

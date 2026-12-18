@@ -1,0 +1,98 @@
+/* ============================================================
+   HIGH ROLLER — decks.js
+   Four decks (each with a modifier) and three stakes per deck.
+   ============================================================ */
+
+const DECKS = [
+  {
+    id: 'parlor',
+    name: 'The Parlor',
+    tagline: 'A fair table',
+    desc: 'The standard deck. No tricks, no modifiers.',
+    modifierLabel: 'NO MODIFIER',
+    modifier: 'none',
+  },
+  {
+    id: 'collector',
+    name: 'The Collector',
+    tagline: 'The house takes more',
+    desc: 'The house wants a bigger cut: the quota is 50% higher.',
+    modifierLabel: 'QUOTA +50%',
+    modifier: 'quota',
+  },
+  {
+    id: 'hourglass',
+    name: 'The Hourglass',
+    tagline: 'No time to think',
+    desc: 'The sand runs fast: only 3 seconds per decision.',
+    modifierLabel: 'TIMER 3s',
+    modifier: 'timer',
+  },
+  {
+    id: 'haunted',
+    name: 'The Haunted House',
+    tagline: 'The boss is always near',
+    desc: 'House Events appear far more often – every 2nd stage instead of every 3rd.',
+    modifierLabel: 'MORE HOUSE EVENTS',
+    modifier: 'events',
+  },
+];
+
+const STAKES = [
+  { id: 'easy', name: 'EASY', difficultyKey: 'easy', ante: 10, quota: 300, startBankroll: 100, chips: 5 },
+  { id: 'medium', name: 'MEDIUM', difficultyKey: 'normal', ante: 15, quota: 500, startBankroll: 100, chips: 10 },
+  { id: 'hard', name: 'HARD', difficultyKey: 'hard', ante: 20, quota: 1000, startBankroll: 100, chips: 15 },
+];
+
+/* A stake is completed once stage 10 is cleared on that deck + stake. */
+const STAKE_CLEAR_STAGE = 10;
+
+const DECK_PROGRESS_KEY = 'highroller.decks.v1';
+
+const DeckProgress = {
+  data: {},
+
+  load() {
+    try {
+      this.data = JSON.parse(localStorage.getItem(DECK_PROGRESS_KEY)) || {};
+    } catch {
+      this.data = {};
+    }
+  },
+
+  save() {
+    try {
+      localStorage.setItem(DECK_PROGRESS_KEY, JSON.stringify(this.data));
+    } catch {
+      /* storage unavailable */
+    }
+  },
+
+  isComplete(deckId, stakeId) {
+    return Boolean(this.data[deckId] && this.data[deckId][stakeId]);
+  },
+
+  /* Marks a stake complete; returns true when it was new. */
+  complete(deckId, stakeId) {
+    if (!this.data[deckId]) this.data[deckId] = {};
+    if (this.data[deckId][stakeId]) return false;
+    this.data[deckId][stakeId] = true;
+    this.save();
+    return true;
+  },
+
+  deckCount(deckId) {
+    const entry = this.data[deckId] || {};
+    return STAKES.filter((stake) => entry[stake.id]).length;
+  },
+
+  isDeckComplete(deckId) {
+    return this.deckCount(deckId) === STAKES.length;
+  },
+
+  allComplete() {
+    return DECKS.every((deck) => this.isDeckComplete(deck.id));
+  },
+};
+
+DeckProgress.load();

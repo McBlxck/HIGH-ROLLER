@@ -24,6 +24,10 @@ const ACHIEVEMENTS = [
   { id: 'single_hard', icon: 'A', title: 'One and Done · Hard', desc: 'Clear a Hard stage with a single pot.', group: 'One and Done' },
 
   { id: 'collector', icon: '✦', title: 'Fully Loaded', desc: 'Own 5 upgrades in a single run.', group: 'Collection' },
+
+  { id: 'stake_first', icon: '✓', title: 'Stake Claimed', desc: 'Complete a stake by clearing stage 10.', group: 'Decks' },
+  { id: 'deck_master', icon: '❖', title: 'Black Border', desc: 'Complete all three stakes of one deck.', group: 'Decks' },
+  { id: 'all_decks', icon: '♛', title: 'House Owner', desc: 'Complete every stake of every deck.', group: 'Decks' },
 ];
 
 function achLoad() {

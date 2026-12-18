@@ -85,6 +85,7 @@
       info: $('#overlay-info'),
       chips: $('#overlay-chips'),
       skinpicker: $('#overlay-skinpicker'),
+      deckpick: $('#overlay-deckpick'),
     },
   };
 
@@ -103,20 +104,22 @@
   let shopSold = new Set();
   let consumableOffers = [];
   let consumableSold = new Set();
+  let freeRerollsUsed = 0;
   let deckViewMode = 'view';
   let deckViewBurnSlot = null;
   let devAlwaysWin = false;
   let devTimerOff = false;
   let previewSkinId = null;
 
-  const DECISION_SECONDS = 5;
+  const DEFAULT_DECISION_SECONDS = 5;
+  const decisionSeconds = () => (game && game.decisionSeconds ? game.decisionSeconds : DEFAULT_DECISION_SECONDS);
   /* Small grace added when a one-use item is played, so it never feels like a trap. */
   const ITEM_GRACE_MS = 1500;
   let timerRaf = null;
   let timerDeadline = 0;
   let timerActive = false;
   let timerLastFrame = 0;
-  let timerLastTick = DECISION_SECONDS;
+  let timerLastTick = DEFAULT_DECISION_SECONDS;
 
   const HYPE_TIERS = [
     { min: 2, level: 1, label: null },
@@ -156,29 +159,61 @@
   /* ============================================================
      Main menu
      ============================================================ */
-  function renderDifficulties() {
-    els.difficultyList.innerHTML = '';
-    Object.values(DIFFICULTIES).forEach((d) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `difficulty-card diff-${d.key}`;
-      btn.innerHTML = `
-        <span class="diff-name">${d.label}</span>
-        <span class="diff-tagline">${d.tagline}</span>
-        <span class="diff-stats">
-          <span>ANTE<strong>${money(d.ante)}</strong></span>
-          <span>QUOTA<strong>${money(d.quota)}</strong></span>
-        </span>`;
+  function renderDecks() {
+    els.difficultyList.innerHTML = DECKS.map((deck) => {
+      const done = DeckProgress.deckCount(deck.id);
+      return `
+        <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''}" data-deck="${deck.id}">
+          <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
+          <span class="diff-name">${deck.name}</span>
+          <span class="diff-tagline">${deck.tagline}</span>
+          <span class="deck-mod">${deck.modifierLabel}</span>
+          <span class="deck-progress">${done} / ${STAKES.length} stakes</span>
+        </button>`;
+    }).join('');
+    $$('#difficulty-list .deck-card').forEach((btn) => {
       btn.addEventListener('click', () => {
         audio.click();
-        startRun(d.key);
+        openDeckPick(btn.dataset.deck);
       });
-      els.difficultyList.append(btn);
     });
   }
 
+  function openDeckPick(deckId) {
+    const deck = DECKS.find((d) => d.id === deckId);
+    if (!deck) return;
+    $('#deckpick-name').textContent = deck.name;
+    $('#deckpick-desc').textContent = deck.desc;
+    $('#deckpick-mod').textContent = deck.modifierLabel;
+    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-purple' };
+    $('#stake-list').innerHTML = STAKES.map((stake) => {
+      const done = DeckProgress.isComplete(deckId, stake.id);
+      const quota = deck.modifier === 'quota' ? Math.round(stake.quota * 1.5) : stake.quota;
+      return `
+        <button class="stake-btn stake-${stake.id} ${done ? 'is-complete' : ''}" data-stake="${stake.id}">
+          <span class="chip-icon ${chipClass[stake.id] || ''}" aria-hidden="true"></span>
+          <span class="stake-name">${stake.name} STAKE</span>
+          <span class="stake-meta">ANTE ${money(stake.ante)} · QUOTA ${money(quota)}</span>
+          <span class="stake-state">${done ? '✓' : ''}</span>
+        </button>`;
+    }).join('');
+    $$('#stake-list .stake-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.click();
+        startRun(deckId, btn.dataset.stake);
+      });
+    });
+    els.overlays.deckpick.classList.remove('hidden');
+  }
+
+  $('#btn-deckpick-close').addEventListener('click', () => {
+    audio.click();
+    els.overlays.deckpick.classList.add('hidden');
+  });
+
   $('#btn-play').addEventListener('click', () => {
     audio.click();
+    renderDecks();
     els.menuButtons.classList.add('hidden');
     els.difficultyPanel.classList.remove('hidden');
   });
@@ -1016,11 +1051,11 @@
   /* ============================================================
      Game
      ============================================================ */
-  function startRun(difficultyKey) {
+  function startRun(deckId, stakeId) {
     runId += 1;
     disarmQuit();
     document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
-    game = new Game(difficultyKey, new Deck());
+    game = new Game(deckId, stakeId);
     game.devAlwaysWin = devActive() && devAlwaysWin;
     window.__game = game; /* debug hook */
     Stats.recordRun();
@@ -1226,8 +1261,8 @@
     stopDecisionTimer();
     if (settings.dev && devTimerOff) return;
     timerActive = true;
-    timerLastTick = DECISION_SECONDS;
-    timerDeadline = performance.now() + DECISION_SECONDS * 1000;
+    timerLastTick = decisionSeconds();
+    timerDeadline = performance.now() + decisionSeconds() * 1000;
     timerLastFrame = performance.now();
     els.timerRow.classList.add('is-running');
     timerRaf = requestAnimationFrame(tickTimer);
@@ -1239,7 +1274,7 @@
     timerRaf = null;
     els.timerRow.classList.remove('is-running', 'is-danger');
     els.timerFill.style.width = '0%';
-    els.timerText.textContent = DECISION_SECONDS.toFixed(1);
+    els.timerText.textContent = decisionSeconds().toFixed(1);
   }
 
   /* Push the deadline back (e.g. after using an item). The fixed 5s window stays the rule. */
@@ -1264,7 +1299,7 @@
 
     const remaining = Math.max(0, timerDeadline - now);
     /* Grace can push the deadline past the original window: never show more than a full bar. */
-    const ratio = Math.min(1, remaining / (DECISION_SECONDS * 1000));
+    const ratio = Math.min(1, remaining / (decisionSeconds() * 1000));
     els.timerFill.style.width = `${ratio * 100}%`;
     els.timerText.textContent = (remaining / 1000).toFixed(1);
     els.timerRow.classList.toggle('is-danger', ratio <= 0.4);
@@ -1492,10 +1527,17 @@
   }
 
   function showLose(reason = 'bankrupt') {
-    audio.lose();
-    $('#lose-title').textContent = reason === 'quit' ? 'Lacking ambition' : 'BANKRUPT';
-    $('#lose-sub').textContent =
-      reason === 'quit' ? 'You walked away from the table.' : 'The house always wins… eventually.';
+    const titles = { bankrupt: 'BANKRUPT', quit: 'Lacking ambition', complete: 'Run complete' };
+    const subs = {
+      bankrupt: 'The house always wins… eventually.',
+      quit: 'You walked away from the table.',
+      complete: 'Stage 10 beaten – the stake is yours.',
+    };
+    if (reason === 'complete') audio.win();
+    else audio.lose();
+    $('#lose-title').textContent = titles[reason] || titles.bankrupt;
+    $('#lose-title').classList.toggle('complete-title', reason === 'complete');
+    $('#lose-sub').textContent = subs[reason] || subs.bankrupt;
     fillStats($('#lose-stats'));
     els.overlays.lose.classList.remove('hidden');
     submitRunScore();
@@ -1517,14 +1559,33 @@
     confettiBurst(90);
     checkRunAchievements();
     Stats.recordStageClear(game.stage);
+
+    const newlyCompleted =
+      game.stage >= STAKE_CLEAR_STAGE ? DeckProgress.complete(game.deckDef.id, game.stakeDef.id) : false;
+    if (newlyCompleted) {
+      const chipReward = game.stakeDef.chips;
+      Cosmetics.addChips(chipReward);
+      toast(`+${chipReward} CHIPS`, 'win', 1800);
+      toast(`${game.deckDef.name} · ${game.stakeDef.name} STAKE COMPLETE`, 'achievement', 2600);
+      if (!settings.dev) {
+        const ids = ['stake_first'];
+        if (DeckProgress.isDeckComplete(game.deckDef.id)) ids.push('deck_master');
+        if (DeckProgress.allComplete()) ids.push('all_decks');
+        const fresh = Achievements.unlock(ids);
+        if (fresh.length) notifyAchievements(fresh);
+      }
+    }
+
     const tax = game.applyTax();
-    const chips = chipsForStage(game.stage);
-    Cosmetics.addChips(chips);
-    toast(`+${chips} CHIPS`, 'win', 1800);
     updateHud();
     updateStreak(false);
     updatePreviews();
     openStageClear(tax);
+
+    /* Stage 10 done: endless mode or finish the run. */
+    $('#clear-stake-note').classList.toggle('hidden', !newlyCompleted);
+    $('#btn-enter-shop').textContent = newlyCompleted ? 'ENDLESS MODE' : 'ENTER SHOP';
+    $('#btn-finish-run').classList.toggle('hidden', !newlyCompleted);
   }
 
   function openStageClear(tax) {
@@ -1579,6 +1640,7 @@
     shopOffers = rollShopOffers(game.ownedItems);
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
+    freeRerollsUsed = 0;
     audio.setMusicIntensity(1);
     renderShop();
     showScreen('screen-shop');
@@ -1587,14 +1649,15 @@
   function renderShop() {
     $('#shop-stage').textContent = String(game.stage);
     $('#shop-next-ante').textContent = money(Math.round(game.ante * STAGE_GROWTH));
-    $('#shop-next-quota').textContent = money(Math.round(game.quota * STAGE_GROWTH));
+    $('#shop-next-quota').textContent = money(Math.round(game.quota * QUOTA_GROWTH));
     $('#shop-next-ante').classList.toggle('is-danger', game.bankroll < Math.round(game.ante * STAGE_GROWTH));
     $('#shop-balance').textContent = money(game.bankroll);
 
+    const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
     const rerollCost = shopRerollCost(game.stage);
     const rerollBtn = $('#btn-shop-reroll');
-    rerollBtn.textContent = `REROLL ${money(rerollCost)}`;
-    rerollBtn.disabled = game.bankroll < rerollCost;
+    rerollBtn.textContent = freeLeft > 0 ? 'REROLL FREE' : `REROLL ${money(rerollCost)}`;
+    rerollBtn.disabled = freeLeft === 0 && game.bankroll < rerollCost;
 
     $('#shop-items').innerHTML = shopOffers
       .map((item) => {
@@ -1667,9 +1730,15 @@
 
   $('#btn-shop-reroll').addEventListener('click', () => {
     if (!game) return;
+    const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
     const cost = shopRerollCost(game.stage);
-    if (game.bankroll < cost) return;
-    game.bankroll -= cost;
+    if (freeLeft > 0) {
+      freeRerollsUsed += 1;
+    } else if (game.bankroll >= cost) {
+      game.bankroll -= cost;
+    } else {
+      return;
+    }
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
     consumableSold = new Set();
@@ -1695,6 +1764,12 @@
     audio.click();
     els.overlays.stageClear.classList.add('hidden');
     openShop();
+  });
+
+  $('#btn-finish-run').addEventListener('click', () => {
+    audio.click();
+    els.overlays.stageClear.classList.add('hidden');
+    endRun('complete');
   });
 
   function buyConsumable(id) {
@@ -1947,7 +2022,7 @@
 
   function restartRun() {
     if (!game) return;
-    startRun(game.difficulty.key);
+    startRun(game.deckDef.id, game.stakeDef.id);
   }
 
   /* Double the stake for this round (before your first win). */
@@ -2016,7 +2091,7 @@
 
   $('#btn-lose-retry').addEventListener('click', () => {
     audio.click();
-    startRun(game.difficulty.key);
+    startRun(game.deckDef.id, game.stakeDef.id);
   });
 
   $('#btn-lose-menu').addEventListener('click', () => {
@@ -2050,6 +2125,10 @@
       }
       if (!els.overlays.skinpicker.classList.contains('hidden')) {
         els.overlays.skinpicker.classList.add('hidden');
+        return;
+      }
+      if (!els.overlays.deckpick.classList.contains('hidden')) {
+        els.overlays.deckpick.classList.add('hidden');
         return;
       }
       if (!els.overlays.howto.classList.contains('hidden')) {
@@ -2107,7 +2186,7 @@
     Stats.addPlaytime(1);
   }, 1000);
 
-  renderDifficulties();
+  renderDecks();
   syncSettingsUI();
   syncDevUI();
   $('#info-version').textContent = $('#menu-version').textContent;

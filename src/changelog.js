@@ -5,6 +5,39 @@
 
 const CHANGELOG = [
   {
+    version: '0.39.3',
+    changes: ['The medium stake chip is yellow-and-black.'],
+  },
+  {
+    version: '0.39.2',
+    changes: ['The medium stake chip is white-and-black now.'],
+  },
+  {
+    version: '0.39.1',
+    changes: ['The "Run complete" title is green now.'],
+  },
+  {
+    version: '0.39',
+    changes: [
+      'Decks now sparkle instead of getting a black border – more completed stakes, more sparkle.',
+      'Stakes complete at stage 10, with an ENDLESS MODE option afterwards.',
+      'Stake overview with a casino chip per stake (green, yellow, purple).',
+      'Chips are now earned by completing stakes: 5 / 10 / 15 for easy / medium / hard.',
+      'The Collector deck has a 50% higher quota.',
+    ],
+  },
+  {
+    version: '0.38',
+    changes: [
+      'New deck system: four decks with their own modifier (fair table, quota +25%, 3-second timer, more House Events) and three stakes per deck.',
+      'Clear stage 5 to complete a stake – finish all three stakes of a deck to give it a Black Border.',
+      'Shop: items cap at 3, only one consumable per shop, two inventory slots, and a new Free Reroll upgrade.',
+      'The quota grows 10% faster per stage.',
+      'All card skins cost 5 chips more, and the in-game key hint was removed.',
+      'New achievements for the deck system.',
+    ],
+  },
+  {
     version: '0.37.10',
     changes: ['The changelog opens with the newest version expanded and keeps only one version open at a time.'],
   },

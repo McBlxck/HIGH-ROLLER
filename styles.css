@@ -277,7 +277,7 @@ body.crt::after {
 
 .difficulty-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   width: 100%;
 }
@@ -337,6 +337,128 @@ body.crt::after {
   font-size: 17px;
   letter-spacing: 0.02em;
 }
+
+/* ---------- decks & stakes ---------- */
+.deck-card { position: relative; }
+
+.deck-mod {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(244, 185, 66, 0.35);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.deck-progress {
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #8ba596;
+  text-transform: uppercase;
+}
+
+/* Polished decks: sparkles grow with the number of completed stakes. */
+.deck-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.deck-sparkles i {
+  position: absolute;
+  font-style: normal;
+  color: #ffe9a8;
+  text-shadow: 0 0 8px rgba(255, 220, 120, 0.9);
+  opacity: 0;
+  display: none;
+  animation: sparklePop 2.2s ease-in-out infinite;
+}
+
+.deck-sparkles i:nth-child(1) { top: 10%; right: 12%; font-size: 14px; }
+.deck-sparkles i:nth-child(2) { top: 52%; left: 8%; font-size: 10px; animation-delay: 0.7s; }
+.deck-sparkles i:nth-child(3) { bottom: 12%; right: 26%; font-size: 16px; animation-delay: 1.3s; }
+
+@keyframes sparklePop {
+  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(35deg); }
+}
+
+.deck-card.glow-1 .deck-sparkles i:nth-child(1),
+.deck-card.glow-2 .deck-sparkles i:nth-child(-n + 2),
+.deck-card.glow-3 .deck-sparkles i { display: block; }
+
+.deck-card.glow-1 .deck-sparkles i { animation-duration: 2.6s; }
+.deck-card.glow-2 .deck-sparkles i { animation-duration: 2s; }
+.deck-card.glow-3 .deck-sparkles i { animation-duration: 1.5s; }
+
+.deck-card.glow-1 { border-color: rgba(244, 185, 66, 0.35); }
+.deck-card.glow-2 {
+  border-color: rgba(244, 185, 66, 0.5);
+  box-shadow: 0 0 14px rgba(244, 185, 66, 0.22), 0 8px 0 rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.deck-card.glow-3 {
+  border-color: rgba(244, 185, 66, 0.7);
+  box-shadow: 0 0 24px rgba(244, 185, 66, 0.45), 0 8px 0 rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.deck-card.glow-1 .deck-progress,
+.deck-card.glow-2 .deck-progress,
+.deck-card.glow-3 .deck-progress { color: var(--gold); }
+
+.deckpick-card { max-width: 480px; }
+
+.deckpick-mod {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  border: 1px solid rgba(244, 185, 66, 0.4);
+  background: rgba(244, 185, 66, 0.1);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 4px;
+}
+
+.stake-list { display: flex; flex-direction: column; gap: 8px; }
+
+.stake-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cream);
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.stake-btn .chip-icon { width: 26px; height: 26px; }
+.stake-btn.stake-easy { border-left: 4px solid #2f9e6a; }
+.stake-btn.stake-medium { border-left: 4px solid #f4d35e; }
+.stake-btn.stake-hard { border-left: 4px solid #9b4fd1; }
+
+.stake-btn:hover {
+  border-color: rgba(244, 185, 66, 0.5);
+  background: rgba(244, 185, 66, 0.08);
+  transform: translateY(-1px);
+}
+
+.stake-btn.is-complete { border-color: rgba(244, 185, 66, 0.55); }
+
+.stake-name { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.06em; }
+.stake-meta { flex: 1; font-size: 11px; color: #8ba596; letter-spacing: 0.04em; }
+.stake-state { color: var(--gold); font-size: 16px; width: 18px; text-align: center; }
 
 /* ============================================================
    SETTINGS
@@ -1526,6 +1648,7 @@ select {
 
 .win-title { color: var(--gold); }
 .lose-title { color: #e06a6a; }
+.overlay-title.complete-title { color: #7bd6a8; text-shadow: 0 0 24px rgba(123, 214, 168, 0.35); }
 
 .overlay-sub { color: #a8bcae; font-size: 14px; margin-bottom: 6px; }
 
@@ -1888,12 +2011,15 @@ select {
 .chips-amount { display: flex; align-items: center; gap: 8px; }
 
 .chip-icon {
+  --chip-a: #d92b2b;
+  --chip-b: #1c1412;
+  --chip-dash: rgba(255, 255, 255, 0.55);
   position: relative;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: repeating-conic-gradient(#d92b2b 0 24deg, #1c1412 24deg 48deg);
-  border: 2px solid #1c1412;
+  background: repeating-conic-gradient(var(--chip-a) 0 24deg, var(--chip-b) 24deg 48deg);
+  border: 2px solid var(--chip-b);
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   display: inline-block;
   flex: none;
@@ -1904,9 +2030,13 @@ select {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: #d92b2b;
-  border: 1px dashed rgba(255, 235, 235, 0.65);
+  background: var(--chip-a);
+  border: 1px dashed var(--chip-dash);
 }
+
+.chip-green { --chip-a: #2f9e6a; --chip-b: #0b1a12; }
+.chip-yellow { --chip-a: #f4d35e; --chip-b: #1c1412; --chip-dash: rgba(0, 0, 0, 0.45); }
+.chip-purple { --chip-a: #9b4fd1; --chip-b: #1a0b2a; }
 
 .chips-balance strong {
   font-family: var(--font-display);
@@ -2138,10 +2268,12 @@ select {
 
 .pause-skins-btn { align-self: flex-end; font-size: 12px; padding: 8px 20px; }
 
+.chips-reward-list { display: flex; flex-direction: column; gap: 8px; }
+
 .chips-reward {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
@@ -2151,10 +2283,25 @@ select {
   font-size: 13px;
 }
 
+.chips-reward span:last-child { flex: 1; text-align: left; }
+
 .chips-reward strong {
   font-family: var(--font-display);
   font-size: 22px;
   color: var(--gold);
+}
+
+.stake-complete-note {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-align: center;
+  padding: 8px 10px;
+  border: 1px dashed rgba(244, 185, 66, 0.45);
+  border-radius: 10px;
+  background: rgba(244, 185, 66, 0.08);
+  animation: chipPop 0.3s ease;
 }
 
 .skin-preview-big .card {

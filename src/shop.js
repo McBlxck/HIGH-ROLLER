@@ -10,7 +10,7 @@ const SHOP_ITEMS = [
     name: 'Loaded Dice',
     desc: '+1 heat multiplier on every win.',
     basePrice: 110,
-    max: 5,
+    max: 3,
     apply(game) {
       game.multBonus += 1;
     },
@@ -32,7 +32,7 @@ const SHOP_ITEMS = [
     name: 'Fat Stack',
     desc: '+$25 on every winning card.',
     basePrice: 150,
-    max: 5,
+    max: 3,
     apply(game) {
       game.flatGain += 25;
     },
@@ -43,7 +43,7 @@ const SHOP_ITEMS = [
     name: 'Ace Magnet',
     desc: '3 extra Aces in the deck.',
     basePrice: 100,
-    max: 4,
+    max: 3,
     apply(game) {
       game.deck.addExtraRank(14, 3);
     },
@@ -82,9 +82,18 @@ const SHOP_ITEMS = [
       for (let r = 2; r <= 6; r += 1) game.deck.addExtraRank(r, 1);
     },
   },
+  {
+    id: 'free_reroll',
+    icon: '↻',
+    name: 'Free Reroll',
+    desc: 'One free reroll in every shop.',
+    basePrice: 90,
+    max: 3,
+    apply() {},
+  },
 ];
 
-/* One-use items: bought in the shop, stored in the 3-slot inventory. */
+/* One-use items: bought in the shop, stored in the 2-slot inventory. */
 const CONSUMABLES = [
   {
     id: 'peek',
@@ -109,7 +118,7 @@ const CONSUMABLES = [
   },
 ];
 
-const INVENTORY_MAX = 3;
+const INVENTORY_MAX = 2;
 
 const SHOP_PRICE_GROWTH = 1.35; /* 10% gentler than the old 1.5 per stage */
 
@@ -131,7 +140,7 @@ function rollShopOffers(owned, count = 3) {
   return offers;
 }
 
-function rollConsumableOffers(count = 3) {
+function rollConsumableOffers(count = 1) {
   const pool = [...CONSUMABLES];
   const offers = [];
   while (offers.length < count && pool.length) {

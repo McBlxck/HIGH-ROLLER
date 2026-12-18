@@ -3,38 +3,13 @@
    Run state: bankroll, ante, pot, streak, quota, stages, shop buffs.
    ============================================================ */
 
-const DIFFICULTIES = {
-  easy: {
-    key: 'easy',
-    label: 'EASY',
-    tagline: 'A gentle shuffle',
-    startBankroll: 100,
-    ante: 10,
-    quota: 300,
-  },
-  normal: {
-    key: 'normal',
-    label: 'NORMAL',
-    tagline: 'The house edge',
-    startBankroll: 100,
-    ante: 15,
-    quota: 500,
-  },
-  hard: {
-    key: 'hard',
-    label: 'HARD',
-    tagline: 'All guts, no glory',
-    startBankroll: 100,
-    ante: 20,
-    quota: 1000,
-  },
-};
-
 /* index = current streak */
 const MULTIPLIERS = [1, 1.5, 2, 3, 4, 5, 7, 10, 15];
 
-/* Each cleared stage raises ante and quota by this factor. */
+/* Each cleared stage raises the ante by this factor… */
 const STAGE_GROWTH = 1.5;
+/* …and the quota a bit steeper (10% more than before). */
+const QUOTA_GROWTH = 1.65;
 
 /* Progressive tax between stages: the first dollars are taxed gentler. */
 const TAX_BRACKETS = [
@@ -83,13 +58,17 @@ function riskFactor(chance) {
 }
 
 class Game {
-  constructor(difficultyKey, deck = new Deck()) {
-    this.difficulty = DIFFICULTIES[difficultyKey] ?? DIFFICULTIES.normal;
+  constructor(deckId, stakeId, deck = new Deck()) {
+    this.deckDef = DECKS.find((d) => d.id === deckId) ?? DECKS[0];
+    this.stakeDef = STAKES.find((s) => s.id === stakeId) ?? STAKES[1];
     this.deck = deck;
-    this.bankroll = this.difficulty.startBankroll;
-    this.ante = this.difficulty.ante;
+    this.bankroll = this.stakeDef.startBankroll;
+    this.ante = this.stakeDef.ante;
     this.roundAnte = this.ante;
-    this.quota = this.difficulty.quota;
+    this.quota = this.stakeDef.quota;
+    if (this.deckDef.modifier === 'quota') this.quota = Math.round(this.quota * 1.5);
+    this.decisionSeconds = this.deckDef.modifier === 'timer' ? 3 : 5;
+    this.eventInterval = this.deckDef.modifier === 'events' ? 2 : 3;
     this.peakBankroll = this.bankroll;
     this.pot = 0;
     this.streak = 0;
@@ -119,6 +98,11 @@ class Game {
     this.houseEvent = null;
     this.houseEventData = null;
     this.lastHouseEventId = null;
+  }
+
+  /* Compatibility for the leaderboard / achievements that use a difficulty key. */
+  get difficulty() {
+    return { key: this.stakeDef.difficultyKey, label: this.stakeDef.name };
   }
 
   countOf(rank) {
@@ -321,7 +305,7 @@ class Game {
   advanceStage() {
     this.stage += 1;
     this.ante = Math.round(this.ante * STAGE_GROWTH);
-    this.quota = Math.round(this.quota * STAGE_GROWTH);
+    this.quota = Math.round(this.quota * QUOTA_GROWTH);
     this.pot = 0;
     this.streak = 0;
     this.stageCashouts = 0;
@@ -332,8 +316,9 @@ class Game {
   }
 
   /* Every 3rd stage gets a House Event. Base ante is never modified. */
+  /* House Events appear every `eventInterval` stages (2 on the Haunted deck). */
   rollHouseEvent() {
-    if (this.stage % 3 !== 0) {
+    if (this.stage % this.eventInterval !== 0) {
       this.houseEvent = null;
       this.houseEventData = null;
       return null;

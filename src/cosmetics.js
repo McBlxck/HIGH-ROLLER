@@ -4,23 +4,18 @@
    ============================================================ */
 
 const COSMETICS_KEY = 'highroller.cosmetics.v1';
-const CHIP_PRICE = 20;
+const CHIP_PRICE = 25;
 
 const CARD_SKINS = [
   { id: 'classic', name: 'Default', price: 0, desc: 'The original cream card.' },
-  { id: 'gold', name: 'Gold', price: 10, desc: 'Polished gold foil.' },
+  { id: 'gold', name: 'Gold', price: 15, desc: 'Polished gold foil.' },
   { id: 'diamond', name: 'Diamond', price: CHIP_PRICE, desc: 'Ice-cold brilliance.' },
   { id: 'ruby', name: 'Ruby', price: CHIP_PRICE, desc: 'Deep red gemstone.' },
   { id: 'emerald', name: 'Emerald', price: CHIP_PRICE, desc: 'Rich green facets.' },
   { id: 'amethyst', name: 'Amethyst', price: CHIP_PRICE, desc: 'Royal purple shimmer.' },
   { id: 'sapphire', name: 'Sapphire', price: CHIP_PRICE, desc: 'Midnight blue gloss.' },
-  { id: 'galaxy', name: 'Galaxy', price: 30, desc: 'An animated drifting starfield.' },
+  { id: 'galaxy', name: 'Galaxy', price: 35, desc: 'An animated drifting starfield.' },
 ];
-
-/* Every cleared stage gives the same amount of chips. */
-function chipsForStage() {
-  return 5;
-}
 
 const Cosmetics = {
   chips: 0,

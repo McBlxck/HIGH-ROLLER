@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.37.10</title>
+  <title>High Roller — Pre-Release V 0.39.3</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -38,7 +38,7 @@
         </nav>
 
         <div class="difficulty-panel hidden" id="difficulty-panel">
-          <h2 class="panel-title">CHOOSE YOUR STAKES</h2>
+          <h2 class="panel-title">CHOOSE YOUR DECK</h2>
           <div class="difficulty-list" id="difficulty-list"></div>
           <button class="btn btn-ghost" id="btn-difficulty-back">BACK</button>
         </div>
@@ -46,7 +46,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.37.10</div>
+        <div id="menu-version">Pre-Release V 0.39.3</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -292,8 +292,6 @@
             <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span>LOWER</button>
           </div>
 
-          <p class="key-hint">↑ Higher · ↓ Lower · Space Cashout · 1–3 Items · R Restart · Esc Pause</p>
-
           <div class="run-restarted" id="run-restarted" aria-live="polite">Run restarted</div>
 
           <div class="hype-glow" aria-hidden="true"></div>
@@ -386,7 +384,10 @@
         </div>
       </div>
 
+      <div class="stake-complete-note hidden" id="clear-stake-note">STAKE COMPLETE · Stage 10 cleared</div>
+
       <button class="btn btn-primary" id="btn-enter-shop">ENTER SHOP</button>
+      <button class="btn btn-ghost hidden" id="btn-finish-run">FINISH RUN</button>
     </div>
   </div>
 
@@ -511,11 +512,21 @@
     </div>
   </div>
 
+  <!-- ============ DECK OVERVIEW ============ -->
+  <div class="overlay hidden" id="overlay-deckpick">
+    <div class="overlay-card deckpick-card">
+      <h2 class="overlay-title" id="deckpick-name">The Parlor</h2>
+      <p class="overlay-sub" id="deckpick-desc">The standard deck.</p>
+      <div class="deckpick-mod" id="deckpick-mod">NO MODIFIER</div>
+      <div class="stake-list" id="stake-list"></div>
+      <button class="btn btn-ghost" id="btn-deckpick-close">BACK</button>
+    </div>
+  </div>
+
   <!-- ============ INFO ============ -->
   <div class="overlay hidden" id="overlay-info">
     <div class="overlay-card info-card">
       <h2 class="overlay-title">HIGH ROLLER</h2>
-      <p class="overlay-sub">A Higher/Lower card gambling game.</p>
       <div class="info-lines">
         <div class="info-line"><span>Version</span><strong id="info-version">Pre-Release</strong></div>
         <div class="info-line"><span>Studio</span><strong>xmc studios</strong></div>
@@ -538,11 +549,11 @@
   <div class="overlay hidden" id="overlay-chips">
     <div class="overlay-card">
       <h2 class="overlay-title">CHIPS</h2>
-      <p class="overlay-sub">Clear stages to earn chips.</p>
-      <div class="chips-reward">
-        <span class="chip-icon" aria-hidden="true"></span>
-        <strong>+5</strong>
-        <span>per cleared stage</span>
+      <p class="overlay-sub">Complete stakes to earn chips.</p>
+      <div class="chips-reward-list">
+        <div class="chips-reward"><span class="chip-icon chip-green" aria-hidden="true"></span><strong>5</strong><span>Easy stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-yellow" aria-hidden="true"></span><strong>10</strong><span>Medium stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-purple" aria-hidden="true"></span><strong>15</strong><span>Hard stake</span></div>
       </div>
       <p class="info-ai">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
       <button class="btn btn-ghost" id="btn-chips-close">CLOSE</button>
@@ -552,6 +563,7 @@
   <div id="toast-container"></div>
 
   <script src="src/deck.js"></script>
+  <script src="src/decks.js"></script>
   <script src="src/events.js"></script>
   <script src="src/game.js"></script>
   <script src="src/settings.js"></script>

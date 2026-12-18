@@ -397,7 +397,41 @@
         startRun(deckId, btn.dataset.stake);
       });
     });
+    renderDeckReward(deckId);
     els.overlays.deckpick.classList.remove('hidden');
+  }
+
+  /* The deck's reward skin, shown beside the stake selection in the shop format. */
+  function renderDeckReward(deckId) {
+    const container = $('#deckpick-reward');
+    const skin = CARD_SKINS.find((s) => s.deckReward === deckId);
+    if (!skin) {
+      container.innerHTML = '';
+      return;
+    }
+    const owned = Cosmetics.owned.includes(skin.id);
+    const equipped = Cosmetics.equipped === skin.id;
+    const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
+    container.innerHTML = `
+      <div class="skin-item is-reward ${equipped ? 'is-equipped' : ''} ${owned ? '' : 'is-locked'}" data-skin="${skin.id}">
+        <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span><span class="reward-ribbon">DECK REWARD</span></div>
+        <div class="skin-name">${skin.name}</div>
+        <div class="skin-desc">${skin.desc}</div>
+        <button class="btn ${owned ? 'btn-secondary' : 'btn-ghost'} skin-btn" ${owned && !equipped ? '' : 'disabled'}>
+          ${equipped ? t('cosmetics.equipped') : owned ? t('cosmetics.equip') : 'LOCKED'}
+        </button>
+      </div>
+      <p class="deckpick-reward-note">${owned ? 'All stakes complete – skin unlocked.' : 'Complete all stakes of this deck to unlock it.'}</p>`;
+
+    const btn = container.querySelector('.skin-btn');
+    if (btn && owned && !equipped) {
+      btn.addEventListener('click', () => {
+        Cosmetics.equip(skin.id);
+        audio.click();
+        renderDeckReward(deckId);
+        renderCosmetics();
+      });
+    }
   }
 
   $('#btn-deckpick-close').addEventListener('click', () => {
@@ -864,6 +898,7 @@
     Cosmetics.load();
     Stats.load();
     DeckProgress.load();
+    grantDeckRewardSkins();
     updateAccountChip();
     renderDecks();
     renderAchievements();
@@ -972,21 +1007,40 @@
   });
 
   /* ---------- cosmetics shop ---------- */
+  function rewardDeckName(skin) {
+    const deck = DECKS.find((d) => d.id === skin.deckReward);
+    return deck ? deck.name : 'Deck reward';
+  }
+
+  /* Players who completed decks before reward skins existed get them too. */
+  function grantDeckRewardSkins() {
+    CARD_SKINS.forEach((skin) => {
+      if (skin.deckReward && DeckProgress.isDeckComplete(skin.deckReward)) Cosmetics.grant(skin.id);
+    });
+  }
+
   function renderCosmetics() {
     $('#chips-balance').textContent = String(Cosmetics.chips);
     els.skinsGrid.innerHTML = CARD_SKINS.map((skin) => {
         const owned = Cosmetics.owned.includes(skin.id);
         const equipped = Cosmetics.equipped === skin.id;
+        const isReward = Boolean(skin.deckReward);
         const affordable = Cosmetics.chips >= skin.price;
-        const label = equipped ? t('cosmetics.equipped') : owned ? t('cosmetics.equip') : t('cosmetics.buy', { n: skin.price });
-        const disabled = equipped || (!owned && !affordable);
+        const label = equipped
+          ? t('cosmetics.equipped')
+          : owned
+            ? t('cosmetics.equip')
+            : isReward
+              ? 'LOCKED'
+              : t('cosmetics.buy', { n: skin.price });
+        const disabled = equipped || (!owned && (isReward || !affordable));
         const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
         return `
-          <div class="skin-item ${equipped ? 'is-equipped' : ''}" data-skin="${skin.id}">
-            <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span></div>
+          <div class="skin-item ${equipped ? 'is-equipped' : ''} ${isReward ? 'is-reward' : ''} ${isReward && !owned ? 'is-locked' : ''}" data-skin="${skin.id}">
+            <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span>${isReward ? '<span class="reward-ribbon">DECK REWARD</span>' : ''}</div>
             <div class="skin-name">${skin.name}</div>
             <div class="skin-desc">${skin.desc}</div>
-            <button class="btn ${owned ? 'btn-secondary' : 'btn-gold'} skin-btn" data-skin="${skin.id}" ${disabled ? 'disabled' : ''}>${label}</button>
+            <button class="btn ${owned ? 'btn-secondary' : isReward ? 'btn-ghost' : 'btn-gold'} skin-btn" data-skin="${skin.id}" ${disabled ? 'disabled' : ''}>${label}</button>
           </div>`;
       })
       .join('');
@@ -1015,6 +1069,10 @@
       Cosmetics.equip(id);
       toast(`${skin.name} equipped`, 'win');
       audio.click();
+    } else if (skin.deckReward) {
+      toast(`Complete every stake of ${rewardDeckName(skin)}`, 'push', 2000);
+      audio.wrong();
+      return;
     } else if (Cosmetics.buy(id)) {
       toast(`${skin.name} unlocked & equipped!`, 'win');
       audio.jackpot();
@@ -1058,9 +1116,10 @@
 
     const owned = Cosmetics.owned.includes(id);
     const equipped = Cosmetics.equipped === id;
+    const isReward = Boolean(skin.deckReward);
     const action = $('#btn-skin-preview-buy');
-    action.textContent = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `BUY ${skin.price}`;
-    action.disabled = equipped || (!owned && Cosmetics.chips < skin.price);
+    action.textContent = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : isReward ? 'DECK REWARD' : `BUY ${skin.price}`;
+    action.disabled = equipped || (!owned && (isReward || Cosmetics.chips < skin.price));
 
     $('#skin-preview-layer').classList.remove('hidden');
   }
@@ -1772,9 +1831,8 @@
       clearPeek();
       audio.wrong();
       shakeTable();
-      const stake = money(game.roundAnte);
       const saved = res.salvaged ? ` · +${money(res.salvaged)} SAVED` : '';
-      toast(`${res.tie ? `TIE LOSES −${stake}` : `ROUND LOST −${stake}`}${saved}`, 'lose');
+      toast(`${res.tie ? `TIE LOSES −${money(res.lost)}` : `POT LOST −${money(res.lost)}`}${saved}`, 'lose');
       updateHud();
       await wait(800);
       if (myRun !== runId) return;
@@ -1871,6 +1929,14 @@
       Cosmetics.addChips(chipReward);
       toast(`+${chipReward} CHIPS`, 'win', 1800);
       toast(`${game.deckDef.name} · ${game.stakeDef.name} STAKE COMPLETE`, 'achievement', 2600);
+      /* All three stakes done: the deck's special card skin is unlocked. */
+      if (DeckProgress.isDeckComplete(game.deckDef.id)) {
+        const rewardSkin = CARD_SKINS.find((s) => s.deckReward === game.deckDef.id);
+        if (rewardSkin && Cosmetics.grant(rewardSkin.id)) {
+          toast(`SKIN UNLOCKED · ${rewardSkin.name}`, 'win', 2800);
+          audio.achievement();
+        }
+      }
       if (!settings.dev) {
         const ids = ['stake_first'];
         if (DeckProgress.isDeckComplete(game.deckDef.id)) ids.push('deck_master');
@@ -2587,6 +2653,7 @@
     Stats.addPlaytime(1);
   }, 1000);
 
+  grantDeckRewardSkins();
   renderDecks();
   syncSettingsUI();
   syncDevUI();

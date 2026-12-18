@@ -20,7 +20,7 @@ const TAX_BRACKETS = [
 
 /* Interest on the bankroll before tax (5%, capped). */
 const INTEREST_RATE = 0.05;
-const INTEREST_CAP = 150;
+const INTEREST_CAP = 1500;
 
 /* Pure progressive tax for an amount. */
 function taxFor(amount) {

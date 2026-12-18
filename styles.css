@@ -603,6 +603,33 @@ body.crt::after {
 
 .deckpick-card { max-width: 480px; }
 
+/* Deck reward skin shown beside the stake selection */
+.deckpick-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.deckpick-reward {
+  width: 186px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deckpick-reward .skin-item { margin: 0; }
+
+.deckpick-reward-note {
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: #8ba596;
+  text-align: center;
+  padding: 0 6px;
+}
+
 .deckpick-mod {
   align-self: center;
   font-family: var(--font-display);
@@ -1466,6 +1493,64 @@ select {
   100% { top: 112%; left: -35%; opacity: 0; }
 }
 
+/* ---------- deck reward skins (never sold) ---------- */
+.card.skin-noir {
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 18px),
+    radial-gradient(circle at 30% 12%, rgba(255, 255, 255, 0.16), transparent 44%),
+    linear-gradient(155deg, #26262a 0%, #0c0c0e 38%, #1e1e22 58%, #08080a 80%, #2c2c31 100%);
+  color: #f2efe7;
+}
+.card.skin-noir.red { color: #d9d3c7; }
+/* Noir keeps a silver sheen instead of the rainbow holo. */
+.card.skin-noir::before {
+  background-image: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.32) 46%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 68%
+  );
+}
+.card.skin-noir::after { border-color: rgba(255, 255, 255, 0.16); }
+
+.card.skin-velvet {
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 15px),
+    radial-gradient(circle at 30% 12%, rgba(255, 205, 130, 0.2), transparent 42%),
+    linear-gradient(150deg, #7a1f2f 0%, #3a0c15 36%, #5c1624 56%, #26060d 80%, #4d1220 100%);
+  color: #f6e7c8;
+}
+.card.skin-velvet.red { color: #ffb9a6; }
+
+.card.skin-sands {
+  background:
+    /* grain – fine speckles of sand */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.21 0 0 0 0 0.06 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    /* wind ripples crossing the dunes */
+    repeating-linear-gradient(105deg, rgba(120, 80, 30, 0.08) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(78deg, rgba(255, 250, 220, 0.12) 0 1px, transparent 1px 11px),
+    /* soft dune shading */
+    radial-gradient(ellipse 130% 55% at 50% 118%, rgba(140, 95, 35, 0.3), transparent 62%),
+    radial-gradient(ellipse 90% 45% at 50% -16%, rgba(255, 250, 220, 0.65), transparent 60%),
+    radial-gradient(circle at 30% 12%, rgba(255, 248, 214, 0.9), transparent 46%),
+    /* base sand */
+    linear-gradient(150deg, #f6e4b8 0%, #e2c489 28%, #c8a15a 50%, #eed9a8 66%, #b78c48 86%, #f0ddb0 100%);
+  color: #4a3110;
+}
+.card.skin-sands.red { color: #8a3a1e; }
+.card.skin-sands::after { border-color: rgba(74, 49, 16, 0.24); }
+.card.skin-sands .card-center { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+
+.card.skin-phantom {
+  background:
+    repeating-linear-gradient(118deg, rgba(160, 255, 220, 0.05) 0 1px, transparent 1px 20px),
+    radial-gradient(circle at 30% 10%, rgba(150, 255, 220, 0.22), transparent 46%),
+    linear-gradient(155deg, #1b2830 0%, #0a1512 40%, #20343a 60%, #08110e 82%, #253a42 100%);
+  color: #d7f5e8;
+}
+.card.skin-phantom.red { color: #f0c9e0; }
+
 /* ---------- flip card ---------- */
 .flip-wrap {
   position: absolute;
@@ -2298,8 +2383,17 @@ select {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 12px;
   padding: 16px 4px 20px;
-  overflow: visible;
+  /* Exactly two rows of skin cards stay visible – scroll for the rest.
+     (The UI is scaled with `zoom`, so one value works at every zoom level.) */
+  max-height: 556px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 66, 0.35) transparent;
 }
+
+.skins-grid::-webkit-scrollbar { width: 8px; }
+.skins-grid::-webkit-scrollbar-thumb { background: rgba(244, 185, 66, 0.3); border-radius: 999px; }
+.skins-grid::-webkit-scrollbar-track { background: transparent; }
 
 .skin-item {
   position: relative;
@@ -2371,6 +2465,18 @@ select {
     linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 46%, transparent 62%);
 }
 
+/* Noir keeps its silver sheen in the shop previews instead of the rainbow holo. */
+.skin-preview .card.skin-noir::before,
+.skin-preview-big .card.skin-noir::before {
+  background-image: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.32) 46%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 68%
+  );
+}
+
 .skin-preview .card .card-center { font-size: 28px; }
 .skin-preview .card .card-rank { font-size: 13px; }
 .skin-preview .card .card-suit { font-size: 10px; }
@@ -2390,7 +2496,51 @@ select {
 .skin-btn { width: 100%; font-size: 11px; padding: 8px 10px; }
 .skin-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
 
+/* Deck-reward skins: visible in the shop, but never for sale. */
+.skin-item.is-reward { border-color: rgba(244, 185, 66, 0.28); }
+.skin-item.is-reward:hover { border-color: rgba(244, 185, 66, 0.55); }
+.skin-item.is-reward .skin-preview { position: relative; }
+
+.reward-ribbon {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: #2a1c07;
+  background: linear-gradient(#ffd76a, #e9a72e);
+  border: 1px solid rgba(90, 60, 8, 0.8);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
 .chips-help-btn { align-self: flex-start; }
+
+.cosmetics-scroll-note {
+  align-self: center;
+  margin-top: -8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6f8577;
+}
+
+.cosmetics-scroll-note span {
+  display: inline-block;
+  color: var(--gold);
+  animation: scrollHint 1.6s ease-in-out infinite;
+}
+
+@keyframes scrollHint {
+  0%, 100% { transform: translateY(0); opacity: 0.7; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
 
 /* ---------- centered skin preview ---------- */
 .skin-preview-layer {
@@ -2472,6 +2622,10 @@ select {
 .back-amethyst { --back-glow: #f0dcff; }
 .back-sapphire { --back-glow: #d8ecff; }
 .back-galaxy { --back-glow: #e8e0ff; }
+.back-noir { --back-glow: #f2efe7; }
+.back-velvet { --back-glow: #f6e7c8; }
+.back-sands { --back-glow: #4a3110; }
+.back-phantom { --back-glow: #d7f5e8; }
 
 /* ============================================================
    SKIN PICKER (mid-run)

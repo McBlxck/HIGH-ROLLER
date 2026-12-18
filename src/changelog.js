@@ -5,6 +5,33 @@
 
 const CHANGELOG = [
   {
+    version: '0.45.2',
+    changes: [
+      'Deck reward skins are shown beside the stake selection of their deck – complete all stakes to unlock the skin (and equip it right there).',
+      'A "Scroll for more" hint under the Card Shop.',
+      'The lost-round message now reads "Pot lost" and shows the actual pot that was lost.',
+    ],
+  },
+  {
+    version: '0.45.1',
+    changes: [
+      'Sands of Time card skin: a real sand texture with fine grain, wind ripples and dune shading.',
+      'The Card Shop skin grid is now its own scroll window showing two rows at a time – more compact, scroll down for the deck rewards.',
+    ],
+  },
+  {
+    version: '0.45',
+    changes: [
+      'Four deck-reward card skins: clear all three stakes of a deck to unlock its skin – Noir (Standard Deck), Velvet Vault (The Collector), Sands of Time (The Hourglass) and Phantom (The Haunted House).',
+      'Deck-reward skins are shown in the Card Shop but cannot be bought.',
+      'Decks completed before this update unlock their skin automatically.',
+    ],
+  },
+  {
+    version: '0.44.4',
+    changes: ['The interest cap at stage clear is now $1,500 instead of $150.'],
+  },
+  {
     version: '0.44.3',
     changes: [
       'Cloud progress no longer gets wiped when Supabase has no (or partial) data – local saves are merged, never deleted.',

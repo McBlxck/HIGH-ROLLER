@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.44.3</title>
+  <title>High Roller — Pre-Release V 0.45.2</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -71,7 +71,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.44.3</div>
+        <div id="menu-version">Pre-Release V 0.45.2</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -136,6 +136,7 @@
 
         <div class="skins-grid" id="skins-grid"></div>
         <button class="btn btn-secondary back-btn" id="btn-cosmetics-back" data-i18n="cosmetics.back">BACK</button>
+        <p class="cosmetics-scroll-note">Scroll for more <span aria-hidden="true">↓</span></p>
       </div>
 
       <div class="skin-preview-layer hidden" id="skin-preview-layer">
@@ -598,13 +599,16 @@
 
   <!-- ============ DECK OVERVIEW ============ -->
   <div class="overlay hidden" id="overlay-deckpick">
-    <div class="overlay-card deckpick-card">
-      <h2 class="overlay-title" id="deckpick-name">Standard Deck</h2>
-      <p class="overlay-sub" id="deckpick-desc">The standard deck.</p>
-      <div class="deckpick-mod" id="deckpick-mod">NO MODIFIER</div>
-      <div class="deckpick-rack" id="stake-rack"></div>
-      <div class="stake-list" id="stake-list"></div>
-      <button class="btn btn-ghost" id="btn-deckpick-close" data-i18n="deckpick.back">BACK</button>
+    <div class="deckpick-row">
+      <aside class="deckpick-reward" id="deckpick-reward"></aside>
+      <div class="overlay-card deckpick-card">
+        <h2 class="overlay-title" id="deckpick-name">Standard Deck</h2>
+        <p class="overlay-sub" id="deckpick-desc">The standard deck.</p>
+        <div class="deckpick-mod" id="deckpick-mod">NO MODIFIER</div>
+        <div class="deckpick-rack" id="stake-rack"></div>
+        <div class="stake-list" id="stake-list"></div>
+        <button class="btn btn-ghost" id="btn-deckpick-close" data-i18n="deckpick.back">BACK</button>
+      </div>
     </div>
   </div>
 

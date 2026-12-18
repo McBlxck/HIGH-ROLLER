@@ -15,6 +15,11 @@ const CARD_SKINS = [
   { id: 'amethyst', name: 'Amethyst', price: CHIP_PRICE, desc: 'Royal purple shimmer.' },
   { id: 'sapphire', name: 'Sapphire', price: CHIP_PRICE, desc: 'Midnight blue gloss.' },
   { id: 'galaxy', name: 'Galaxy', price: 35, desc: 'An animated drifting starfield.' },
+  /* Deck rewards: unlocked by clearing all three stakes of a deck – never sold. */
+  { id: 'noir', name: 'Noir', price: 0, deckReward: 'parlor', desc: 'Standard Deck reward – ink black with soft white print.' },
+  { id: 'velvet', name: 'Velvet Vault', price: 0, deckReward: 'collector', desc: 'The Collector reward – deep velvet red with gold trim.' },
+  { id: 'sands', name: 'Sands of Time', price: 0, deckReward: 'hourglass', desc: 'The Hourglass reward – warm sand and amber ink.' },
+  { id: 'phantom', name: 'Phantom', price: 0, deckReward: 'haunted', desc: 'The Haunted House reward – a ghostly mint glow.' },
 ];
 
 const Cosmetics = {
@@ -57,13 +62,22 @@ const Cosmetics = {
     this.save();
   },
 
-  /* Buying a skin also equips it. */
+  /* Buying a skin also equips it. Deck rewards can never be bought. */
   buy(id) {
     const skin = CARD_SKINS.find((s) => s.id === id);
-    if (!skin || this.owned.includes(id) || this.chips < skin.price) return false;
+    if (!skin || skin.deckReward || this.owned.includes(id) || this.chips < skin.price) return false;
     this.chips -= skin.price;
     this.owned.push(id);
     this.equipped = id;
+    this.save();
+    return true;
+  },
+
+  /* Unlock a deck-reward skin (called when a deck is fully completed). */
+  grant(id) {
+    const skin = CARD_SKINS.find((s) => s.id === id);
+    if (!skin || this.owned.includes(id)) return false;
+    this.owned.push(id);
     this.save();
     return true;
   },

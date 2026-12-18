@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.44.3** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.45.2** by xmc studios.
 
 ## Run
 
@@ -14,7 +14,7 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - A tie is a **push** – nothing happens, try again.
 - Each decision has a **5 second timer** (3 seconds on The Hourglass deck) with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it. Cashouts over $500 trigger a jackpot celebration.
-- Reach the quota to clear a stage: you first earn **5% interest** (max $150) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (ante ×1.5, quota ×1.65 per stage) and the next stage begins.
+- Reach the quota to clear a stage: you first earn **5% interest** (max $1,500) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (ante ×1.5, quota ×1.65 per stage) and the next stage begins.
 - Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage – every 2nd stage on The Haunted House.
 - If you can't pay the ante, you're bankrupt and the run ends.
 - **Restart Run** in the pause menu (or `R`) resets the current run instantly.
@@ -26,7 +26,7 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 | Medium | $15 | $500 |
 | Hard | $20 | $1,000 |
 
-Decks: **Standard Deck** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 for easy / medium / hard) for cosmetic card skins.
+Decks: **Standard Deck** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 for easy / medium / hard) for cosmetic card skins. Completing all three stakes of a deck also unlocks that deck's special card skin (Noir, Velvet Vault, Sands of Time, Phantom) – shown in the Card Shop but never for sale.
 
 Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3` Use inventory item · `R` Restart run · `Esc` Pause
 

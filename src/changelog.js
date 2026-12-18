@@ -5,6 +5,18 @@
 
 const CHANGELOG = [
   {
+    version: '0.41.16',
+    changes: ['Joker cards removed from the decks, and the deck cards are a bit shorter again.'],
+  },
+  {
+    version: '0.41.15',
+    changes: ['Joker cards are bigger, upright and centred on the deck, with a new framed design.'],
+  },
+  {
+    version: '0.41.14',
+    changes: ['Each deck card shows a small themed joker card (purely visual).'],
+  },
+  {
     version: '0.41.13',
     changes: ['The deck selection shows the "Choose your deck" title again.'],
   },

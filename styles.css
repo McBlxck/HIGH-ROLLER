@@ -367,7 +367,7 @@ body.crt::after {
 }
 
 /* ---------- decks & stakes ---------- */
-.deck-card { position: relative; flex: 0 0 300px; min-height: 380px; }
+.deck-card { position: relative; flex: 0 0 300px; min-height: 350px; }
 .deck-card.is-placeholder {
   opacity: 0.4;
   cursor: default;

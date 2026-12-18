@@ -57,6 +57,8 @@
     stage: $('#hud-stage'),
     inventory: $('#inventory'),
     buffRow: $('#buff-row'),
+    ownedShelf: $('#owned-shelf'),
+    itemTip: $('#item-tip'),
     peekCard: $('#peek-card'),
     houseEvent: $('#house-event'),
     houseEventName: $('#house-event-name'),
@@ -138,6 +140,7 @@
      Screens & overlays
      ============================================================ */
   function showScreen(id) {
+    hideItemTip(tipOwner);
     els.screens.forEach((s) => s.classList.toggle('is-active', s.id === id));
   }
 
@@ -156,12 +159,99 @@
     setHype(0);
     updatePotHeat();
     stopDecisionTimer();
+    hideItemTip(tipOwner);
+    renderOwnedShelf();
     $('.menu-main').classList.remove('is-deck-picking');
     hideOverlays();
     showScreen('screen-menu');
     els.difficultyPanel.classList.add('hidden');
     els.menuButtons.classList.remove('hidden');
   }
+
+  /* ============================================================
+     Permanent item tooltip (shop + in-game shelf)
+     ============================================================ */
+  let tipOwner = null;
+
+  /* The UI lives inside #app, which can be zoomed (UI scale setting).
+     The tooltip is a body-level fixed element, so scale its font to match. */
+  function uiZoom() {
+    const zoom = parseFloat(getComputedStyle($('#app')).zoom);
+    return Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+  }
+
+  function showItemTip(owner) {
+    if (!els.itemTip) return;
+    const def = SHOP_ITEMS.find((item) => item.id === owner.dataset.itemId);
+    if (!def) return;
+    tipOwner = owner;
+    els.itemTip.textContent = def.desc;
+
+    const nameEl = owner.querySelector('.shop-item-name');
+    const zoom = uiZoom();
+    if (nameEl) {
+      els.itemTip.style.fontSize = `${parseFloat(getComputedStyle(nameEl).fontSize) * zoom}px`;
+    }
+
+    /* Anchor below the item; flip above only when the viewport runs out of room. */
+    const rect = owner.getBoundingClientRect();
+    const width = Math.min(Math.max(rect.width, 190 * zoom), window.innerWidth - 16);
+    els.itemTip.style.width = `${width}px`;
+    const tipHeight = els.itemTip.offsetHeight;
+    let top = rect.bottom + 6;
+    let flip = 'down';
+    if (top + tipHeight > window.innerHeight - 8 && rect.top - tipHeight - 6 >= 8) {
+      top = rect.top - tipHeight - 6;
+      flip = 'up';
+    }
+    const left = Math.max(8, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 8));
+    els.itemTip.style.top = `${top}px`;
+    els.itemTip.style.left = `${left}px`;
+    els.itemTip.dataset.flip = flip;
+    els.itemTip.setAttribute('aria-hidden', 'false');
+
+    els.itemTip.classList.remove('is-open');
+    void els.itemTip.offsetHeight; /* restart the drawer animation */
+    els.itemTip.classList.add('is-open');
+  }
+
+  function hideItemTip(owner) {
+    if (!owner || owner !== tipOwner || !els.itemTip) return;
+    tipOwner = null;
+    els.itemTip.classList.remove('is-open');
+    els.itemTip.setAttribute('aria-hidden', 'true');
+  }
+
+  const tipTarget = (node) => (node && node.closest ? node.closest('.has-item-tip') : null);
+
+  document.addEventListener('pointerover', (e) => {
+    const owner = tipTarget(e.target);
+    if (owner && owner !== tipOwner) showItemTip(owner);
+  });
+
+  document.addEventListener('pointerout', (e) => {
+    const owner = tipTarget(e.target);
+    if (!owner) return;
+    if (e.relatedTarget && owner.contains(e.relatedTarget)) return;
+    hideItemTip(owner);
+  });
+
+  document.addEventListener('focusin', (e) => {
+    const owner = tipTarget(e.target);
+    /* Only keyboard focus opens the tooltip – a mouse click should not pin it. */
+    if (owner && e.target.matches(':focus-visible')) showItemTip(owner);
+  });
+
+  document.addEventListener('focusout', (e) => {
+    const owner = tipTarget(e.target);
+    if (!owner) return;
+    if (e.relatedTarget && owner.contains(e.relatedTarget)) return;
+    hideItemTip(owner);
+  });
+
+  /* The shop wrap scrolls – a stale fixed tooltip would drift away from its card. */
+  document.addEventListener('scroll', () => hideItemTip(tipOwner), true);
+  window.addEventListener('resize', () => hideItemTip(tipOwner));
 
   /* ============================================================
      Main menu
@@ -1307,6 +1397,7 @@
     clearPeek();
     renderInventory();
     renderBuffs();
+    renderOwnedShelf();
     renderHouseEvent();
     startDecisionTimer();
     return true;
@@ -1862,6 +1953,7 @@
   }
 
   function renderShop() {
+    hideItemTip(tipOwner);
     const reserve = shopReserve();
     const spendable = game.bankroll - reserve;
     const nextQuota = Math.round(game.quota * QUOTA_GROWTH);
@@ -1893,7 +1985,7 @@
         const affordable = spendable >= price;
         const disabled = sold || maxed || !affordable;
         return `
-          <article class="shop-card ${sold ? 'is-sold' : ''}">
+          <article class="shop-card has-item-tip ${sold ? 'is-sold' : ''}" data-item-id="${item.id}" tabindex="0" aria-label="${item.name}">
             <div class="shop-card-top">
               <div class="shop-item-icon">${item.icon}</div>
               <div class="shop-pips" title="${owned} of ${item.max} owned">
@@ -1902,7 +1994,6 @@
             </div>
             <div class="shop-item-body">
               <div class="shop-item-name">${item.name}</div>
-              <div class="shop-item-desc">${item.desc}</div>
             </div>
             <div class="shop-card-foot">
               <span class="shop-price-tag ${!affordable && !sold ? 'is-short' : ''}">${money(price)}</span>
@@ -1983,6 +2074,7 @@
     audio.cashout();
     toast(`${item.name} acquired!`, 'win');
     updateHud();
+    renderOwnedShelf();
     renderShop();
   }
 
@@ -2079,6 +2171,35 @@
     }
     if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
     els.buffRow.innerHTML = chips.join('');
+  }
+
+  /* Permanent upgrades owned this run – same card look as the shop, mini variant. */
+  function renderOwnedShelf() {
+    if (!els.ownedShelf) return;
+    hideItemTip(tipOwner);
+    if (!game) {
+      els.ownedShelf.innerHTML = '';
+      return;
+    }
+    els.ownedShelf.innerHTML = SHOP_ITEMS.filter((item) => (game.ownedItems[item.id] || 0) > 0)
+      .map((item) => {
+        const owned = game.ownedItems[item.id];
+        const pips = Array.from(
+          { length: item.max },
+          (_, i) => `<span class="shop-pip ${i < owned ? 'is-filled' : ''}"></span>`,
+        ).join('');
+        return `
+          <article class="shop-card shop-card-mini has-item-tip" data-item-id="${item.id}" tabindex="0" aria-label="${item.name}">
+            <div class="shop-card-top">
+              <div class="shop-item-icon">${item.icon}</div>
+              <div class="shop-pips">${pips}<span class="shop-pips-label">×${owned}</span></div>
+            </div>
+            <div class="shop-item-body">
+              <div class="shop-item-name">${item.name}</div>
+            </div>
+          </article>`;
+      })
+      .join('');
   }
 
   /* House Event chip in the table (stage 3, 6, 9 …). */

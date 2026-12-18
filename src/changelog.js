@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.44.1',
+    changes: [
+      'Shop upgrade cards: the description now slides down in a hover tooltip instead of staying on the card.',
+      'Owned permanent upgrades are shown at the bottom of the table during a run – same cards and hover tooltips as in the shop.',
+    ],
+  },
+  {
     version: '0.44',
     changes: [
       'Shop redesign: upgrade cards with medallions, ownership pips and price tags, a consumables counter with your pocket slots, an active-bonuses row and a cleaner action bar.',

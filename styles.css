@@ -1740,6 +1740,27 @@ select {
   text-align: center;
 }
 
+/* ---------- owned upgrades shelf ---------- */
+.owned-shelf {
+  display: flex;
+  align-items: stretch;
+  justify-content: safe center;
+  gap: 8px;
+  width: min(100%, 980px);
+  flex: none;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 185, 66, 0.35) transparent;
+}
+
+.owned-shelf:empty { display: none; }
+
+.owned-shelf::-webkit-scrollbar { height: 6px; }
+.owned-shelf::-webkit-scrollbar-thumb { background: rgba(244, 185, 66, 0.3); border-radius: 999px; }
+.owned-shelf::-webkit-scrollbar-track { background: transparent; }
+
 /* ---------- quick restart note ---------- */
 .run-restarted {
   position: absolute;
@@ -3011,7 +3032,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 178px;
+  min-height: 150px;
   padding: 14px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -3094,6 +3115,71 @@ select {
 }
 
 .shop-item-desc { margin-top: 4px; font-size: 11.5px; line-height: 1.45; color: #8ba596; }
+
+/* ---------- hover tooltip (shop upgrades + in-game shelf) ---------- */
+.item-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 55;
+  width: 220px;
+  max-width: calc(100vw - 16px);
+  padding: 9px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 185, 66, 0.45);
+  background: linear-gradient(180deg, rgba(20, 42, 30, 0.98), rgba(7, 18, 12, 0.98));
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #a8c0b0;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(-10px);
+  transition: clip-path 0.1s ease-in, transform 0.1s ease-in, opacity 0.08s ease-in;
+}
+
+.item-tip[data-flip="up"] {
+  clip-path: inset(100% 0 0 0);
+  transform: translateY(10px);
+}
+
+.item-tip.is-open {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0);
+  transition: clip-path 0.14s ease-out, transform 0.14s ease-out, opacity 0.12s ease-out;
+}
+
+.has-item-tip { cursor: default; }
+
+.has-item-tip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Compact card variant for the in-game "owned" shelf – same parts as the shop. */
+.shop-card-mini {
+  flex: 0 0 auto;
+  width: 118px;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px 9px 9px;
+}
+
+.shop-card-mini:hover { transform: none; }
+
+.shop-card-mini .shop-card-top { gap: 6px; }
+
+.shop-card-mini .shop-item-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  border-width: 1px;
+  box-shadow: 0 2px 0 #7a4f10, inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.shop-card-mini .shop-pip { width: 5px; height: 5px; }
+.shop-card-mini .shop-pips-label { margin-left: 2px; font-size: 8px; }
+.shop-card-mini .shop-item-body { flex: none; }
+.shop-card-mini .shop-item-name { font-size: 13px; line-height: 1.15; }
 
 .shop-card-foot {
   display: flex;
@@ -3769,6 +3855,10 @@ select {
   .streak-zone { height: 46px; }
   .btn-action { padding: 12px 20px; }
   .key-hint { display: none; }
+  .owned-shelf { padding-bottom: 3px; }
+  .shop-card-mini { width: 104px; gap: 4px; padding: 6px 8px 7px; }
+  .shop-card-mini .shop-item-icon { width: 24px; height: 24px; font-size: 10px; }
+  .shop-card-mini .shop-item-name { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

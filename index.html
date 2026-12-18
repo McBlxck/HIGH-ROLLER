@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.44</title>
+  <title>High Roller — Pre-Release V 0.44.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -71,7 +71,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.44</div>
+        <div id="menu-version">Pre-Release V 0.44.1</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -326,6 +326,8 @@
             <button class="btn-action pass" id="btn-pass"><span data-i18n="hud.cashout">CASHOUT</span><span class="btn-preview" id="preview-pass">$0</span></button>
             <button class="btn-action lower" id="btn-lower"><span class="arrow">▼</span><span data-i18n="hud.lower">LOWER</span></button>
           </div>
+
+          <div class="owned-shelf" id="owned-shelf" aria-label="Owned upgrades"></div>
 
           <div class="run-restarted" id="run-restarted" aria-live="polite">Run restarted</div>
 
@@ -644,6 +646,9 @@
   </div>
 
   <div id="toast-container"></div>
+
+  <!-- Shared hover tooltip for permanent shop items (shop cards + in-game shelf) -->
+  <div class="item-tip" id="item-tip" role="tooltip" aria-hidden="true"></div>
 
   <script src="src/deck.js"></script>
   <script src="src/decks.js"></script>

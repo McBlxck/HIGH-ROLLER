@@ -91,6 +91,62 @@ const SHOP_ITEMS = [
     max: 3,
     apply() {},
   },
+  {
+    id: 'vault_keeper',
+    icon: '¤',
+    name: 'Vault Keeper',
+    desc: '+2% interest and +$50 interest cap at stage clear.',
+    basePrice: 170,
+    max: 3,
+    apply(game) {
+      game.interestBonus += 0.02;
+      game.interestCapBonus += 50;
+    },
+  },
+  {
+    id: 'quick_draw',
+    icon: '⏱',
+    name: 'Quick Draw',
+    desc: '+1 second on every decision timer.',
+    basePrice: 180,
+    max: 3,
+    apply(game) {
+      game.decisionSeconds += 1;
+    },
+  },
+  {
+    id: 'sharp_eye',
+    icon: '◆',
+    name: 'Sharp Eye',
+    desc: '+20% payout from the risk multiplier.',
+    basePrice: 150,
+    max: 3,
+    apply(game) {
+      game.riskBonus += 0.2;
+    },
+  },
+  {
+    id: 'piggy_bank',
+    icon: '☂',
+    name: 'Piggy Bank',
+    desc: 'A lost pot returns 15% to your bankroll.',
+    basePrice: 200,
+    max: 3,
+    apply(game) {
+      game.salvageRate += 0.15;
+    },
+  },
+  {
+    id: 'hedge_fund',
+    icon: '%',
+    name: 'Hedge Fund',
+    desc: '+8% extra on every cashout.',
+    basePrice: 190,
+    max: 3,
+    apply(game) {
+      game.cashoutBonus += 0.08;
+    },
+  },
 ];
 
 /* One-use items: bought in the shop, stored in the 2-slot inventory. */
@@ -115,6 +171,13 @@ const CONSUMABLES = [
     name: 'Safety Net',
     desc: 'Your next wrong guess or timeout keeps the pot.',
     basePrice: 70,
+  },
+  {
+    id: 'heat_up',
+    icon: '♨',
+    name: 'Heat Up',
+    desc: 'Your next win counts +3 heat.',
+    basePrice: 60,
   },
 ];
 

@@ -87,6 +87,13 @@ class Game {
     this.multBonus = 0;
     this.multFactor = 1;
     this.flatGain = 0;
+    /* Shop buffs that hook into specific moments. */
+    this.bonusHeat = 0; /* Heat Up consumable: extra heat for the next win */
+    this.riskBonus = 0; /* Sharp Eye: payout bonus on the risk multiplier */
+    this.interestBonus = 0; /* Vault Keeper: extra interest rate */
+    this.interestCapBonus = 0; /* Vault Keeper: extra interest cap */
+    this.salvageRate = 0; /* Piggy Bank: share of a lost pot returned */
+    this.cashoutBonus = 0; /* Hedge Fund: extra payout on cashout */
     this.ownedItems = {};
     this.inventory = [];
     this.nextGainMultiplier = 1;
@@ -117,6 +124,11 @@ class Game {
     return MULTIPLIERS[Math.min(streak, MULTIPLIERS.length - 1)];
   }
 
+  /* Risk payout with Sharp Eye's bonus applied (used by preview and guess). */
+  riskFor(chance) {
+    return riskFactor(chance) * (1 + this.riskBonus);
+  }
+
   /* Wall-clock length of the run in seconds. */
   get runSeconds() {
     return Math.max(0, Math.round((Date.now() - this.startedAt) / 1000));
@@ -138,9 +150,9 @@ class Game {
     }
     const chance = this.chanceFor(this.topCard.rank, direction);
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
-    const heat = this.heatFor(this.streak + 1) + this.multBonus;
+    const heat = this.heatFor(this.streak + 1) + this.multBonus + this.bonusHeat;
     const gain =
-      Math.round(this.roundAnte * heat * riskFactor(chance) * this.multFactor) + this.flatGain;
+      Math.round(this.roundAnte * heat * this.riskFor(chance) * this.multFactor) + this.flatGain;
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
@@ -181,12 +193,7 @@ class Game {
           this.topCard = card;
           return { outcome: 'shielded', card, prevCard, pot: this.pot, tie: true };
         }
-        const lost = this.pot;
-        this.pot = 0;
-        this.streak = 0;
-        this.lastMultiplier = 1;
-        this.roundActive = false;
-        return { outcome: 'lose', card, prevCard, lost, tie: true };
+        return { outcome: 'lose', card, prevCard, ...this.burnPot(), tie: true };
       }
       return { outcome: 'push', card, prevCard, pot: this.pot };
     }
@@ -197,9 +204,10 @@ class Game {
       const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
-      const heat = this.heatFor(this.streak) + this.multBonus;
-      const multiplier = heat * riskFactor(chance) * this.multFactor;
+      const heat = this.heatFor(this.streak) + this.multBonus + this.bonusHeat;
+      const multiplier = heat * this.riskFor(chance) * this.multFactor;
       let gain = Math.round(this.roundAnte * multiplier) + this.flatGain;
+      this.bonusHeat = 0;
       if (this.nextGainMultiplier > 1) {
         gain *= this.nextGainMultiplier;
         this.nextGainMultiplier = 1;
@@ -229,11 +237,22 @@ class Game {
       return { outcome: 'shielded', card, prevCard, pot: this.pot };
     }
 
+    return { outcome: 'lose', card, prevCard, ...this.burnPot() };
+  }
+
+  /* Burns the pot on a loss. Piggy Bank returns a share of it to the bankroll. */
+  burnPot() {
     const lost = this.pot;
+    const salvaged = Math.round(lost * this.salvageRate);
+    if (salvaged > 0) {
+      this.bankroll += salvaged;
+      this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
+    }
     this.pot = 0;
     this.streak = 0;
+    this.lastMultiplier = 1;
     this.roundActive = false;
-    return { outcome: 'lose', card, prevCard, lost };
+    return { lost, salvaged };
   }
 
   /* Double the stake for this round – only before your first win. */
@@ -260,7 +279,8 @@ class Game {
 
   cashOut() {
     if (!this.roundActive) return null;
-    const amount = this.pot;
+    const base = this.pot;
+    const amount = Math.round(base * (1 + this.cashoutBonus));
     this.cashouts += 1;
     this.stageCashouts += 1;
     this.bankroll += amount;
@@ -269,7 +289,7 @@ class Game {
     this.streak = 0;
     this.lastMultiplier = 1;
     this.roundActive = false;
-    return { amount, bankroll: this.bankroll, won: this.bankroll >= this.quota };
+    return { amount, bonus: amount - base, bankroll: this.bankroll, won: this.bankroll >= this.quota };
   }
 
   /* Decision timer ran out: the round is lost unless a Safety Net absorbs it. */
@@ -281,25 +301,22 @@ class Game {
       this.lastMultiplier = 1;
       return { shielded: true, pot: this.pot };
     }
-    const lost = this.pot;
-    this.pot = 0;
-    this.streak = 0;
-    this.lastMultiplier = 1;
-    this.roundActive = false;
-    return { lost };
+    return this.burnPot();
   }
 
   /* Interest first, then the progressive tax on the bankroll. */
   applyTax() {
     const before = this.bankroll;
-    const interest = Math.min(Math.round(before * INTEREST_RATE), INTEREST_CAP);
+    const interestRate = INTEREST_RATE + this.interestBonus;
+    const interestCap = INTEREST_CAP + this.interestCapBonus;
+    const interest = Math.min(Math.round(before * interestRate), interestCap);
     this.bankroll += interest;
     const afterInterest = this.bankroll;
     const tax = taxFor(afterInterest);
     this.bankroll = afterInterest - tax;
     this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
     const rate = afterInterest > 0 ? tax / afterInterest : 0;
-    return { before, interest, afterInterest, tax, after: this.bankroll, rate };
+    return { before, interest, interestRate, afterInterest, tax, after: this.bankroll, rate };
   }
 
   advanceStage() {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.42.4</title>
+  <title>High Roller — Pre-Release V 0.44</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -71,7 +71,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.42.4</div>
+        <div id="menu-version">Pre-Release V 0.44</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -339,9 +339,10 @@
     <section id="screen-shop" class="screen">
       <div class="shop-wrap">
         <header class="shop-header">
-          <div>
+          <div class="shop-heading">
+            <span class="shop-kicker">THE HOUSE SHOP</span>
             <h2 class="screen-title" data-i18n="shop.title">SHOP</h2>
-            <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · next ante <span id="shop-next-ante">$15</span> · quota <span id="shop-next-quota">$750</span></p>
+            <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · the house has taken its cut</p>
           </div>
           <div class="shop-side">
             <div class="shop-balance">
@@ -352,17 +353,50 @@
           </div>
         </header>
 
-        <div class="shop-items" id="shop-items"></div>
+        <div class="shop-marquee">
+          <div class="shop-marquee-cell">
+            <span class="shop-marquee-label">NEXT ANTE</span>
+            <strong class="shop-marquee-value" id="shop-next-ante">$15</strong>
+          </div>
+          <div class="shop-marquee-divider" aria-hidden="true">♦</div>
+          <div class="shop-marquee-cell">
+            <span class="shop-marquee-label">NEXT QUOTA</span>
+            <strong class="shop-marquee-value" id="shop-next-quota">$750</strong>
+          </div>
+          <div class="shop-marquee-note" id="shop-reserve-note">$0 free to spend</div>
+        </div>
 
-        <h3 class="shop-section-title" data-i18n="shop.consumables">CONSUMABLES</h3>
-        <div class="shop-items shop-consumables" id="shop-consumables"></div>
+        <section class="shop-section">
+          <div class="shop-section-head">
+            <h3 class="shop-section-title">UPGRADES</h3>
+            <span class="shop-section-meta">Permanent · max 3 each</span>
+          </div>
+          <div class="shop-shelf shop-items" id="shop-items"></div>
+        </section>
 
-        <div class="shop-owned" id="shop-owned"></div>
+        <section class="shop-section">
+          <div class="shop-section-head">
+            <h3 class="shop-section-title" data-i18n="shop.consumables">CONSUMABLES</h3>
+            <span class="shop-section-meta">One use · keys 1–2</span>
+          </div>
+          <div class="shop-counter">
+            <div class="shop-items shop-consumables" id="shop-consumables"></div>
+            <aside class="shop-pockets">
+              <span class="shop-pockets-label">IN YOUR POCKETS</span>
+              <div class="shop-pocket-slots" id="shop-pocket-slots"></div>
+            </aside>
+          </div>
+        </section>
 
-        <div class="shop-actions">
+        <div class="shop-owned-row">
+          <span class="shop-owned-label">ACTIVE BONUSES</span>
+          <div class="shop-owned" id="shop-owned"></div>
+        </div>
+
+        <footer class="shop-actions">
           <button class="btn btn-ghost" id="btn-shop-reroll">REROLL</button>
           <button class="btn btn-primary" id="btn-next-stage">NEXT STAGE</button>
-        </div>
+        </footer>
       </div>
     </section>
 
@@ -403,7 +437,7 @@
           <strong id="clear-before">$0</strong>
         </div>
         <div class="settlement-row interest">
-          <span>Interest · 5%</span>
+          <span id="clear-interest-label">Interest · 5%</span>
           <strong id="clear-interest">+$0</strong>
         </div>
         <div class="settlement-bar">
@@ -505,7 +539,7 @@
         <section class="howto-section">
           <h3 class="howto-heading">DECKS & STAKES</h3>
           <ul class="howto-list">
-            <li><strong>Four decks</strong>The Parlor (fair), The Collector (quota +50%), The Hourglass (3s timer), The Haunted House (more House Events).</li>
+            <li><strong>Four decks</strong>Standard Deck (fair), The Collector (quota +50%), The Hourglass (3s timer), The Haunted House (more House Events).</li>
             <li><strong>Stakes</strong>Easy, Medium and Hard – higher stakes mean a bigger ante and quota.</li>
             <li><strong>Rewards</strong>Completing stakes earns chips for card skins (cosmetic only).</li>
           </ul>
@@ -524,7 +558,7 @@
         <section class="howto-section">
           <h3 class="howto-heading">ITEMS & INVENTORY</h3>
           <ul class="howto-list">
-            <li><strong>2 slots</strong>One-use items sit on the left (keys 1–2): Peek, Double Down, Safety Net.</li>
+            <li><strong>2 slots</strong>One-use items sit on the left (keys 1–2): Peek, Double Down, Safety Net, Heat Up.</li>
             <li><strong>Shop stock</strong>Each upgrade max 3×, one consumable per shop. Free Reroll grants a free reroll each shop.</li>
             <li><strong>Deck</strong>Click the card stack to see every card in your deck.</li>
           </ul>
@@ -563,7 +597,7 @@
   <!-- ============ DECK OVERVIEW ============ -->
   <div class="overlay hidden" id="overlay-deckpick">
     <div class="overlay-card deckpick-card">
-      <h2 class="overlay-title" id="deckpick-name">The Parlor</h2>
+      <h2 class="overlay-title" id="deckpick-name">Standard Deck</h2>
       <p class="overlay-sub" id="deckpick-desc">The standard deck.</p>
       <div class="deckpick-mod" id="deckpick-mod">NO MODIFIER</div>
       <div class="deckpick-rack" id="stake-rack"></div>

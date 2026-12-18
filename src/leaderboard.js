@@ -113,9 +113,8 @@ const Leaderboard = {
     /* keep only each player's best run (case-insensitive name) */
     const best = new Map();
     for (const row of rows) {
-      const key = difficulty === 'all'
-        ? row.username.toLowerCase()
-        : `${row.username.toLowerCase()}::${row.difficulty}`;
+      /* One best entry per player and stake – all three can show up. */
+      const key = `${row.username.toLowerCase()}::${row.difficulty}`;
       const current = best.get(key);
       if (!current || row.score > current.score) best.set(key, row);
     }
@@ -126,13 +125,14 @@ const Leaderboard = {
   },
 
   /* Highest saved score for a player; used to avoid saving a run that is not a new personal best. */
-  async bestFor(username) {
+  async bestFor(username, difficulty = null) {
     const params = new URLSearchParams({
       select: 'score',
       username: `eq.${username}`,
       order: 'score.desc',
       limit: '1',
     });
+    if (difficulty) params.set('difficulty', `eq.${difficulty}`);
     const rows = await sbRequest(`scores?${params.toString()}`);
     if (!Array.isArray(rows) || !rows.length) return 0;
     return Number(rows[0].score);

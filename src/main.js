@@ -798,7 +798,7 @@
           .join('');
       }
       els.leaderboardNote.textContent = Leaderboard.online
-        ? 'Global leaderboard · one best run per player.'
+        ? 'Global leaderboard · best run per player and stake.'
         : 'Supabase is not configured.';
     } catch (err) {
       els.leaderboardList.innerHTML = `<li class="leaderboard-empty">Could not load scores: ${escapeHtml(err.message)}</li>`;
@@ -1176,7 +1176,7 @@
     }
     setScoreStatus('');
     try {
-      const best = await Leaderboard.bestFor(session.username);
+      const best = await Leaderboard.bestFor(session.username, difficulty);
       if (score <= best) return;
       await Leaderboard.submitScore(score, difficulty, duration);
       setScoreStatus(`New best! Stage ${score} in ${formatPlaytime(duration)} saved as ${session.username}.`);
@@ -1550,7 +1550,7 @@
     game.peekCharges = 0;
     clearPeek();
     shakeTable();
-    toast("TIME'S UP", 'lose');
+    toast(res.salvaged ? `TIME'S UP · +${money(res.salvaged)} SAVED` : "TIME'S UP", 'lose');
     updateHud();
     updateStreak(false);
     updatePreviews();
@@ -1678,7 +1678,8 @@
       audio.wrong();
       shakeTable();
       const stake = money(game.roundAnte);
-      toast(res.tie ? `TIE LOSES −${stake}` : `ROUND LOST −${stake}`, 'lose');
+      const saved = res.salvaged ? ` · +${money(res.salvaged)} SAVED` : '';
+      toast(`${res.tie ? `TIE LOSES −${stake}` : `ROUND LOST −${stake}`}${saved}`, 'lose');
       updateHud();
       await wait(800);
       if (myRun !== runId) return;
@@ -1801,6 +1802,7 @@
     const afterInterest = tax.afterInterest;
     const after = tax.after;
     $('#clear-stage').textContent = String(game.stage);
+    $('#clear-interest-label').textContent = `Interest · ${Math.round(tax.interestRate * 100)}%`;
     $('#clear-tax-label').textContent = `Tax · ${Math.round(tax.rate * 100)}%`;
     $('#clear-before').textContent = money(before);
     $('#clear-interest').textContent = `+${money(tax.interest)}`;
@@ -1854,81 +1856,129 @@
     showScreen('screen-shop');
   }
 
+  /* Keep enough money to pay the next ante. */
+  function shopReserve() {
+    return game ? Math.round(game.ante * STAGE_GROWTH) : 0;
+  }
+
   function renderShop() {
+    const reserve = shopReserve();
+    const spendable = game.bankroll - reserve;
+    const nextQuota = Math.round(game.quota * QUOTA_GROWTH);
     $('#shop-stage').textContent = String(game.stage);
-    $('#shop-next-ante').textContent = money(Math.round(game.ante * STAGE_GROWTH));
-    $('#shop-next-quota').textContent = money(Math.round(game.quota * QUOTA_GROWTH));
-    $('#shop-next-ante').classList.toggle('is-danger', game.bankroll < Math.round(game.ante * STAGE_GROWTH));
+    $('#shop-next-ante').textContent = money(reserve);
+    $('#shop-next-quota').textContent = money(nextQuota);
+    $('#shop-next-ante').classList.toggle('is-danger', spendable < 0);
     $('#shop-balance').textContent = money(game.bankroll);
+    const reserveNote = $('#shop-reserve-note');
+    reserveNote.textContent =
+      spendable < 0 ? 'You are short of the next ante!' : `${money(spendable)} free to spend`;
+    reserveNote.classList.toggle('is-danger', spendable < 0);
 
     const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
     const rerollCost = shopRerollCost(game.stage);
     const rerollBtn = $('#btn-shop-reroll');
     rerollBtn.textContent = freeLeft > 0 ? t('shop.rerollFree') : t('shop.reroll', { n: money(rerollCost) });
-    rerollBtn.disabled = freeLeft === 0 && game.bankroll < rerollCost;
+    rerollBtn.disabled = freeLeft === 0 && spendable < rerollCost;
 
-    $('#shop-items').innerHTML = shopOffers
+    const pipsFor = (item, owned) =>
+      Array.from({ length: item.max }, (_, i) => `<span class="shop-pip ${i < owned ? 'is-filled' : ''}"></span>`).join('');
+
+    const offerCards = shopOffers
       .map((item) => {
         const price = shopPrice(item, game.stage);
         const sold = shopSold.has(item.id);
         const owned = game.ownedItems[item.id] || 0;
-        const affordable = game.bankroll >= price;
+        const maxed = owned >= item.max;
+        const affordable = spendable >= price;
+        const disabled = sold || maxed || !affordable;
         return `
-          <div class="shop-item ${sold ? 'is-sold' : ''}">
-            <div class="shop-item-icon">${item.icon}</div>
+          <article class="shop-card ${sold ? 'is-sold' : ''}">
+            <div class="shop-card-top">
+              <div class="shop-item-icon">${item.icon}</div>
+              <div class="shop-pips" title="${owned} of ${item.max} owned">
+                ${pipsFor(item, owned)}<span class="shop-pips-label">${owned}/${item.max}</span>
+              </div>
+            </div>
             <div class="shop-item-body">
-              <div class="shop-item-name">${item.name}${owned ? ` · owned ×${owned}` : ''}</div>
+              <div class="shop-item-name">${item.name}</div>
               <div class="shop-item-desc">${item.desc}</div>
             </div>
-            <button class="btn btn-gold shop-buy" data-item="${item.id}" ${sold || !affordable ? 'disabled' : ''}>
-              ${sold ? 'SOLD' : `BUY ${money(price)}`}
-            </button>
-          </div>`;
+            <div class="shop-card-foot">
+              <span class="shop-price-tag ${!affordable && !sold ? 'is-short' : ''}">${money(price)}</span>
+              <button class="btn btn-gold shop-buy" data-item="${item.id}" ${disabled ? 'disabled' : ''}>
+                ${sold ? 'SOLD' : maxed ? 'MAX' : 'BUY'}
+              </button>
+            </div>
+          </article>`;
       })
       .join('');
+    $('#shop-items').innerHTML =
+      offerCards || '<div class="shop-empty">Everything is maxed out. The house is impressed.</div>';
 
     $$('#shop-items .shop-buy').forEach((btn) => {
       btn.addEventListener('click', () => buyShopItem(btn.dataset.item));
     });
+
+    const consumableCards = consumableOffers
+      .map((item) => {
+        const price = shopPrice(item, game.stage);
+        const sold = consumableSold.has(item.id);
+        const full = game.inventory.length >= INVENTORY_MAX;
+        const affordable = spendable >= price;
+        const disabled = sold || full || !affordable;
+        const label = sold ? 'SOLD' : full ? 'FULL' : 'BUY';
+        return `
+          <article class="shop-card shop-card-consumable ${sold ? 'is-sold' : ''}">
+            <div class="shop-card-top">
+              <div class="shop-item-icon">${item.icon}</div>
+              <span class="shop-consumable-tag">ONE USE</span>
+            </div>
+            <div class="shop-item-body">
+              <div class="shop-item-name">${item.name}</div>
+              <div class="shop-item-desc">${item.desc}</div>
+            </div>
+            <div class="shop-card-foot">
+              <span class="shop-price-tag ${!affordable && !sold ? 'is-short' : ''}">${money(price)}</span>
+              <button class="btn btn-gold shop-buy" data-consumable="${item.id}" ${disabled ? 'disabled' : ''}>${label}</button>
+            </div>
+          </article>`;
+      })
+      .join('');
+    els.shopConsumables.innerHTML =
+      consumableCards || '<div class="shop-empty">Nothing on the counter right now.</div>';
+
+    $$('#shop-consumables .shop-buy').forEach((btn) => {
+      btn.addEventListener('click', () => buyConsumable(btn.dataset.consumable));
+    });
+
+    $('#shop-pocket-slots').innerHTML = Array.from({ length: INVENTORY_MAX }, (_, i) => {
+      const id = game.inventory[i];
+      const def = id ? CONSUMABLES.find((c) => c.id === id) : null;
+      return `
+        <div class="shop-pocket ${def ? 'is-filled' : ''}">
+          <span class="shop-pocket-icon">${def ? def.icon : '·'}</span>
+          <span class="shop-pocket-name">${def ? def.name : 'EMPTY SLOT'}</span>
+        </div>`;
+    }).join('');
 
     const ownedEntries = Object.entries(game.ownedItems);
     $('#shop-owned').innerHTML = ownedEntries.length
       ? ownedEntries
           .map(([id, count]) => {
             const def = SHOP_ITEMS.find((i) => i.id === id);
-            return `<span class="owned-chip">${def ? def.name : id} ×${count}</span>`;
+            return `<span class="owned-chip"><b>${def ? def.icon : '?'}</b>${def ? def.name : id}<i>×${count}</i></span>`;
           })
           .join('')
-      : '<span class="owned-empty">No items yet – your buffs will show up here.</span>';
-
-    els.shopConsumables.innerHTML = consumableOffers
-      .map((item) => {
-        const price = shopPrice(item, game.stage);
-        const sold = consumableSold.has(item.id);
-        const full = game.inventory.length >= INVENTORY_MAX;
-        const affordable = game.bankroll >= price;
-        const label = sold ? 'SOLD' : full ? 'FULL' : `BUY ${money(price)}`;
-        return `
-          <div class="shop-item ${sold ? 'is-sold' : ''}">
-            <div class="shop-item-icon">${item.icon}</div>
-            <div class="shop-item-body">
-              <div class="shop-item-name">${item.name}</div>
-              <div class="shop-item-desc">${item.desc}</div>
-            </div>
-            <button class="btn btn-gold shop-buy" data-consumable="${item.id}" ${sold || full || !affordable ? 'disabled' : ''}>${label}</button>
-          </div>`;
-      })
-      .join('');
-
-    $$('#shop-consumables .shop-buy').forEach((btn) => {
-      btn.addEventListener('click', () => buyConsumable(btn.dataset.consumable));
-    });
+      : '<span class="owned-empty">No upgrades yet – your bonuses will show up here.</span>';
   }
 
   function buyShopItem(id) {
     const item = shopOffers.find((i) => i.id === id);
     if (!item || shopSold.has(id)) return;
-    if (!game.buyItem(item, shopPrice(item, game.stage))) return;
+    const price = shopPrice(item, game.stage);
+    if (game.bankroll - price < shopReserve()) return;
+    if (!game.buyItem(item, price)) return;
     shopSold.add(id);
     audio.cashout();
     toast(`${item.name} acquired!`, 'win');
@@ -1942,7 +1992,7 @@
     const cost = shopRerollCost(game.stage);
     if (freeLeft > 0) {
       freeRerollsUsed += 1;
-    } else if (game.bankroll >= cost) {
+    } else if (game.bankroll - cost >= shopReserve()) {
       game.bankroll -= cost;
     } else {
       return;
@@ -1988,7 +2038,7 @@
       return;
     }
     const price = shopPrice(item, game.stage);
-    if (game.bankroll < price) return;
+    if (game.bankroll - price < shopReserve()) return;
     game.bankroll -= price;
     game.inventory.push(id);
     consumableSold.add(id);
@@ -2023,6 +2073,9 @@
     const chips = [];
     if (game.nextGainMultiplier > 1) {
       chips.push(`<span class="buff-chip double">×${game.nextGainMultiplier} NEXT WIN</span>`);
+    }
+    if (game.bonusHeat > 0) {
+      chips.push(`<span class="buff-chip heat">+${game.bonusHeat} HEAT NEXT WIN</span>`);
     }
     if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
     els.buffRow.innerHTML = chips.join('');
@@ -2103,6 +2156,9 @@
     } else if (id === 'double') {
       game.nextGainMultiplier = Math.min(4, game.nextGainMultiplier * 2);
       toast(`DOUBLE DOWN ×${game.nextGainMultiplier}`, 'win');
+    } else if (id === 'heat_up') {
+      game.bonusHeat += 3;
+      toast('HEAT UP · +3 NEXT WIN', 'win');
     } else if (id === 'shield') {
       game.shieldActive = true;
       toast('SAFETY NET ARMED', 'win');

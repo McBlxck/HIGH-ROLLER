@@ -6,7 +6,7 @@
 const DECKS = [
   {
     id: 'parlor',
-    name: 'The Parlor',
+    name: 'Standard Deck',
     tagline: 'A fair table',
     desc: 'The standard deck. No tricks, no modifiers.',
     modifierLabel: 'NO MODIFIER',

@@ -5,6 +5,30 @@
 
 const CHANGELOG = [
   {
+    version: '0.44',
+    changes: [
+      'Shop redesign: upgrade cards with medallions, ownership pips and price tags, a consumables counter with your pocket slots, an active-bonuses row and a cleaner action bar.',
+      'Five new upgrades: Vault Keeper (+2% interest, +$50 cap), Quick Draw (+1s decision timer), Sharp Eye (+20% risk payout), Piggy Bank (15% of a lost pot saved), Hedge Fund (+8% cashout).',
+      'New consumable: Heat Up – your next win counts +3 heat.',
+      'The stage-clear screen shows your actual interest rate.',
+    ],
+  },
+  {
+    version: '0.43.1',
+    changes: [
+      'Renamed the last "The Parlor" mentions to Standard Deck.',
+      'Leaderboard note now says "best run per player and stake".',
+    ],
+  },
+  {
+    version: '0.43',
+    changes: [
+      'Shop purchases are blocked when they would leave you below the next ante – no more buying yourself into bankruptcy.',
+      'Personal bests are tracked per stake, and the leaderboard can show all three best runs of a player.',
+      'The Parlor is now called Standard Deck.',
+    ],
+  },
+  {
     version: '0.42.4',
     changes: ['The language button is square with the same border as SETTINGS.'],
   },

@@ -162,6 +162,14 @@ class AudioEngine {
     this.tone({ freq: 780, type: 'triangle', dur: 0.12, gain: 0.08, when: 0.06 });
   }
 
+  /* Chip snapped into the deck rack. */
+  chip() {
+    this.resume();
+    this.tone({ freq: 1400, type: 'triangle', dur: 0.08, gain: 0.08 });
+    this.tone({ freq: 1900, type: 'sine', dur: 0.12, gain: 0.06, when: 0.05 });
+    this.noise({ dur: 0.04, gain: 0.03, freq: 5000 });
+  }
+
   burn() {
     this.resume();
     this.noise({ dur: 0.5, gain: 0.14, freq: 900, q: 0.6 });

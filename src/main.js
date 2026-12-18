@@ -129,6 +129,9 @@
     { min: 8, level: 4, label: 'UNSTOPPABLE!' },
   ];
 
+  /* Locked teaser decks – they only fill the scrollable row for now. */
+  const PLACEHOLDER_DECKS = 4;
+
   /* ============================================================
      Screens & overlays
      ============================================================ */
@@ -151,6 +154,7 @@
     setHype(0);
     updatePotHeat();
     stopDecisionTimer();
+    $('.menu-main').classList.remove('is-deck-picking');
     hideOverlays();
     showScreen('screen-menu');
     els.difficultyPanel.classList.add('hidden');
@@ -162,8 +166,21 @@
      ============================================================ */
   function renderDecks() {
     const sigils = ['♠', '♥', '♦', '♣'];
-    els.difficultyList.innerHTML = DECKS.map((deck, i) => {
+    const pending = DeckProgress.pending.slice();
+    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red' };
+
+    const deckCards = DECKS.map((deck, i) => {
       const done = DeckProgress.deckCount(deck.id);
+      const chipRow = STAKES.map((stake) => {
+        const filled = DeckProgress.isComplete(deck.id, stake.id);
+        const isNew = pending.includes(`${deck.id}:${stake.id}`);
+        const delay = isNew ? pending.indexOf(`${deck.id}:${stake.id}`) * 0.18 : 0;
+        return `
+          <span class="deck-chip-slot ${filled ? 'is-filled' : ''}">
+            ${filled ? `<span class="chip-icon ${chipClass[stake.id] || ''} ${isNew ? 'chip-insert' : ''}" ${isNew ? `style="animation-delay: ${delay}s"` : ''} aria-hidden="true"><i class="spark spark-1">✦</i><i class="spark spark-2">✧</i><i class="spark spark-3">✦</i></span>` : ''}
+          </span>`;
+      }).join('');
+
       return `
         <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''}" data-deck="${deck.id}">
           <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
@@ -171,24 +188,85 @@
           <span class="diff-name">${deck.name}</span>
           <span class="diff-tagline">${deck.tagline}</span>
           <span class="deck-mod">${deck.modifierLabel}</span>
-          <span class="deck-progress">${done} / ${STAKES.length} stakes</span>
+          <span class="deck-chip-row" aria-hidden="true">${chipRow}</span>
         </button>`;
     }).join('');
-    $$('#difficulty-list .deck-card').forEach((btn) => {
+
+    const placeholderCards = Array.from({ length: PLACEHOLDER_DECKS }, () => `
+      <button type="button" class="difficulty-card deck-card is-placeholder" disabled>
+        <span class="deck-sigil" aria-hidden="true">?</span>
+        <span class="diff-name">COMING SOON...</span>
+        <span class="diff-tagline">???</span>
+        <span class="deck-mod">LOCKED</span>
+        <span class="deck-chip-row" aria-hidden="true">
+          <span class="deck-chip-slot"></span><span class="deck-chip-slot"></span><span class="deck-chip-slot"></span>
+        </span>
+      </button>`).join('');
+
+    els.difficultyList.innerHTML = deckCards + placeholderCards;
+
+    $$('#difficulty-list .deck-card[data-deck]').forEach((btn) => {
       btn.addEventListener('click', () => {
         audio.click();
         openDeckPick(btn.dataset.deck);
       });
     });
+
+    /* Play the chip-insert feedback once for newly completed stakes. */
+    if (pending.length) {
+      DeckProgress.takePending();
+      pending.forEach((entry, i) => {
+        setTimeout(() => audio.chip(), 320 + i * 180);
+      });
+    }
+
+    requestAnimationFrame(updateDeckFades);
   }
 
-  /* Mouse wheel scrolls the deck row horizontally. */
+  /* Soft fades on the deck row edges while there is content to scroll to. */
+  function updateDeckFades() {
+    const list = els.difficultyList;
+    const max = list.scrollWidth - list.clientWidth;
+    list.classList.toggle('fade-left', list.scrollLeft > 4);
+    list.classList.toggle('fade-right', max > 4 && list.scrollLeft < max - 4);
+  }
+
+  /* Mouse wheel scrolls the deck row horizontally (quick eased animation). */
+  let deckScrollTarget = null;
+  let deckScrollTimer = null;
+  let deckScrollRaf = null;
+
+  function animateDeckScroll(target) {
+    const list = els.difficultyList;
+    cancelAnimationFrame(deckScrollRaf);
+    const start = list.scrollLeft;
+    const delta = target - start;
+    if (Math.abs(delta) < 1) return;
+    const duration = 170;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      list.scrollLeft = start + delta * eased;
+      if (t < 1) deckScrollRaf = requestAnimationFrame(step);
+    };
+    deckScrollRaf = requestAnimationFrame(step);
+  }
+
+  els.difficultyList.addEventListener('scroll', updateDeckFades);
   els.difficultyList.addEventListener(
     'wheel',
     (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       e.preventDefault();
-      els.difficultyList.scrollLeft += e.deltaY;
+      const list = els.difficultyList;
+      if (deckScrollTarget === null) deckScrollTarget = list.scrollLeft;
+      deckScrollTarget = Math.max(0, Math.min(list.scrollWidth - list.clientWidth, deckScrollTarget + e.deltaY));
+      animateDeckScroll(deckScrollTarget);
+      clearTimeout(deckScrollTimer);
+      deckScrollTimer = setTimeout(() => {
+        deckScrollTarget = null;
+      }, 250);
     },
     { passive: false },
   );
@@ -200,6 +278,16 @@
     $('#deckpick-desc').textContent = deck.desc;
     $('#deckpick-mod').textContent = deck.modifierLabel;
     const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red' };
+
+    /* Chip stance summary at the top of the stake selection. */
+    $('#stake-rack').innerHTML = STAKES.map((stake) => {
+      const done = DeckProgress.isComplete(deckId, stake.id);
+      return `
+        <span class="deck-chip-slot ${done ? 'is-filled' : ''}" title="${stake.name} stake">
+          ${done ? `<span class="chip-icon ${chipClass[stake.id] || ''}" aria-hidden="true"></span>` : ''}
+        </span>`;
+    }).join('');
+
     $('#stake-list').innerHTML = STAKES.map((stake) => {
       const done = DeckProgress.isComplete(deckId, stake.id);
       const quota = deck.modifier === 'quota' ? Math.round(stake.quota * 1.5) : stake.quota;
@@ -228,12 +316,14 @@
   $('#btn-play').addEventListener('click', () => {
     audio.click();
     renderDecks();
+    $('.menu-main').classList.add('is-deck-picking');
     els.menuButtons.classList.add('hidden');
     els.difficultyPanel.classList.remove('hidden');
   });
 
   $('#btn-difficulty-back').addEventListener('click', () => {
     audio.click();
+    $('.menu-main').classList.remove('is-deck-picking');
     els.difficultyPanel.classList.add('hidden');
     els.menuButtons.classList.remove('hidden');
   });
@@ -1047,16 +1137,13 @@
     const duration = game.runSeconds;
     const difficulty = game.difficulty.key;
     if (!session || session.guest) {
-      setScoreStatus('Guest run – score not saved.');
+      setScoreStatus('');
       return;
     }
-    setScoreStatus('Checking personal best…');
+    setScoreStatus('');
     try {
       const best = await Leaderboard.bestFor(session.username);
-      if (score <= best) {
-        setScoreStatus(`No new best (Stage ${best}) – not saved.`);
-        return;
-      }
+      if (score <= best) return;
       await Leaderboard.submitScore(score, difficulty, duration);
       setScoreStatus(`New best! Stage ${score} in ${formatPlaytime(duration)} saved as ${session.username}.`);
       if ($('#screen-leaderboard').classList.contains('is-active')) {

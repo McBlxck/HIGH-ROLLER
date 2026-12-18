@@ -48,21 +48,34 @@ const STAKES = [
 const STAKE_CLEAR_STAGE = 10;
 
 const DECK_PROGRESS_KEY = 'highroller.decks.v1';
+const DECK_PENDING_KEY = 'highroller.decks.pending.v1';
 
 const DeckProgress = {
   data: {},
+  /* Completed stakes whose chip animation has not played yet. */
+  pending: [],
 
   load() {
     try {
       this.data = JSON.parse(localStorage.getItem(DECK_PROGRESS_KEY)) || {};
+      this.pending = JSON.parse(localStorage.getItem(DECK_PENDING_KEY)) || [];
     } catch {
       this.data = {};
+      this.pending = [];
     }
   },
 
   save() {
     try {
       localStorage.setItem(DECK_PROGRESS_KEY, JSON.stringify(this.data));
+    } catch {
+      /* storage unavailable */
+    }
+  },
+
+  savePending() {
+    try {
+      localStorage.setItem(DECK_PENDING_KEY, JSON.stringify(this.pending));
     } catch {
       /* storage unavailable */
     }
@@ -77,8 +90,17 @@ const DeckProgress = {
     if (!this.data[deckId]) this.data[deckId] = {};
     if (this.data[deckId][stakeId]) return false;
     this.data[deckId][stakeId] = true;
+    this.pending.push(`${deckId}:${stakeId}`);
     this.save();
+    this.savePending();
     return true;
+  },
+
+  takePending() {
+    const list = this.pending.slice();
+    this.pending = [];
+    this.savePending();
+    return list;
   },
 
   deckCount(deckId) {

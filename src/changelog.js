@@ -5,6 +5,82 @@
 
 const CHANGELOG = [
   {
+    version: '0.41.13',
+    changes: ['The deck selection shows the "Choose your deck" title again.'],
+  },
+  {
+    version: '0.41.12',
+    changes: [
+      'The deck row has no visible scrollbar any more (scrolling still works).',
+      'The Hard stake accent is red, matching its chip.',
+    ],
+  },
+  {
+    version: '0.41.11',
+    changes: ['The deck row can scroll far enough to center the first and the last deck on screen.'],
+  },
+  {
+    version: '0.41.10',
+    changes: [
+      'Deck cards are even taller and a little wider.',
+      'The stake selection shows the chip rack too.',
+    ],
+  },
+  {
+    version: '0.41.9',
+    changes: ['The game logo is hidden while the deck selection is open.'],
+  },
+  {
+    version: '0.41.8',
+    changes: ['Deck tagline, modifier and chip rack are anchored together at the bottom, so they no longer shift with the deck name length.'],
+  },
+  {
+    version: '0.41.7',
+    changes: [
+      'Each earned chip now has several colored sparkles.',
+      'The deck selection has no title any more, and the deck cards are taller.',
+    ],
+  },
+  {
+    version: '0.41.6',
+    changes: [
+      'The chip rack sits at the bottom edge of each deck card, and the stake counter text is gone.',
+      'Earned chips sparkle in their own colour.',
+      'The deck row scrolls a bit faster.',
+    ],
+  },
+  {
+    version: '0.41.5',
+    changes: [
+      'Every deck shows a dashed chip rack with its Easy / Medium / Hard chips; newly earned chips pop in with effects and a sound.',
+      'The deck row fades softly at the screen edges instead of cutting off hard.',
+    ],
+  },
+  {
+    version: '0.41.4',
+    changes: ['Fixed the top edge of deck cards being clipped while hovering.'],
+  },
+  {
+    version: '0.41.3',
+    changes: [
+      'Placeholder decks just say COMING SOON... now.',
+      'No score message at the end of a run when nothing is saved (guest or no new best).',
+      'Main menu: the info button sits at the very bottom, with the studio and version text above it.',
+      'Fixed the deck row overshooting the screen when UI scaling is active.',
+    ],
+  },
+  {
+    version: '0.41.2',
+    changes: [
+      'Deck cards are bigger and taller, and the deck row scrolls across the full screen width – with 4 locked placeholder decks.',
+      'The "no new best" message at the end of a run is gone.',
+    ],
+  },
+  {
+    version: '0.41.1',
+    changes: ['The deck row scrolls smoothly with the mouse wheel.'],
+  },
+  {
     version: '0.41',
     changes: [
       'The deck selection is a horizontal row of taller cards – scroll it with the mouse wheel.',

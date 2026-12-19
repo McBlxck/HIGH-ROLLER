@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.47.6** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.48.1** by xmc studios.
 
 ## Run
 
@@ -22,9 +22,12 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 
 | Stake | Ante | Quota |
 | --- | --- | --- |
-| Easy | $10 | $300 |
+| Easy | $10 | $250 |
 | Medium | $15 | $500 |
 | Hard | $20 | $1,000 |
+| Ultimate | $25 | $1,250 |
+
+The **Ultimate Stake** unlocks once Easy, Medium and Hard are cleared on that deck. In it every guess has a **4% chance** to draw the **Evil Joker**: the pot burns and you lose twice the ante (four times the ante after Double Down). Clearing it turns the deck card pink.
 
 Decks: **Standard Deck** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 for easy / medium / hard) for cosmetic card skins. Completing all three stakes of a deck also unlocks that deck's special card skin (Noir, Velvet Vault, Sands of Time, Phantom) – shown in the Card Shop but never for sale.
 
@@ -33,7 +36,7 @@ Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3
 ## Items
 
 - **Shop upgrades** (permanent, max 3 each): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias, Free Reroll, Vault Keeper, Quick Draw, Sharp Eye, Piggy Bank, Hedge Fund.
-- **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Mult Up (next win counts +3 mult).
+- **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Encore (next correct guess pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Mult Up (next correct guess counts +3 mult).
 - Click the deck in-game or in the shop to inspect your deck.
 
 ## Leaderboard (Supabase)
@@ -43,7 +46,7 @@ The global scoreboard is stored in Supabase and read/written directly from the b
 Setup:
 
 1. Open your Supabase project → **SQL Editor** → New query.
-2. Paste and run [`supabase/schema.sql`](supabase/schema.sql) (leaderboard + feedback), [`supabase/players.sql`](supabase/players.sql) (accounts + cloud progress) and [`supabase/app-version.sql`](supabase/app-version.sql) (update checker).
+2. Paste and run [`supabase/schema.sql`](supabase/schema.sql) (leaderboard + feedback), [`supabase/players.sql`](supabase/players.sql) (accounts + cloud progress), [`supabase/app-version.sql`](supabase/app-version.sql) (update checker) and [`supabase/ultimate-stake.sql`](supabase/ultimate-stake.sql) (Ultimate Stake on the leaderboard).
 3. Already ran an older schema? Run [`supabase/leaderboard-update.sql`](supabase/leaderboard-update.sql) once – it adds the run-time column and clears the old leaderboard entries.
 4. That's it – the game connects with the values in `src/supabase-config.js`.
 
@@ -76,7 +79,7 @@ update public.app_meta set latest_version = '0.47', updated_at = now() where id 
 ```
 index.html · styles.css · README.md
 src/  deck.js · decks.js · events.js · game.js · shop.js · settings.js · audio.js · supabase-config.js · leaderboard.js · cloud.js · update-check.js · achievements.js · cosmetics.js · stats.js · i18n.js · changelog.js · ui.js · main.js
-supabase/  schema.sql · players.sql · app-version.sql · leaderboard-update.sql
+supabase/  schema.sql · players.sql · app-version.sql · ultimate-stake.sql · leaderboard-update.sql
 ```
 
 All graphics are generated with HTML/CSS/SVG and all sound is synthesized with the Web Audio API. Version bumps by 0.1 with every gameplay change.

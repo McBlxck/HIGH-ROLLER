@@ -22,6 +22,9 @@ const TAX_BRACKETS = [
 const INTEREST_RATE = 0.05;
 const INTEREST_CAP = 1500;
 
+/* Ultimate stake: chance that a guess draws the Evil Joker instead of a real card. */
+const EVIL_JOKER_CHANCE = 0.04;
+
 /* Pure progressive tax for an amount. */
 function taxFor(amount) {
   let remaining = Math.max(0, amount);
@@ -92,7 +95,7 @@ class Game {
     /* Shop buffs that hook into specific moments.
        A win's mult is: streak mult × odds mult × shop factor. */
     this.gainBonus = 0; /* Fat Stack: share bonus on every win */
-    this.bonusMult = 0; /* Mult Up consumable: extra mult for the next win */
+    this.bonusMult = 0; /* Mult Up consumable: extra mult for the next correct guess */
     this.oddsBonus = 0; /* Sharp Eye: bonus on the odds mult */
     this.interestBonus = 0; /* Vault Keeper: extra interest rate */
     this.interestCapBonus = 0; /* Vault Keeper: extra interest cap */
@@ -114,6 +117,10 @@ class Game {
   /* Compatibility for the leaderboard / achievements that use a difficulty key. */
   get difficulty() {
     return { key: this.stakeDef.difficultyKey, label: this.stakeDef.name };
+  }
+
+  get isUltimate() {
+    return Boolean(this.stakeDef.ultimate);
   }
 
   countOf(rank) {
@@ -148,7 +155,7 @@ class Game {
     return Boolean(this.houseEvent && this.houseEvent.id === id);
   }
 
-  /* What the next win would pay for each direction (for button previews). */
+  /* What the next correct guess would pay for each direction (for button previews). */
   preview(direction) {
     if (!this.roundActive || !this.topCard) {
       return { possible: false, chance: 0, gain: 0, total: this.pot };
@@ -192,9 +199,14 @@ class Game {
     if (!this.roundActive) return null;
 
     const prevCard = this.topCard;
-    const card = this.devAlwaysWin
-      ? this.deck.drawFavorable(direction, prevCard.rank)
-      : this.deck.draw();
+    /* Ultimate stake: rarely the cursed Evil Joker shows up instead of a real card. */
+    const card =
+      this.isUltimate && Math.random() < EVIL_JOKER_CHANCE
+        ? EVIL_JOKER
+        : this.devAlwaysWin
+          ? this.deck.drawFavorable(direction, prevCard.rank)
+          : this.deck.draw();
+    if (card.joker) return this.evilJoker(card, prevCard);
     const cmp = card.rank - prevCard.rank;
 
     /* Tie: normally a push. Tight House turns it into a wrong guess. */
@@ -255,8 +267,7 @@ class Game {
   }
 
   /* Burns the pot on a loss. Piggy Bank returns a share of it to the bankroll. */
-  burnPot() {
-    const lost = this.pot;
+  burnPot() {    const lost = this.pot;
     const salvaged = Math.round(lost * this.salvageRate);
     if (salvaged > 0) {
       this.bankroll += salvaged;
@@ -267,6 +278,24 @@ class Game {
     this.lastMultiplier = 1;
     this.roundActive = false;
     return { lost, salvaged };
+  }
+
+  /* The Evil Joker burns the pot and takes twice the ante
+     (the ante is already doubled after Double Down, so this takes double of that). */
+  evilJoker(card, prevCard) {
+    const burned = this.burnPot();
+    const penalty = this.roundAnte * 2;
+    const before = this.bankroll;
+    this.bankroll = Math.max(0, before - penalty);
+    return {
+      outcome: 'joker',
+      card,
+      prevCard,
+      lost: burned.lost,
+      salvaged: burned.salvaged,
+      penalty,
+      taken: before - this.bankroll,
+    };
   }
 
   /* Double the stake for this round – only before your first win. */

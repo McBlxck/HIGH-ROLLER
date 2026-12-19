@@ -723,7 +723,24 @@ body.crt::after {
   box-shadow: 0 0 24px rgba(244, 185, 66, 0.45), 0 8px 0 rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.12);
 }
 
-.deckpick-card { max-width: 480px; grid-column: 2; }
+/* Ultimate Stake cleared: the deck card turns pink and sparkles even more. */
+.deck-card.is-ultimate {
+  border-color: rgba(255, 95, 176, 0.75);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 95, 176, 0.14) 0 2px, transparent 2px 10px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.2)),
+    var(--felt-light);
+  box-shadow: 0 0 30px rgba(255, 95, 176, 0.4), 0 8px 0 rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.deck-card.is-ultimate .deck-sparkles i {
+  display: block;
+  color: #ff9ad5;
+  animation-duration: 1.1s;
+  text-shadow: 0 0 10px rgba(255, 95, 176, 0.8);
+}
+
+.overlay .deckpick-card { width: min(580px, 94vw); max-width: 580px; grid-column: 2; }
 
 /* Deck reward skin shown beside the stake selection – the stake window stays centered */
 .deckpick-row {
@@ -799,6 +816,18 @@ body.crt::after {
 .stake-btn.stake-easy { border-left: 4px solid #2f9e6a; }
 .stake-btn.stake-medium { border-left: 4px solid #f4d35e; }
 .stake-btn.stake-hard { border-left: 4px solid #d92b2b; }
+.stake-btn.stake-ultimate { border-left: 4px solid #ff5fb0; }
+.stake-btn.is-locked { opacity: 0.45; cursor: not-allowed; }
+.stake-btn.is-locked:hover { transform: none; border-color: rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); }
+
+.stake-joker {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #ff9ad5;
+}
 
 .stake-btn:hover {
   border-color: rgba(244, 185, 66, 0.5);
@@ -1682,6 +1711,16 @@ select {
 }
 .card.skin-phantom.red { color: #f0c9e0; }
 
+/* Evil Joker (Ultimate Stake) – cursed card, never part of the deck. */
+.card.is-joker {
+  background:
+    radial-gradient(circle at 30% 12%, rgba(255, 180, 220, 0.35), transparent 46%),
+    linear-gradient(160deg, #3a0f23 0%, #16040b 42%, #4a1230 62%, #1a0610 84%, #561538 100%);
+  color: #ffb3d9;
+}
+.card.is-joker::after { border-color: rgba(255, 150, 200, 0.35); }
+.card.is-joker .card-center { text-shadow: 0 0 12px rgba(255, 95, 176, 0.8); }
+
 /* ---------- flip card ---------- */
 .flip-wrap {
   position: absolute;
@@ -1706,6 +1745,14 @@ select {
 
 .flip-wrap.to-slot { transform: translate(0, 0) rotate(0deg); }
 .flip-wrap.discard { transform: translate(58%, 42%) rotate(16deg); opacity: 0; }
+
+/* After the Evil Joker the next card slides into the slot. */
+@keyframes cardSlideIn {
+  from { transform: translateY(26px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.top-card-slot .card.card-slide-in { animation: cardSlideIn 0.28s ease-out; }
 
 .flip-inner {
   position: relative;
@@ -2108,6 +2155,40 @@ select {
 
 .overlay-sub { color: #a8bcae; font-size: 14px; margin-bottom: 6px; }
 
+/* Evil Joker intro (Ultimate Stake) */
+.joker-intro-card { max-width: 520px; border-color: rgba(255, 95, 176, 0.4); }
+
+.joker-intro-visual { display: flex; justify-content: center; }
+
+.joker-intro-visual .card {
+  width: 120px;
+  height: 168px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 95, 176, 0.25);
+}
+
+.joker-title {
+  color: #ff9ad5;
+  text-shadow: 0 0 24px rgba(255, 95, 176, 0.45), 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.joker-intro-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.joker-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 95, 176, 0.3);
+  background: rgba(255, 95, 176, 0.07);
+}
+
+.joker-stat span { font-size: 8px; letter-spacing: 0.16em; color: #b98aa6; }
+
+.joker-stat strong { font-family: var(--font-display); font-size: 14px; color: #ff9ad5; }
+
+.joker-intro-note { margin: 0; font-size: 11.5px; line-height: 1.5; color: #a8bcae; }
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2501,6 +2582,7 @@ select {
 .chip-yellow { --chip-a: #f4d35e; --chip-b: #1c1412; --chip-dash: rgba(0, 0, 0, 0.45); }
 .chip-red { --chip-a: #d92b2b; --chip-b: #1c1412; }
 .chip-purple { --chip-a: #9b4fd1; --chip-b: #1a0b2a; }
+.chip-pink { --chip-a: #ff5fb0; --chip-b: #1a0a14; }
 
 .chips-balance strong {
   font-family: var(--font-display);

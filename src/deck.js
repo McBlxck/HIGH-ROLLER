@@ -32,6 +32,14 @@ function rankLabel(value) {
   return rank ? rank.label : String(value);
 }
 
+/* Ultimate stake: a rare cursed card. Drawing it burns the pot and takes twice the ante. */
+const EVIL_JOKER = {
+  rank: 0,
+  label: 'J',
+  suit: { key: 'joker', symbol: '☠', color: 'red' },
+  joker: true,
+};
+
 function shuffleCards(cards) {
   const arr = [...cards];
   for (let i = arr.length - 1; i > 0; i -= 1) {

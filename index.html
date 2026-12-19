@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.47.6</title>
+  <title>High Roller — Pre-Release V 0.48.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.47.6</div>
+        <div id="menu-version">Pre-Release V 0.48.1</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -93,6 +93,7 @@
           <button class="tab" data-board="easy">EASY</button>
           <button class="tab" data-board="normal">NORMAL</button>
           <button class="tab" data-board="hard">HARD</button>
+          <button class="tab" data-board="ultimate">ULTIMATE</button>
         </div>
 
         <ol class="leaderboard-list" id="leaderboard-list"></ol>
@@ -232,6 +233,7 @@
             <div class="dev-actions">
               <button class="btn btn-ghost small" id="dev-money">+$1,000</button>
               <button class="btn btn-ghost small" id="dev-quota">SET BANKROLL TO QUOTA</button>
+              <button class="btn btn-ghost small" id="dev-win-stake">WIN STAKE</button>
               <button class="btn btn-ghost small" id="dev-unlock-all">UNLOCK ALL</button>
               <button class="btn btn-ghost small" id="dev-reset-all">RESET ALL PLAYERS</button>
             </div>
@@ -482,6 +484,22 @@
     </div>
   </div>
 
+  <!-- ============ EVIL JOKER INTRO (Ultimate Stake) ============ -->
+  <div class="overlay hidden" id="overlay-joker-intro">
+    <div class="overlay-card joker-intro-card">
+      <div class="joker-intro-visual" id="joker-intro-visual"></div>
+      <h2 class="overlay-title joker-title">EVIL JOKER</h2>
+      <p class="overlay-sub">The Ultimate Stake hides a cursed card in the deck.</p>
+      <div class="joker-intro-stats">
+        <div class="joker-stat"><span>CHANCE PER GUESS</span><strong>4%</strong></div>
+        <div class="joker-stat"><span>POT</span><strong>BURNED</strong></div>
+        <div class="joker-stat"><span>ANTE PENALTY</span><strong>×2</strong></div>
+      </div>
+      <p class="joker-intro-note">When it shows up, your pot is lost and twice the ante is taken from your bankroll – four times the ante after Double Down. The next card is dealt right after.</p>
+      <button class="btn btn-primary" id="btn-joker-continue">CONTINUE</button>
+    </div>
+  </div>
+
   <!-- ============ LOGIN / ACCOUNT ============ -->
   <div class="overlay hidden" id="overlay-auth">
     <div class="overlay-card auth-card">
@@ -569,7 +587,7 @@
         <section class="howto-section">
           <h3 class="howto-heading">ITEMS & INVENTORY</h3>
           <ul class="howto-list">
-            <li><strong>2 slots</strong>One-use items sit on the left (keys 1–2): Peek, Double Down, Safety Net, Heat Up.</li>
+            <li><strong>2 slots</strong>One-use items sit on the left (keys 1–2): Peek, Encore, Safety Net, Mult Up.</li>
             <li><strong>Shop stock</strong>Each upgrade max 3×, one consumable per shop. Free Reroll grants a free reroll each shop.</li>
             <li><strong>Deck</strong>Click the card stack to see every card in your deck.</li>
           </ul>
@@ -688,7 +706,7 @@
           <span class="modifier-guide-icon" aria-hidden="true">$</span>
           <div class="modifier-guide-body">
             <strong>Bonus pay per guess</strong>
-            <p>An extra percentage on top of every win.</p>
+            <p>An extra percentage of money on top of every correct guess.</p>
           </div>
         </div>
         <div class="modifier-guide-row">

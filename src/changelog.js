@@ -5,6 +5,40 @@
 
 const CHANGELOG = [
   {
+    version: '0.48.1',
+    changes: [
+      'Ultimate Stake: the stake window is wider, with the Evil Joker note on its own line under the ante/quota line.',
+      'Starting an Ultimate Stake run explains the Evil Joker – the timer waits until you press CONTINUE.',
+      'The Evil Joker stays on the table, then the next card slides in automatically.',
+      'Balance: Evil Joker chance is 4%, the Ultimate quota is $1,250 and the Easy quota is $250.',
+    ],
+  },
+  {
+    version: '0.48',
+    changes: [
+      'New Ultimate Stake for every deck: $25 ante, $2,000 quota – only selectable once Easy, Medium and Hard are cleared.',
+      'In the Ultimate Stake a guess can draw the Evil Joker (5%): the pot burns and you lose twice the ante (four times after Double Down).',
+      'Clearing the Ultimate Stake turns the deck card pink – pink hatching, border, glow and more sparkles.',
+      'The Ultimate Stake has its own pink chip and a leaderboard tab (run supabase/ultimate-stake.sql once).',
+      'Dev mode: a WIN STAKE button instantly wins and completes the current stake.',
+    ],
+  },
+  {
+    version: '0.47.8',
+    changes: [
+      'Fat Stack reads "Correct guesses pay 10% more".',
+      'The Modifier Guide explains "Bonus pay per guess" as an extra percentage of money on top of every correct guess.',
+    ],
+  },
+  {
+    version: '0.47.7',
+    changes: [
+      'Loaded Dice reads "+1 mult on every correct guess" now – "win" could be mistaken for a cashout or a stage win.',
+      'Mult Up is worded the same way ("next correct guess"), including its HUD chip and toast.',
+      'The Encore toast uses the item name, and the How to Play item list shows the current names (Encore, Mult Up).',
+    ],
+  },
+  {
     version: '0.47.6',
     changes: ['The permanent upgrade limit is 21 now (was 18).'],
   },

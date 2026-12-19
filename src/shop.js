@@ -8,7 +8,7 @@ const SHOP_ITEMS = [
     id: 'loaded_dice',
     icon: '+',
     name: 'Loaded Dice',
-    desc: '+1 mult on every win.',
+    desc: '+1 mult on every correct guess.',
     basePrice: 110,
     max: 3,
     apply(game) {
@@ -30,7 +30,7 @@ const SHOP_ITEMS = [
     id: 'fat_stack',
     icon: '$',
     name: 'Fat Stack',
-    desc: 'Right guesses pay 10% more.',
+    desc: 'Correct guesses pay 10% more.',
     basePrice: 150,
     max: 3,
     apply(game) {
@@ -176,7 +176,7 @@ const CONSUMABLES = [
     id: 'mult_up',
     icon: '♨',
     name: 'Mult Up',
-    desc: '+3 mult on your next win.',
+    desc: '+3 mult on your next correct guess.',
     basePrice: 60,
   },
 ];

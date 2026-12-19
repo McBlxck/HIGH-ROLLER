@@ -7,6 +7,7 @@ function cardElement(card, size = 'large', skin = null) {
   const skinId = skin || (typeof Cosmetics !== 'undefined' ? Cosmetics.equipped : 'classic');
   const el = document.createElement('div');
   el.className = ['card', card.suit.color, size, `skin-${skinId}`].filter(Boolean).join(' ');
+  if (card.joker) el.classList.add('is-joker');
   el.innerHTML = `
     <div class="card-fx" aria-hidden="true"></div>
     <div class="card-meteors" aria-hidden="true"></div>

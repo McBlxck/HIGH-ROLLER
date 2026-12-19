@@ -91,6 +91,7 @@
       chips: $('#overlay-chips'),
       skinpicker: $('#overlay-skinpicker'),
       modifiers: $('#overlay-modifiers'),
+      jokerIntro: $('#overlay-joker-intro'),
       deckpick: $('#overlay-deckpick'),
     },
   };
@@ -263,11 +264,12 @@
   function renderDecks() {
     const sigils = ['♠', '♥', '♦', '♣'];
     const pending = DeckProgress.pending.slice();
-    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red' };
+    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red', ultimate: 'chip-pink' };
 
     const deckCards = DECKS.map((deck, i) => {
       const done = DeckProgress.deckCount(deck.id);
       const deckComplete = DeckProgress.isDeckComplete(deck.id);
+      const ultimateDone = DeckProgress.isUltimateComplete(deck.id);
       const rewardSkin = CARD_SKINS.find((s) => s.deckReward === deck.id);
       const rewardStamped = rewardSkin && deckComplete;
       const rewardMini = rewardSkin
@@ -290,7 +292,7 @@
       }).join('');
 
       return `
-        <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''} ${deckComplete ? 'is-complete' : ''}" data-deck="${deck.id}">
+        <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${Math.min(done, 3)}` : ''} ${deckComplete ? 'is-complete' : ''} ${ultimateDone ? 'is-ultimate' : ''}" data-deck="${deck.id}">
           <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
           ${rewardMini}
           <span class="deck-sigil" aria-hidden="true">${sigils[i % sigils.length]}</span>
@@ -387,7 +389,7 @@
     $('#deckpick-name').textContent = deck.name;
     $('#deckpick-desc').textContent = deck.desc;
     $('#deckpick-mod').textContent = deck.modifierLabel;
-    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red' };
+    const chipClass = { easy: 'chip-green', medium: 'chip-yellow', hard: 'chip-red', ultimate: 'chip-pink' };
 
     /* Chip stance summary at the top of the stake selection. */
     $('#stake-rack').innerHTML = STAKES.map((stake) => {
@@ -400,13 +402,19 @@
 
     $('#stake-list').innerHTML = STAKES.map((stake) => {
       const done = DeckProgress.isComplete(deckId, stake.id);
+      const lockedStake = Boolean(stake.ultimate) && !DeckProgress.isUltimateUnlocked(deckId);
       const quota = deck.modifier === 'quota' ? Math.round(stake.quota * 1.5) : stake.quota;
+      const meta = lockedStake
+        ? 'LOCKED · CLEAR ALL THREE STAKES'
+        : stake.ultimate
+          ? `ANTE ${money(stake.ante)} · QUOTA ${money(quota)}<em class="stake-joker">☠ EVIL JOKER</em>`
+          : `ANTE ${money(stake.ante)} · QUOTA ${money(quota)}`;
       return `
-        <button class="stake-btn stake-${stake.id} ${done ? 'is-complete' : ''}" data-stake="${stake.id}">
+        <button class="stake-btn stake-${stake.id} ${done ? 'is-complete' : ''} ${lockedStake ? 'is-locked' : ''}" data-stake="${stake.id}" ${lockedStake ? 'disabled' : ''}>
           <span class="chip-icon ${chipClass[stake.id] || ''}" aria-hidden="true"></span>
           <span class="stake-name">${stake.name} STAKE</span>
-          <span class="stake-meta">ANTE ${money(stake.ante)} · QUOTA ${money(quota)}</span>
-          <span class="stake-state">${done ? '✓' : ''}</span>
+          <span class="stake-meta">${meta}</span>
+          <span class="stake-state">${done ? '✓' : lockedStake ? '🔒' : ''}</span>
         </button>`;
     }).join('');
     $$('#stake-list .stake-btn').forEach((btn) => {
@@ -685,6 +693,18 @@
     game.bankroll = game.quota;
     updateHud();
     audio.cashout();
+  });
+
+  /* Instantly wins (and completes) the stake of the current run. */
+  $('#dev-win-stake').addEventListener('click', () => {
+    if (!game) {
+      toast('Start a run first.', 'push');
+      return;
+    }
+    game.stage = Math.max(game.stage, STAKE_CLEAR_STAGE);
+    game.bankroll = game.quota;
+    updateHud();
+    handleStageClear();
   });
 
   $('#dev-unlock-all').addEventListener('click', () => {
@@ -1486,8 +1506,22 @@
     updateHud();
     updateStreak(false);
     showScreen('screen-game');
-    startRound();
+    const started = startRound();
+    /* The Ultimate Stake explains its Evil Joker before the first decision. */
+    if (started && game.isUltimate && game.stage === 1) openJokerIntro();
   }
+
+  function openJokerIntro() {
+    const visual = $('#joker-intro-visual');
+    visual.innerHTML = '';
+    visual.append(cardElement(EVIL_JOKER, 'large'));
+    els.overlays.jokerIntro.classList.remove('hidden');
+  }
+
+  $('#btn-joker-continue').addEventListener('click', () => {
+    audio.click();
+    els.overlays.jokerIntro.classList.add('hidden');
+  });
 
   function startRound() {
     if (!game) return false;
@@ -1871,6 +1905,28 @@
       renderBuffs();
       setLocked(false);
       startDecisionTimer();
+    } else if (res.outcome === 'joker') {
+      game.peekCharges = 0;
+      clearPeek();
+      audio.wrong();
+      shakeTable();
+      toast(`EVIL JOKER · −${money(res.lost)} POT · −${money(res.taken)} ANTE`, 'lose', 2200);
+      /* Keep the joker on the table – the player cannot guess against it. */
+      wrap.classList.add('to-slot');
+      await wait(260);
+      if (myRun !== runId) return;
+      els.topCardSlot.innerHTML = '';
+      els.topCardSlot.append(cardElement(res.card));
+      wrap.remove();
+      updateHud();
+      await wait(1000);
+      if (myRun !== runId) return;
+      const ok = startRound();
+      if (ok) {
+        const next = els.topCardSlot.querySelector('.card');
+        if (next) next.classList.add('card-slide-in');
+        setLocked(false);
+      }
     } else {
       game.peekCharges = 0;
       clearPeek();
@@ -2350,10 +2406,10 @@
     if (!game) return;
     const chips = [];
     if (game.nextGainMultiplier > 1) {
-      chips.push(`<span class="buff-chip double">×${game.nextGainMultiplier} NEXT WIN</span>`);
+      chips.push(`<span class="buff-chip double">×${game.nextGainMultiplier} NEXT CORRECT GUESS</span>`);
     }
     if (game.bonusMult > 0) {
-      chips.push(`<span class="buff-chip heat">+${game.bonusMult} MULT NEXT WIN</span>`);
+      chips.push(`<span class="buff-chip heat">+${game.bonusMult} MULT NEXT CORRECT GUESS</span>`);
     }
     if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
     els.buffRow.innerHTML = chips.join('');
@@ -2462,10 +2518,10 @@
       toast('PEEK ARMED · 3 CARDS', 'push');
     } else if (id === 'double') {
       game.nextGainMultiplier = Math.min(4, game.nextGainMultiplier * 2);
-      toast(`DOUBLE DOWN ×${game.nextGainMultiplier}`, 'win');
+      toast(`ENCORE ×${game.nextGainMultiplier}`, 'win');
     } else if (id === 'mult_up') {
       game.bonusMult += 3;
-      toast('MULT UP · +3 NEXT WIN', 'win');
+      toast('MULT UP · +3 NEXT CORRECT GUESS', 'win');
     } else if (id === 'shield') {
       game.shieldActive = true;
       toast('SAFETY NET ARMED', 'win');

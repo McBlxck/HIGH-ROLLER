@@ -39,10 +39,23 @@ const DECKS = [
 ];
 
 const STAKES = [
-  { id: 'easy', name: 'EASY', difficultyKey: 'easy', ante: 10, quota: 300, startBankroll: 100, chips: 5 },
+  { id: 'easy', name: 'EASY', difficultyKey: 'easy', ante: 10, quota: 250, startBankroll: 100, chips: 5 },
   { id: 'medium', name: 'MEDIUM', difficultyKey: 'normal', ante: 15, quota: 500, startBankroll: 100, chips: 10 },
   { id: 'hard', name: 'HARD', difficultyKey: 'hard', ante: 20, quota: 1000, startBankroll: 100, chips: 15 },
+  {
+    id: 'ultimate',
+    name: 'ULTIMATE',
+    difficultyKey: 'ultimate',
+    ante: 25,
+    quota: 1250,
+    startBankroll: 100,
+    chips: 25,
+    ultimate: true,
+  },
 ];
+
+/* The three regular stakes – the Ultimate Stake unlocks once all of them are done. */
+const BASE_STAKES = STAKES.filter((stake) => !stake.ultimate);
 
 /* A stake is completed once stage 10 is cleared on that deck + stake. */
 const STAKE_CLEAR_STAGE = 10;
@@ -109,7 +122,16 @@ const DeckProgress = {
   },
 
   isDeckComplete(deckId) {
-    return this.deckCount(deckId) === STAKES.length;
+    return BASE_STAKES.every((stake) => this.isComplete(deckId, stake.id));
+  },
+
+  /* The Ultimate Stake can only be picked after the three regular stakes. */
+  isUltimateUnlocked(deckId) {
+    return this.isDeckComplete(deckId);
+  },
+
+  isUltimateComplete(deckId) {
+    return this.isComplete(deckId, 'ultimate');
   },
 
   allComplete() {

@@ -8,7 +8,7 @@ const SHOP_ITEMS = [
     id: 'loaded_dice',
     icon: '+',
     name: 'Loaded Dice',
-    desc: '+1 heat multiplier on every win.',
+    desc: '+1 mult on every win.',
     basePrice: 110,
     max: 3,
     apply(game) {
@@ -118,11 +118,11 @@ const SHOP_ITEMS = [
     id: 'sharp_eye',
     icon: '◆',
     name: 'Sharp Eye',
-    desc: '+20% payout from the risk multiplier.',
+    desc: '+20% mult for risky calls.',
     basePrice: 150,
     max: 3,
     apply(game) {
-      game.riskBonus += 0.2;
+      game.oddsBonus += 0.2;
     },
   },
   {
@@ -173,10 +173,10 @@ const CONSUMABLES = [
     basePrice: 70,
   },
   {
-    id: 'heat_up',
+    id: 'mult_up',
     icon: '♨',
-    name: 'Heat Up',
-    desc: 'Your next win counts +3 heat.',
+    name: 'Mult Up',
+    desc: '+3 mult on your next win.',
     basePrice: 60,
   },
 ];

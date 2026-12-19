@@ -1323,7 +1323,9 @@
     if (game.bankroll >= game.quota && game.stageCashouts === 1) ids.push(`single_${game.difficulty.key}`);
     if (game.stage >= 5) ids.push('stage_5');
     if (game.stage >= 10) ids.push('stage_10');
-    if (game.multiplier >= 20) ids.push('mult_20');
+    /* The HUD badge shows pot ÷ ante, so that is what players see as "their" multiplier. */
+    const shownMultiplier = game.roundAnte > 0 ? Math.max(1, game.pot / game.roundAnte) : 1;
+    if (game.multiplier >= 20 || Math.round(shownMultiplier) >= 20) ids.push('mult_20');
     if (Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0) >= 5) ids.push('collector');
     if (game.streak >= 25) ids.push('streak_25');
     if (game.stage >= 15) ids.push('stage_15');
@@ -1958,13 +1960,16 @@
           audio.achievement();
         }
       }
-      if (!settings.dev) {
-        const ids = ['stake_first'];
-        if (DeckProgress.isDeckComplete(game.deckDef.id)) ids.push('deck_master');
-        if (DeckProgress.allComplete()) ids.push('all_decks');
-        const fresh = Achievements.unlock(ids);
-        if (fresh.length) notifyAchievements(fresh);
-      }
+    }
+
+    /* Deck achievements come from the saved deck state, not from "just completed",
+       so legacy or dev-cleared stakes still unlock them (unlock() de-duplicates). */
+    if (game.stage >= STAKE_CLEAR_STAGE && !settings.dev) {
+      const ids = ['stake_first'];
+      if (DeckProgress.isDeckComplete(game.deckDef.id)) ids.push('deck_master');
+      if (DeckProgress.allComplete()) ids.push('all_decks');
+      const fresh = Achievements.unlock(ids);
+      if (fresh.length) notifyAchievements(fresh);
     }
 
     const tax = game.applyTax();
@@ -2193,6 +2198,8 @@
     if (!game) return;
     audio.click();
     game.advanceStage();
+    /* The new stage is reached now – check stage achievements before the next round. */
+    checkRunAchievements();
     updateHud();
     updateStreak(false);
     showScreen('screen-game');
@@ -2257,8 +2264,8 @@
     if (game.nextGainMultiplier > 1) {
       chips.push(`<span class="buff-chip double">×${game.nextGainMultiplier} NEXT WIN</span>`);
     }
-    if (game.bonusHeat > 0) {
-      chips.push(`<span class="buff-chip heat">+${game.bonusHeat} HEAT NEXT WIN</span>`);
+    if (game.bonusMult > 0) {
+      chips.push(`<span class="buff-chip heat">+${game.bonusMult} MULT NEXT WIN</span>`);
     }
     if (game.shieldActive) chips.push('<span class="buff-chip shield">SAFETY NET</span>');
     els.buffRow.innerHTML = chips.join('');
@@ -2368,9 +2375,9 @@
     } else if (id === 'double') {
       game.nextGainMultiplier = Math.min(4, game.nextGainMultiplier * 2);
       toast(`DOUBLE DOWN ×${game.nextGainMultiplier}`, 'win');
-    } else if (id === 'heat_up') {
-      game.bonusHeat += 3;
-      toast('HEAT UP · +3 NEXT WIN', 'win');
+    } else if (id === 'mult_up') {
+      game.bonusMult += 3;
+      toast('MULT UP · +3 NEXT WIN', 'win');
     } else if (id === 'shield') {
       game.shieldActive = true;
       toast('SAFETY NET ARMED', 'win');
@@ -2501,8 +2508,23 @@
     startRun(game.deckDef.id, game.stakeDef.id);
   }
 
-  /* Double the stake for this round (before your first win).
-     The intent flag keeps it active for every following round of the stage. */
+  /* Left click: double the stake of the current pot only – never undoes. */
+  function doubleForPot() {
+    if (!game || locked || paused || anyOverlayOpen()) return;
+    if (game.roundDoubled) return;
+    if (!game.doubleDown()) {
+      audio.wrong();
+      return;
+    }
+    audio.cashout();
+    thumpTable();
+    toast('DOUBLE DOWN!', 'win');
+    updateHud();
+    updateStreak(false);
+    updatePreviews();
+  }
+
+  /* Right click: toggle the doubling (and its stage-wide intent) on/off. */
   function toggleDoubleDown() {
     if (!game || locked || paused || anyOverlayOpen()) return;
     let changed;
@@ -2529,7 +2551,7 @@
     updatePreviews();
   }
 
-  $('#btn-double-down').addEventListener('click', toggleDoubleDown);
+  $('#btn-double-down').addEventListener('click', doubleForPot);
   $('#btn-double-down').addEventListener('contextmenu', (e) => {
     e.preventDefault();
     toggleDoubleDown();

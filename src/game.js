@@ -51,7 +51,7 @@ function winChance(rank, direction, countOf = () => 1) {
 }
 
 /* Risky calls pay more, safe calls pay less. sqrt keeps it readable. */
-function riskFactor(chance) {
+function oddsFactor(chance) {
   if (chance <= 0) return 0;
   const odds = Math.sqrt((1 - chance) / chance);
   return Math.max(0.35, Math.min(4, odds));
@@ -90,9 +90,10 @@ class Game {
     this.multBonus = 0;
     this.multFactor = 1;
     this.flatGain = 0;
-    /* Shop buffs that hook into specific moments. */
-    this.bonusHeat = 0; /* Heat Up consumable: extra heat for the next win */
-    this.riskBonus = 0; /* Sharp Eye: payout bonus on the risk multiplier */
+    /* Shop buffs that hook into specific moments.
+       A win's mult is: streak mult × odds mult × shop factor. */
+    this.bonusMult = 0; /* Mult Up consumable: extra mult for the next win */
+    this.oddsBonus = 0; /* Sharp Eye: bonus on the odds mult */
     this.interestBonus = 0; /* Vault Keeper: extra interest rate */
     this.interestCapBonus = 0; /* Vault Keeper: extra interest cap */
     this.salvageRate = 0; /* Piggy Bank: share of a lost pot returned */
@@ -123,13 +124,14 @@ class Game {
     return winChance(rank, direction, (r) => this.countOf(r));
   }
 
-  heatFor(streak) {
+  /* Mult for the current streak (grows with every correct guess). */
+  streakMult(streak) {
     return MULTIPLIERS[Math.min(streak, MULTIPLIERS.length - 1)];
   }
 
-  /* Risk payout with Sharp Eye's bonus applied (used by preview and guess). */
-  riskFor(chance) {
-    return riskFactor(chance) * (1 + this.riskBonus);
+  /* Mult for the odds of the call, with Sharp Eye's bonus (used by preview and guess). */
+  oddsMult(chance) {
+    return oddsFactor(chance) * (1 + this.oddsBonus);
   }
 
   /* Wall-clock length of the run in seconds. */
@@ -153,9 +155,9 @@ class Game {
     }
     const chance = this.chanceFor(this.topCard.rank, direction);
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
-    const heat = this.heatFor(this.streak + 1) + this.multBonus + this.bonusHeat;
+    const mult = this.streakMult(this.streak + 1) + this.multBonus + this.bonusMult;
     const gain =
-      Math.round(this.roundAnte * heat * this.riskFor(chance) * this.multFactor) + this.flatGain;
+      Math.round(this.roundAnte * mult * this.oddsMult(chance) * this.multFactor) + this.flatGain;
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
@@ -215,10 +217,10 @@ class Game {
       const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
-      const heat = this.heatFor(this.streak) + this.multBonus + this.bonusHeat;
-      const multiplier = heat * this.riskFor(chance) * this.multFactor;
+      const mult = this.streakMult(this.streak) + this.multBonus + this.bonusMult;
+      const multiplier = mult * this.oddsMult(chance) * this.multFactor;
       let gain = Math.round(this.roundAnte * multiplier) + this.flatGain;
-      this.bonusHeat = 0;
+      this.bonusMult = 0;
       if (this.nextGainMultiplier > 1) {
         gain *= this.nextGainMultiplier;
         this.nextGainMultiplier = 1;
@@ -234,7 +236,7 @@ class Game {
         gain,
         multiplier,
         chance,
-        heat,
+        mult,
         pot: this.pot,
       };
     }

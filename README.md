@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.46.3** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.46.6** by xmc studios.
 
 ## Run
 
@@ -33,7 +33,7 @@ Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3
 ## Items
 
 - **Shop upgrades** (permanent, max 3 each): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias, Free Reroll, Vault Keeper, Quick Draw, Sharp Eye, Piggy Bank, Hedge Fund.
-- **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Heat Up (next win counts +3 heat).
+- **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Double Down (next win pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Mult Up (next win counts +3 mult).
 - Click the deck in-game or in the shop to inspect your deck.
 
 ## Leaderboard (Supabase)

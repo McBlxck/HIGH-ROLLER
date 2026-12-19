@@ -5,6 +5,28 @@
 
 const CHANGELOG = [
   {
+    version: '0.46.6',
+    changes: [
+      'Multiplier wording unified: the "heat" and "risk" multipliers are simply called mult now – e.g. "+1 mult on every win" and "+20% mult for risky calls".',
+      'The Heat Up consumable is now called Mult Up.',
+    ],
+  },
+  {
+    version: '0.46.5',
+    changes: [
+      'Deck achievements (Stake Claimed, Fully Polished, House Owner) are now granted from the saved deck state – old or dev-cleared stakes unlock them too.',
+      'Stage achievements (5/10/15) are checked as soon as the next stage starts.',
+      'Multiplier Maniac now also counts the multiplier shown in the HUD.',
+    ],
+  },
+  {
+    version: '0.46.4',
+    changes: [
+      'Left-clicking Double Down only doubles the current pot now – right-click toggles it (and the stage-wide intent) on and off.',
+      'The Card Skins button in the pause menu moved below Settings.',
+    ],
+  },
+  {
     version: '0.46.3',
     changes: ['The update hint now says "Press Ctrl + F5 to refresh".'],
   },

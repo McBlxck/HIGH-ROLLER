@@ -3768,6 +3768,67 @@ select {
 
 .shop-buy:disabled { opacity: 0.4; cursor: default; filter: grayscale(0.6); transform: none; }
 
+/* Special upgrades – one per run, pink and expensive. */
+.shop-card.is-special {
+  border-color: rgba(255, 95, 176, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 95, 176, 0.12), rgba(255, 95, 176, 0.03)),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 95, 176, 0.16), transparent 70%);
+  animation: specialGlow 2.8s ease-in-out infinite;
+}
+
+.shop-card.is-special:hover { border-color: rgba(255, 95, 176, 0.85); }
+
+.shop-card.is-special .shop-item-icon {
+  background: radial-gradient(circle at 35% 30%, #ffd0e8, #ff5fb0 62%, #a8276d);
+  border-color: rgba(90, 20, 50, 0.85);
+  color: #2a0716;
+  box-shadow: 0 3px 0 #6d1a45, inset 0 2px 2px rgba(255, 255, 255, 0.55), 0 0 16px rgba(255, 95, 176, 0.3);
+}
+
+.shop-card.is-special .shop-item-name { color: #ffd0e8; }
+.shop-card.is-special .shop-price-tag { color: #ff9ad5; border-color: rgba(255, 95, 176, 0.35); }
+
+.shop-card.is-special .shop-buy {
+  background: linear-gradient(#ffb3d9, #ff5fb0);
+  border-color: rgba(90, 20, 50, 0.8);
+  color: #2a0716;
+}
+
+.shop-card.is-special .shop-buy:disabled { filter: grayscale(0.5); }
+
+.special-tag {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #ff9ad5;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 95, 176, 0.45);
+  background: rgba(255, 95, 176, 0.1);
+  white-space: nowrap;
+}
+
+/* The special shelf holds one wide, featured card. */
+.shop-special { grid-template-columns: 1fr; }
+
+.shop-special .shop-card.is-special {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+.shop-special .shop-card .shop-item-body { flex: 1; }
+
+@keyframes specialGlow {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 14px rgba(255, 95, 176, 0.12);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 26px rgba(255, 95, 176, 0.32);
+  }
+}
+
 .shop-empty {
   grid-column: 1 / -1;
   padding: 26px 16px;
@@ -4254,6 +4315,21 @@ select {
 .big-win-fx.legend .big-win-amount { font-size: clamp(54px, 10vw, 108px); }
 
 .big-win-fx.legend .big-win-text { animation-duration: 4.8s; }
+
+/* ---------- HOT CASHOUT (25% of the stage quota) ---------- */
+.big-win-fx.hot { z-index: 54; }
+
+.big-win-fx.hot .big-win-title {
+  font-size: clamp(18px, 3.2vw, 30px);
+  color: #ffd9a0;
+  text-shadow: 0 2px 0 #8a2a12, 0 0 20px rgba(255, 160, 60, 0.8);
+}
+
+.big-win-fx.hot .big-win-amount { font-size: clamp(22px, 4.2vw, 40px); }
+
+.big-win-fx.hot .big-win-text { animation-duration: 1.25s; }
+
+.big-win-fx.hot.play .gold-flash { animation-duration: 0.9s; }
 
 /* ============================================================
    POT HEAT (100 / 250 / 500 / 1000)

@@ -100,9 +100,20 @@ class Game {
     this.bonusMult = 0; /* Mult Up consumable: extra mult for the next correct guess */
     this.oddsBonus = 0; /* Sharp Eye: bonus on the odds mult */
     this.interestBonus = 0; /* Vault Keeper: extra interest rate */
-    this.interestCapBonus = 0; /* Vault Keeper: extra interest cap */
-    this.salvageRate = 0; /* Piggy Bank: share of a lost pot returned */
+    this.interestCapBonus = 0; /* extra interest cap in dollars */
+    this.interestCapFactor = 1; /* Vault Keeper: interest cap multiplier */
+    this.salvageRate = 0; /* Piggy Bank: share of the ante returned */
     this.cashoutBonus = 0; /* Hedge Fund: extra payout on cashout */
+    /* Special upgrades – at most one per run. */
+    this.specialOwned = null;
+    this.tieBreaker = false; /* Tie Breaker: a tie counts as correct */
+    this.ninthLife = false; /* Ninth Life: one false guess per stage is a push */
+    this.ninthLifeUsed = false;
+    this.devilPact = false; /* Devil's Pact: ×2 mult per win, but 10% Evil Joker */
+    /* Extra upgrade effects. */
+    this.taxRelief = 0; /* Tax Evasion */
+    this.leverageBonus = 0; /* High Leverage */
+    this.shopDiscount = 0; /* Discounter */
     this.ownedItems = {};
     this.inventory = [];
     this.nextGainMultiplier = 1;
@@ -202,8 +213,9 @@ class Game {
 
     const prevCard = this.topCard;
     /* Ultimate stake: rarely the cursed Evil Joker shows up instead of a real card. */
+    const jokerChance = this.devilPact ? 0.1 : EVIL_JOKER_CHANCE;
     const card =
-      this.isUltimate && Math.random() < EVIL_JOKER_CHANCE
+      this.isUltimate && Math.random() < jokerChance
         ? EVIL_JOKER
         : this.devAlwaysWin
           ? this.deck.drawFavorable(direction, prevCard.rank)
@@ -211,8 +223,8 @@ class Game {
     if (card.joker) return this.evilJoker(card, prevCard);
     const cmp = card.rank - prevCard.rank;
 
-    /* Tie: normally a push. Tight House turns it into a wrong guess. */
-    if (cmp === 0) {
+    /* Tie: normally a push (Tight House makes it a wrong guess) – Tie Breaker counts it as correct. */
+    if (cmp === 0 && !this.tieBreaker) {
       if (this.hasHouseEvent('tight_house')) {
         if (this.shieldActive) {
           this.shieldActive = false;
@@ -226,7 +238,7 @@ class Game {
       return { outcome: 'push', card, prevCard, pot: this.pot };
     }
 
-    const correct = direction === 'higher' ? cmp > 0 : cmp < 0;
+    const correct = cmp === 0 || (direction === 'higher' ? cmp > 0 : cmp < 0);
 
     if (correct) {
       const chance = this.chanceFor(prevCard.rank, direction);
@@ -234,7 +246,7 @@ class Game {
       this.correctGuesses += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const mult = this.streakMult(this.streak) + this.multBonus + this.bonusMult;
-      const multiplier = mult * this.oddsMult(chance) * this.multFactor;
+      const multiplier = mult * this.oddsMult(chance) * this.multFactor * (this.devilPact ? 2 : 1);
       let gain = Math.round(this.roundAnte * multiplier * (1 + this.gainBonus));
       this.bonusMult = 0;
       if (this.nextGainMultiplier > 1) {
@@ -259,6 +271,14 @@ class Game {
 
     /* Safety Net: a wrong guess keeps the pot and the round continues. */
     this.falseGuesses += 1;
+    /* Ninth Life: the first false guess of a stage is a push instead of a loss. */
+    if (this.ninthLife && !this.ninthLifeUsed) {
+      this.ninthLifeUsed = true;
+      this.streak = 0;
+      this.lastMultiplier = 1;
+      this.topCard = card;
+      return { outcome: 'push', card, prevCard, pot: this.pot, saved: true };
+    }
     if (this.shieldActive) {
       this.shieldActive = false;
       this.streak = 0;
@@ -328,7 +348,8 @@ class Game {
   cashOut() {
     if (!this.roundActive) return null;
     const base = this.pot;
-    const amount = Math.round(base * (1 + this.cashoutBonus));
+    const bonusRate = this.cashoutBonus + (this.roundDoubled ? this.leverageBonus : 0);
+    const amount = Math.round(base * (1 + bonusRate));
     this.cashouts += 1;
     this.stageCashouts += 1;
     this.bankroll += amount;
@@ -356,11 +377,11 @@ class Game {
   applyTax() {
     const before = this.bankroll;
     const interestRate = INTEREST_RATE + this.interestBonus;
-    const interestCap = INTEREST_CAP + this.interestCapBonus;
+    const interestCap = (INTEREST_CAP + this.interestCapBonus) * this.interestCapFactor;
     const interest = Math.min(Math.round(before * interestRate), interestCap);
     this.bankroll += interest;
     const afterInterest = this.bankroll;
-    const tax = taxFor(afterInterest);
+    const tax = Math.round(taxFor(afterInterest) * (1 - this.taxRelief));
     this.bankroll = afterInterest - tax;
     this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
     const rate = afterInterest > 0 ? tax / afterInterest : 0;
@@ -379,6 +400,7 @@ class Game {
     /* A new stage means a fresh Double Down decision. */
     this.doubleIntent = false;
     this.roundDoubled = false;
+    this.ninthLifeUsed = false;
     this.rollHouseEvent();
     return this.stage;
   }

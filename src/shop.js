@@ -41,34 +41,11 @@ const SHOP_ITEMS = [
     id: 'ace_magnet',
     icon: 'A',
     name: 'Ace Magnet',
-    desc: '3 extra Aces in the deck.',
+    desc: '+2 extra Ace cards added.',
     basePrice: 100,
     max: 3,
     apply(game) {
-      game.deck.addExtraRank(14, 3);
-    },
-  },
-  {
-    id: 'court_favor',
-    icon: 'KQ',
-    name: 'Court Favor',
-    desc: '1 extra King and Queen.',
-    basePrice: 130,
-    max: 3,
-    apply(game) {
-      game.deck.addExtraRank(13, 1);
-      game.deck.addExtraRank(12, 1);
-    },
-  },
-  {
-    id: 'high_bias',
-    icon: '▲',
-    name: 'High Bias',
-    desc: '1 extra card of every rank 10+.',
-    basePrice: 180,
-    max: 3,
-    apply(game) {
-      for (let r = 10; r <= 14; r += 1) game.deck.addExtraRank(r, 1);
+      game.deck.addExtraRank(14, 2);
     },
   },
   {
@@ -95,12 +72,12 @@ const SHOP_ITEMS = [
     id: 'vault_keeper',
     icon: '¤',
     name: 'Vault Keeper',
-    desc: '+2% interest and +$50 interest cap at stage clear.',
+    desc: '+5% interest and +10% interest cap at stage clear.',
     basePrice: 170,
     max: 3,
     apply(game) {
-      game.interestBonus += 0.02;
-      game.interestCapBonus += 50;
+      game.interestBonus += 0.05;
+      game.interestCapFactor += 0.1;
     },
   },
   {
@@ -147,6 +124,91 @@ const SHOP_ITEMS = [
       game.cashoutBonus += 0.08;
     },
   },
+  {
+    id: 'tax_evasion',
+    icon: '§',
+    name: 'Tax Evasion',
+    desc: '−5% tax at stage clear.',
+    basePrice: 160,
+    max: 3,
+    apply(game) {
+      game.taxRelief += 0.05;
+    },
+  },
+  {
+    id: 'high_leverage',
+    icon: '⚖',
+    name: 'High Leverage',
+    desc: '+5% cashout while Double Down is active.',
+    basePrice: 170,
+    max: 3,
+    apply(game) {
+      game.leverageBonus += 0.05;
+    },
+  },
+  {
+    id: 'discounter',
+    icon: '↓',
+    name: 'Discounter',
+    desc: 'Shop prices are 7% cheaper.',
+    basePrice: 140,
+    max: 3,
+    apply(game) {
+      game.shopDiscount += 0.07;
+    },
+  },
+  {
+    id: 'low_baller',
+    icon: '2',
+    name: 'Low Baller',
+    desc: '+2 extra Rank 2 cards added.',
+    basePrice: 120,
+    max: 3,
+    apply(game) {
+      game.deck.addExtraRank(2, 2);
+    },
+  },
+  /* Special upgrades: only one can be owned per run, and they are pricey. */
+  {
+    id: 'tie_breaker',
+    icon: '=',
+    name: 'Tie Breaker',
+    desc: 'A tie counts as a correct guess.',
+    basePrice: 520,
+    max: 1,
+    special: true,
+    apply(game) {
+      game.tieBreaker = true;
+      game.specialOwned = 'tie_breaker';
+    },
+  },
+  {
+    id: 'ninth_life',
+    icon: '9',
+    name: 'Ninth Life',
+    desc: 'Once per stage, a false guess is a push instead of a loss.',
+    basePrice: 480,
+    max: 1,
+    special: true,
+    apply(game) {
+      game.ninthLife = true;
+      game.specialOwned = 'ninth_life';
+    },
+  },
+  {
+    id: 'devils_pact',
+    icon: '☠',
+    name: "Devil's Pact",
+    desc: 'Every correct guess pays ×2 mult – but the Evil Joker appears with a 10% chance (instead of 4%).',
+    basePrice: 600,
+    max: 1,
+    special: true,
+    ultimateOnly: true,
+    apply(game) {
+      game.devilPact = true;
+      game.specialOwned = 'devils_pact';
+    },
+  },
 ];
 
 /* One-use items: bought in the shop, stored in the 2-slot inventory. */
@@ -191,8 +253,9 @@ function upgradeCount(game) {
 
 const SHOP_PRICE_GROWTH = 1.35; /* 10% gentler than the old 1.5 per stage */
 
-function shopPrice(item, stage) {
-  return Math.round((item.basePrice * Math.pow(SHOP_PRICE_GROWTH, stage - 1)) / 5) * 5;
+function shopPrice(item, stage, discount = 0) {
+  const price = item.basePrice * Math.pow(SHOP_PRICE_GROWTH, stage - 1);
+  return Math.round((price * (1 - discount)) / 5) * 5;
 }
 
 function shopRerollCost(stage) {
@@ -217,4 +280,17 @@ function rollConsumableOffers(count = 1) {
     offers.push(pool.splice(index, 1)[0]);
   }
   return offers;
+}
+
+/* One special offer per shop – none once a special is owned. */
+function rollSpecialOffer(game) {
+  if (!game || game.specialOwned) return null;
+  const pool = SHOP_ITEMS.filter(
+    (item) =>
+      item.special &&
+      (!item.ultimateOnly || game.isUltimate) &&
+      (game.ownedItems[item.id] || 0) < item.max,
+  );
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
 }

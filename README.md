@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.49** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.50** by xmc studios.
 
 ## Run
 
@@ -35,7 +35,8 @@ Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3
 
 ## Items
 
-- **Shop upgrades** (permanent, max 3 each): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Court Favor, High Bias, Low Bias, Free Reroll, Vault Keeper, Quick Draw, Sharp Eye, Piggy Bank, Hedge Fund.
+- **Shop upgrades** (permanent, max 3 each, 21 per run): Loaded Dice, Golden Touch, Fat Stack, Ace Magnet, Low Bias, Free Reroll, Vault Keeper, Quick Draw, Sharp Eye, Piggy Bank, Hedge Fund, Tax Evasion, High Leverage, Discounter, Low Baller.
+- **Special upgrades** (only one per run, expensive): Tie Breaker, Ninth Life and – in Ultimate Stake runs only – Devil's Pact.
 - **One-use items** (2-slot inventory, one offer per shop): Peek (reveal the next 3 cards), Encore (next correct guess pays double, stacks up to ×4), Safety Net (next wrong guess or timeout keeps the pot), Mult Up (next correct guess counts +3 mult).
 - Click the deck in-game or in the shop to inspect your deck.
 

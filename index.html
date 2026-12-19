@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.49</title>
+  <title>High Roller — Pre-Release V 0.50</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.49</div>
+        <div id="menu-version">Pre-Release V 0.50</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -371,6 +371,14 @@
                 <span class="shop-section-meta">Permanent · max 3 each</span>
               </div>
               <div class="shop-shelf shop-items" id="shop-items"></div>
+            </section>
+
+            <section class="shop-section hidden" id="shop-special-section">
+              <div class="shop-section-head">
+                <h3 class="shop-section-title">SPECIAL</h3>
+                <span class="shop-section-meta">One per run</span>
+              </div>
+              <div class="shop-shelf shop-special" id="shop-special"></div>
             </section>
 
             <section class="shop-section">
@@ -721,6 +729,13 @@
           <div class="modifier-guide-body">
             <strong>Interest cap</strong>
             <p>The most interest you can earn per stage.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">§</span>
+          <div class="modifier-guide-body">
+            <strong>Tax relief</strong>
+            <p>The stage-clear tax is reduced by this share.</p>
           </div>
         </div>
         <div class="modifier-guide-row">

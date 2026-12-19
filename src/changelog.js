@@ -5,6 +5,16 @@
 
 const CHANGELOG = [
   {
+    version: '0.50',
+    changes: [
+      'New HOT CASHOUT celebration at 25% of the stage quota.',
+      "Special upgrades: only one per run, expensive and pink in the shop – Tie Breaker, Ninth Life and (Ultimate Stake only) Devil's Pact.",
+      'New upgrades: Tax Evasion, High Leverage, Discounter and Low Baller.',
+      'High Bias and Court Favor removed.',
+      'Ace Magnet adds 2 Aces; Vault Keeper gives +5% interest and +10% interest cap.',
+    ],
+  },
+  {
     version: '0.49',
     changes: [
       'The run-complete window shows your correct and false guesses for the run.',

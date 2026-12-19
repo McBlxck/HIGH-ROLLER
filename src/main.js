@@ -109,6 +109,8 @@
   let runRestartedTimeout = null;
   let shopOffers = [];
   let shopSold = new Set();
+  let specialOffer = null;
+  let specialSold = false;
   let consumableOffers = [];
   let consumableSold = new Set();
   let freeRerollsUsed = 0;
@@ -1617,34 +1619,39 @@
   }
 
   /* Big cashout (worth a large share of the stage quota): gold flash, coin rain and jackpot sound.
-     Tiers scale with the quota: big ≥ 50 %, mega ≥ 100 %, legendary ≥ 200 %. */
+     Tiers scale with the quota: hot ≥ 25 %, big ≥ 50 %, mega ≥ 100 %, legendary ≥ 200 %. */
   function bigWinCelebration(amount, tier = 'big') {
+    const hot = tier === 'hot';
     const mega = tier === 'mega' || tier === 'legend';
     const legend = tier === 'legend';
     if (legend) audio.legendaryJackpot();
     else if (mega) audio.megaJackpot();
+    else if (hot) audio.cashout();
     else audio.jackpot();
     thumpTable();
-    coinRain(legend ? 200 : mega ? 120 : 70);
-    confettiBurst(legend ? 140 : mega ? 90 : 50);
+    coinRain(legend ? 200 : mega ? 120 : hot ? 26 : 70);
+    confettiBurst(legend ? 140 : mega ? 90 : hot ? 12 : 50);
     if (legend) emberBurst(60);
     const btnRect = $('#btn-pass').getBoundingClientRect();
-    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, legend ? 110 : mega ? 70 : 40);
+    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, legend ? 110 : mega ? 70 : hot ? 16 : 40);
 
     const fx = els.bigWinFx;
     fx.classList.toggle('mega', mega);
     fx.classList.toggle('legend', legend);
+    fx.classList.toggle('hot', hot);
     fx.querySelector('.big-win-title').textContent = legend
       ? 'LEGENDARY JACKPOT'
       : mega
         ? 'MEGA JACKPOT'
-        : 'BIG CASHOUT';
+        : hot
+          ? 'HOT CASHOUT'
+          : 'BIG CASHOUT';
     fx.querySelector('.big-win-amount').textContent = money(amount);
     fx.classList.remove('hidden', 'play');
     void fx.offsetWidth;
     fx.classList.add('play');
     clearTimeout(bigWinTimeout);
-    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), legend ? 5200 : mega ? 3300 : 1900);
+    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), legend ? 5200 : mega ? 3300 : hot ? 1300 : 1900);
 
     if (mega) {
       const waves = legend ? 7 : 3;
@@ -1893,11 +1900,16 @@
       startDecisionTimer();
     } else if (res.outcome === 'push') {
       audio.push();
-      toast('PUSH', 'push');
+      toast(res.saved ? 'NINTH LIFE · PUSH' : 'PUSH', 'push');
       wrap.classList.add('discard');
       await wait(320);
       if (myRun !== runId) return;
       wrap.remove();
+      if (res.saved) {
+        els.topCardSlot.innerHTML = '';
+        els.topCardSlot.append(cardElement(game.topCard));
+        renderBuffs();
+      }
       updateHud();
       updatePreviews();
       refreshPeek();
@@ -1971,7 +1983,7 @@
     }
 
     const ratio = game.quota > 0 ? res.amount / game.quota : 0;
-    const tier = ratio >= 2 ? 'legend' : ratio >= 1 ? 'mega' : ratio >= 0.5 ? 'big' : null;
+    const tier = ratio >= 2 ? 'legend' : ratio >= 1 ? 'mega' : ratio >= 0.5 ? 'big' : ratio >= 0.25 ? 'hot' : null;
     if (tier) {
       bigWinCelebration(res.amount, tier);
     } else {
@@ -2127,6 +2139,8 @@
   function openShop() {
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
+    specialOffer = rollSpecialOffer(game);
+    specialSold = false;
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
     freeRerollsUsed = 0;
@@ -2189,13 +2203,14 @@
     rerollBtn.disabled = freeLeft === 0 && spendable < rerollCost;
 
     const atLimit = upgradeCount(game) >= UPGRADE_LIMIT;
+    const discount = game.shopDiscount;
 
     const pipsFor = (item, owned) =>
       Array.from({ length: item.max }, (_, i) => `<span class="shop-pip ${i < owned ? 'is-filled' : ''}"></span>`).join('');
 
     const offerCards = shopOffers
       .map((item) => {
-        const price = shopPrice(item, game.stage);
+        const price = shopPrice(item, game.stage, discount);
         const sold = shopSold.has(item.id);
         const owned = game.ownedItems[item.id] || 0;
         const maxed = owned >= item.max;
@@ -2228,9 +2243,40 @@
       btn.addEventListener('click', () => buyShopItem(btn.dataset.item));
     });
 
+    /* Special shelf: one offer, and only while no special is owned. */
+    const specialSection = $('#shop-special-section');
+    if (specialOffer && !specialSold) {
+      const price = shopPrice(specialOffer, game.stage, discount);
+      const affordable = spendable >= price;
+      const disabled = atLimit || !affordable;
+      specialSection.classList.remove('hidden');
+      $('#shop-special').innerHTML = `
+        <article class="shop-card is-special has-item-tip" data-item-id="${specialOffer.id}" tabindex="0" aria-label="${specialOffer.name}">
+          <div class="shop-card-top">
+            <div class="shop-item-icon">${specialOffer.icon}</div>
+            <span class="special-tag">SPECIAL</span>
+          </div>
+          <div class="shop-item-body">
+            <div class="shop-item-name">${specialOffer.name}</div>
+          </div>
+          <div class="shop-card-foot">
+            <span class="shop-price-tag ${!affordable ? 'is-short' : ''}">${money(price)}</span>
+            <button class="btn btn-gold shop-buy" data-item="${specialOffer.id}" ${disabled ? 'disabled' : ''}>
+              ${atLimit ? 'LIMIT' : 'BUY'}
+            </button>
+          </div>
+        </article>`;
+      $$('#shop-special .shop-buy').forEach((btn) => {
+        btn.addEventListener('click', () => buyShopItem(btn.dataset.item));
+      });
+    } else {
+      specialSection.classList.add('hidden');
+      $('#shop-special').innerHTML = '';
+    }
+
     const consumableCards = consumableOffers
       .map((item) => {
-        const price = shopPrice(item, game.stage);
+        const price = shopPrice(item, game.stage, discount);
         const sold = consumableSold.has(item.id);
         const full = game.inventory.length >= INVENTORY_MAX;
         const affordable = spendable >= price;
@@ -2285,7 +2331,8 @@
       ['Total mult', `×${formatMult(game.multFactor)}`, game.multFactor > 1],
       ['Risky mult', `+${Math.round(game.oddsBonus * 100)}%`, game.oddsBonus > 0],
       ['Interest', `+${Math.round(game.interestBonus * 100)}%`, game.interestBonus > 0],
-      ['Interest cap', `+${money(game.interestCapBonus)}`, game.interestCapBonus > 0],
+      ['Interest cap', `+${Math.round((game.interestCapFactor - 1) * 100)}%`, game.interestCapFactor > 1],
+      ['Tax relief', `−${Math.round(game.taxRelief * 100)}%`, game.taxRelief > 0],
       ['Decision timer', `+${Math.max(0, game.decisionSeconds - baseSeconds)}s`, game.decisionSeconds > baseSeconds],
       ['Ante salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
       ['Cashout bonus', `+${Math.round(game.cashoutBonus * 100)}%`, game.cashoutBonus > 0],
@@ -2315,16 +2362,21 @@
   }
 
   function buyShopItem(id) {
-    const item = shopOffers.find((i) => i.id === id);
+    const item =
+      shopOffers.find((i) => i.id === id) || (specialOffer && specialOffer.id === id ? specialOffer : null);
     if (!item || shopSold.has(id)) return;
     if (upgradeCount(game) >= UPGRADE_LIMIT) {
       toast(`Upgrade limit reached (${UPGRADE_LIMIT})`, 'lose');
       return;
     }
-    const price = shopPrice(item, game.stage);
+    const price = shopPrice(item, game.stage, game.shopDiscount);
     if (game.bankroll - price < shopReserve()) return;
     if (!game.buyItem(item, price)) return;
     shopSold.add(id);
+    if (item.special) {
+      specialSold = true;
+      specialOffer = null;
+    }
     audio.cashout();
     toast(`${item.name} acquired!`, 'win');
     updateHud();
@@ -2345,6 +2397,8 @@
     }
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
+    specialOffer = rollSpecialOffer(game);
+    specialSold = false;
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
     audio.click();
@@ -2445,7 +2499,7 @@
           (_, i) => `<span class="shop-pip ${i < owned ? 'is-filled' : ''}"></span>`,
         ).join('');
         return `
-          <article class="shop-card shop-card-mini has-item-tip" data-item-id="${item.id}" tabindex="0" aria-label="${item.name}">
+          <article class="shop-card shop-card-mini ${item.special ? 'is-special' : ''} has-item-tip" data-item-id="${item.id}" tabindex="0" aria-label="${item.name}">
             <div class="shop-card-top">
               <div class="shop-item-icon">${item.icon}</div>
               <div class="shop-pips">${pips}<span class="shop-pips-label">×${owned}</span></div>

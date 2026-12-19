@@ -5,6 +5,19 @@
 
 const CHANGELOG = [
   {
+    version: '0.46.8',
+    changes: [
+      'The check in the deck reward stamp is thicker.',
+      'Completed decks get a subtle golden diagonal hatching on their green card background – behind all text and graphics.',
+    ],
+  },
+  {
+    version: '0.46.7',
+    changes: [
+      'Completed decks show a gold check stamp on their reward skin in the deck selection – just there, not in the shop or the stake selection.',
+    ],
+  },
+  {
     version: '0.46.6',
     changes: [
       'Multiplier wording unified: the "heat" and "risk" multipliers are simply called mult now – e.g. "+1 mult on every win" and "+20% mult for risky calls".',

@@ -499,6 +499,15 @@ body.crt::after {
 
 /* ---------- decks & stakes ---------- */
 .deck-card { position: relative; flex: 0 0 300px; min-height: 350px; }
+
+/* Completed deck: subtle golden diagonal hatching on the green felt only.
+   It is an extra background layer, so text, chips and the reward card stay on top. */
+.deck-card.is-complete {
+  background:
+    repeating-linear-gradient(45deg, rgba(244, 185, 66, 0.09) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.2)),
+    var(--felt-light);
+}
 .deck-card.is-placeholder {
   opacity: 0.4;
   cursor: default;
@@ -583,6 +592,42 @@ body.crt::after {
   font-size: 6px;
   letter-spacing: 0.14em;
   padding: 1px 6px;
+}
+
+.deck-reward-card { position: relative; display: block; line-height: 0; }
+
+/* Fully completed deck: the reward card greys out under a gold check stamp. */
+.deck-reward-card.is-stamped .card {
+  filter: grayscale(0.65) brightness(0.85);
+  transition: filter 0.3s ease;
+}
+
+.reward-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1;
+  color: #2a1c07;
+  background: linear-gradient(#ffd76a, #e9a72e);
+  border: 2px solid rgba(90, 60, 8, 0.8);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), inset 0 2px 2px rgba(255, 255, 255, 0.55);
+  animation: rewardStampIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.reward-stamp svg { display: block; }
+
+@keyframes rewardStampIn {
+  0% { transform: scale(0) rotate(-90deg); opacity: 0; filter: brightness(2.2); }
+  60% { transform: scale(1.28) rotate(10deg); opacity: 1; box-shadow: 0 0 16px rgba(255, 220, 120, 0.9); }
+  100% { transform: scale(1) rotate(-8deg); filter: brightness(1); }
 }
 
 /* Leave room for the reward card next to the deck name. */

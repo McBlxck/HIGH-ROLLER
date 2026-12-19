@@ -264,9 +264,17 @@
 
     const deckCards = DECKS.map((deck, i) => {
       const done = DeckProgress.deckCount(deck.id);
+      const deckComplete = DeckProgress.isDeckComplete(deck.id);
       const rewardSkin = CARD_SKINS.find((s) => s.deckReward === deck.id);
+      const rewardStamped = rewardSkin && deckComplete;
       const rewardMini = rewardSkin
-        ? `<span class="deck-reward-mini" aria-hidden="true">${cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', rewardSkin.id).outerHTML}<span class="reward-ribbon">DECK REWARD</span></span>`
+        ? `<span class="deck-reward-mini" aria-hidden="true">
+            <span class="deck-reward-card ${rewardStamped ? 'is-stamped' : ''}">
+              ${cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', rewardSkin.id).outerHTML}
+              ${rewardStamped ? '<span class="reward-stamp"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ''}
+            </span>
+            <span class="reward-ribbon">DECK REWARD</span>
+          </span>`
         : '';
       const chipRow = STAKES.map((stake) => {
         const filled = DeckProgress.isComplete(deck.id, stake.id);
@@ -279,7 +287,7 @@
       }).join('');
 
       return `
-        <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''}" data-deck="${deck.id}">
+        <button type="button" class="difficulty-card deck-card ${done > 0 ? `glow-${done}` : ''} ${deckComplete ? 'is-complete' : ''}" data-deck="${deck.id}">
           <span class="deck-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
           ${rewardMini}
           <span class="deck-sigil" aria-hidden="true">${sigils[i % sigils.length]}</span>

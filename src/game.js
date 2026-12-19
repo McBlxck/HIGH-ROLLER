@@ -119,6 +119,7 @@ class Game {
     this.nextGainMultiplier = 1;
     this.shieldActive = false;
     this.peekCharges = 0;
+    this.jokerNext = null;
     this.devAlwaysWin = false;
 
     /* house events (boss blinds) */
@@ -182,10 +183,33 @@ class Game {
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
+  /* The Evil Joker roll for the next card – kept stable while it is shown by a peek. */
+  rollJoker() {
+    const chance = this.devilPact ? 0.1 : EVIL_JOKER_CHANCE;
+    this.jokerNext = this.isUltimate && Math.random() < chance;
+    return this.jokerNext;
+  }
+
+  /* The card a peek would show – the Evil Joker included. */
+  peekNextCard() {
+    if (this.isUltimate && this.jokerNext === null) this.rollJoker();
+    return this.jokerNext ? EVIL_JOKER : this.deck.peek();
+  }
+
+  /* Uses the pending roll for this guess and prepares the next one. */
+  takeJokerRoll() {
+    if (!this.isUltimate) return false;
+    if (this.jokerNext === null) this.rollJoker();
+    const isJoker = this.jokerNext;
+    this.jokerNext = null;
+    return isJoker;
+  }
+
   startRound() {
     const greedy = this.hasHouseEvent('greedy_house');
     this.roundAnte = Math.round(this.ante * (greedy ? 1.5 : 1));
     this.roundDoubled = false;
+    this.jokerNext = null;
     const ante = this.roundAnte;
     if (this.bankroll < ante) {
       return { ok: false, reason: 'bankrupt' };
@@ -212,20 +236,22 @@ class Game {
     if (!this.roundActive) return null;
 
     const prevCard = this.topCard;
-    /* Ultimate stake: rarely the cursed Evil Joker shows up instead of a real card. */
-    const jokerChance = this.devilPact ? 0.1 : EVIL_JOKER_CHANCE;
-    const card =
-      this.isUltimate && Math.random() < jokerChance
-        ? EVIL_JOKER
-        : this.devAlwaysWin
-          ? this.deck.drawFavorable(direction, prevCard.rank)
-          : this.deck.draw();
+    /* Ultimate stake: rarely the cursed Evil Joker shows up instead of a real card.
+       The roll is kept while a peek shows the next card, so peeking and guessing agree. */
+    const card = this.takeJokerRoll()
+      ? EVIL_JOKER
+      : this.devAlwaysWin
+        ? this.deck.drawFavorable(direction, prevCard.rank)
+        : this.deck.draw();
     if (card.joker) return this.evilJoker(card, prevCard);
     const cmp = card.rank - prevCard.rank;
 
-    /* Tie: normally a push (Tight House makes it a wrong guess) – Tie Breaker counts it as correct. */
-    if (cmp === 0 && !this.tieBreaker) {
-      if (this.hasHouseEvent('tight_house')) {
+    /* Tie: normally a push (Tight House makes it a wrong guess).
+       Tie Breaker turns it into a correct guess – except under Tight House, where it stays a push. */
+    if (cmp === 0) {
+      if (this.tieBreaker) {
+        if (this.hasHouseEvent('tight_house')) return { outcome: 'push', card, prevCard, pot: this.pot };
+      } else if (this.hasHouseEvent('tight_house')) {
         if (this.shieldActive) {
           this.shieldActive = false;
           this.streak = 0;
@@ -234,8 +260,9 @@ class Game {
           return { outcome: 'shielded', card, prevCard, pot: this.pot, tie: true };
         }
         return { outcome: 'lose', card, prevCard, ...this.burnPot(), tie: true };
+      } else {
+        return { outcome: 'push', card, prevCard, pot: this.pot };
       }
-      return { outcome: 'push', card, prevCard, pot: this.pot };
     }
 
     const correct = cmp === 0 || (direction === 'higher' ? cmp > 0 : cmp < 0);

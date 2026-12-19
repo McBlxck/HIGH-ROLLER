@@ -2349,13 +2349,14 @@
       )
       .join('');
     $('#upgrade-count').textContent = `${upgradeCount(game)} / ${UPGRADE_LIMIT}`;
+    $('#special-count').textContent = `${game.specialOwned ? 1 : 0} / 1`;
 
     const ownedEntries = Object.entries(game.ownedItems);
     $('#shop-owned').innerHTML = ownedEntries.length
       ? ownedEntries
           .map(([id, count]) => {
             const def = SHOP_ITEMS.find((i) => i.id === id);
-            return `<span class="owned-chip"><b>${def ? def.icon : '?'}</b>${def ? def.name : id}<i>×${count}</i></span>`;
+            return `<span class="owned-chip ${def && def.special ? 'is-special' : ''}"><b>${def ? def.icon : '?'}</b>${def ? def.name : id}<i>×${count}</i></span>`;
           })
           .join('')
       : '<span class="owned-empty">No upgrades yet.</span>';
@@ -2397,8 +2398,6 @@
     }
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
-    specialOffer = rollSpecialOffer(game);
-    specialSold = false;
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
     audio.click();
@@ -2561,7 +2560,7 @@
       clearPeek();
       return;
     }
-    const card = game.deck.peek();
+    const card = game.peekNextCard();
     if (card) showPeek(card);
     else clearPeek();
   }
@@ -2581,7 +2580,7 @@
 
     if (id === 'peek') {
       game.peekCharges = 3;
-      const card = game.deck.peek();
+      const card = game.peekNextCard();
       if (card) showPeek(card);
       toast('PEEK ARMED · 3 CARDS', 'push');
     } else if (id === 'double') {
@@ -2720,17 +2719,18 @@
     startRun(game.deckDef.id, game.stakeDef.id);
   }
 
-  /* Left click: double the stake of the current pot only – never undoes. */
+  /* Left click: double the stake of the current pot, a second click undoes it. */
   function doubleForPot() {
     if (!game || locked || paused || anyOverlayOpen()) return;
-    if (game.roundDoubled) return;
-    if (!game.doubleDown()) {
+    const changed = game.roundDoubled ? game.undoDoubleDown() : game.doubleDown();
+    if (!changed) {
       audio.wrong();
       return;
     }
+    if (!game.roundDoubled) game.doubleIntent = false;
     audio.cashout();
     thumpTable();
-    toast('DOUBLE DOWN!', 'win');
+    toast(game.roundDoubled ? 'DOUBLE DOWN!' : 'DOUBLE DOWN OFF', game.roundDoubled ? 'win' : 'push');
     updateHud();
     updateStreak(false);
     updatePreviews();

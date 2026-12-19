@@ -5,6 +5,16 @@
 
 const CHANGELOG = [
   {
+    version: '0.50.1',
+    changes: [
+      'Specials no longer show up in the normal upgrade offers, and a reroll keeps your special offer – a new one only comes in the next shop.',
+      'Special upgrades have their own slot: 0/21 upgrades and 0/1 special upgrades in the overview, and they are pink in the active upgrades row.',
+      'Tie Breaker: under Tight House a tie is a push instead of a win.',
+      'Peek now reveals the Evil Joker – cash out to dodge it.',
+      'Double Down can be switched off with a second left click again.',
+    ],
+  },
+  {
     version: '0.50',
     changes: [
       'New HOT CASHOUT celebration at 25% of the stage quota.',

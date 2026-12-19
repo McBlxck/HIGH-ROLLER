@@ -173,7 +173,7 @@ const SHOP_ITEMS = [
     id: 'tie_breaker',
     icon: '=',
     name: 'Tie Breaker',
-    desc: 'A tie counts as a correct guess.',
+    desc: 'A tie counts as a correct guess. If the "Tight House" event is active, a tie counts as a push.',
     basePrice: 520,
     max: 1,
     special: true,
@@ -247,8 +247,12 @@ const INVENTORY_MAX = 2;
 /* Absolute cap on permanent upgrades owned in one run. */
 const UPGRADE_LIMIT = 21;
 
+/* Permanent upgrades owned – specials have their own slot and do not count. */
 function upgradeCount(game) {
-  return Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0);
+  return Object.entries(game.ownedItems).reduce((sum, [id, n]) => {
+    const def = SHOP_ITEMS.find((item) => item.id === id);
+    return sum + (def && def.special ? 0 : n);
+  }, 0);
 }
 
 const SHOP_PRICE_GROWTH = 1.35; /* 10% gentler than the old 1.5 per stage */
@@ -263,7 +267,7 @@ function shopRerollCost(stage) {
 }
 
 function rollShopOffers(owned, count = 3) {
-  const pool = SHOP_ITEMS.filter((item) => (owned[item.id] || 0) < item.max);
+  const pool = SHOP_ITEMS.filter((item) => !item.special && (owned[item.id] || 0) < item.max);
   const offers = [];
   while (offers.length < count && pool.length) {
     const index = Math.floor(Math.random() * pool.length);

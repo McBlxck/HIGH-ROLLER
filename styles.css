@@ -3498,6 +3498,11 @@ select {
 
 .overview-limit strong { font-family: var(--font-display); font-size: 13px; color: var(--cream); }
 
+.overview-limit-special { margin-top: 0; padding-top: 4px; border-top: none; }
+
+.overview-limit-special span,
+.overview-limit-special strong { color: #ff9ad5; }
+
 /* Modifier guide (the ? button) */
 .modifier-guide { width: min(1100px, 94vw); max-width: none; }
 
@@ -3974,6 +3979,15 @@ select {
 
 .owned-chip b { font-family: var(--font-display); font-weight: 400; font-size: 11px; }
 .owned-chip i { font-style: normal; color: var(--cream); opacity: 0.8; }
+
+/* Special upgrades keep their pink identity in the owned row. */
+.owned-chip.is-special {
+  border-color: rgba(255, 95, 176, 0.5);
+  color: #ff9ad5;
+  background: rgba(255, 95, 176, 0.1);
+}
+
+.owned-chip.is-special b { color: #ffd0e8; }
 
 .owned-empty { font-size: 11px; color: #8ba596; letter-spacing: 0.06em; }
 

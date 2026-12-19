@@ -80,6 +80,8 @@ class Game {
     this.cashouts = 0;
     this.stageCashouts = 0;
     this.peakPot = 0;
+    this.correctGuesses = 0;
+    this.falseGuesses = 0;
     this.topCard = null;
     this.roundActive = false;
     this.lastMultiplier = 1;
@@ -229,6 +231,7 @@ class Game {
     if (correct) {
       const chance = this.chanceFor(prevCard.rank, direction);
       this.streak += 1;
+      this.correctGuesses += 1;
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const mult = this.streakMult(this.streak) + this.multBonus + this.bonusMult;
       const multiplier = mult * this.oddsMult(chance) * this.multFactor;
@@ -255,6 +258,7 @@ class Game {
     }
 
     /* Safety Net: a wrong guess keeps the pot and the round continues. */
+    this.falseGuesses += 1;
     if (this.shieldActive) {
       this.shieldActive = false;
       this.streak = 0;

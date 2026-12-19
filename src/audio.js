@@ -208,8 +208,7 @@ class AudioEngine {
     this.tone({ freq: 110, slideTo: 55, type: 'sine', dur: 0.5, gain: 0.16 });
   }
 
-  /* Mega cashout (>= $1,500): the full casino explosion. */
-  megaJackpot() {
+  /* Mega cashout (>= $1,500): the full casino explosion. */  megaJackpot() {
     this.resume();
     /* massive chord stack */
     [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
@@ -241,6 +240,42 @@ class AudioEngine {
     });
     /* shimmer tail */
     this.noise({ dur: 1.2, gain: 0.05, freq: 6000, q: 1.5 });
+  }
+
+  /* Legendary cashout (>= 2x the stage quota): the full casino apocalypse. */
+  legendaryJackpot() {
+    this.resume();
+    /* massive chord stack */
+    [130.81, 164.81, 196, 261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone({ freq: f, type: 'triangle', dur: 2.2, gain: 0.06, when: i * 0.02, attack: 0.01 });
+    });
+    /* sub bass drop + gong */
+    this.tone({ freq: 110, slideTo: 32, type: 'sine', dur: 1.4, gain: 0.26 });
+    this.tone({ freq: 65.41, type: 'sine', dur: 2.4, gain: 0.2, attack: 0.02 });
+    /* long coin cascade */
+    for (let i = 0; i < 60; i += 1) {
+      this.tone({
+        freq: 1200 + Math.random() * 2800,
+        type: 'square',
+        dur: 0.07,
+        gain: 0.022,
+        when: 0.1 + i * 0.035,
+      });
+    }
+    /* five rising arpeggio sweeps */
+    [0, 0.45, 0.9, 1.35, 1.8].forEach((start, n) => {
+      [0, 4, 7, 12, 16, 19].forEach((semi, i) => {
+        this.tone({
+          freq: 440 * Math.pow(2, (semi + n * 5) / 12),
+          type: 'sine',
+          dur: 0.32,
+          gain: 0.055,
+          when: start + i * 0.055,
+        });
+      });
+    });
+    /* shimmer tail */
+    this.noise({ dur: 1.8, gain: 0.05, freq: 6500, q: 1.5 });
   }
 
   win() {

@@ -129,7 +129,7 @@ const SHOP_ITEMS = [
     id: 'piggy_bank',
     icon: '☂',
     name: 'Piggy Bank',
-    desc: 'A lost round returns 15% of the ante.',
+    desc: 'A false guess returns 15% of the ante.',
     basePrice: 200,
     max: 3,
     apply(game) {

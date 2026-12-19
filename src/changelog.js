@@ -5,6 +5,15 @@
 
 const CHANGELOG = [
   {
+    version: '0.49',
+    changes: [
+      'The run-complete window shows your correct and false guesses for the run.',
+      'Jackpot celebrations scale with the stage quota now (big at 50%, mega at 100%) – plus a new LEGENDARY JACKPOT at 200% with its own animation and sound.',
+      'The Evil Joker intro only appears when a run is started from the deck selection – not after R or Restart Run.',
+      'Piggy Bank: "A false guess returns 15% of the ante".',
+    ],
+  },
+  {
     version: '0.48.2',
     changes: [
       'Piggy Bank returns a share of the ante now instead of the pot – it can no longer pay out more than you put in.',

@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.48.2** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.49** by xmc studios.
 
 ## Run
 
@@ -13,7 +13,7 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 - A correct guess raises your streak and the pot. The payout scales with the risk: guessing against the odds pays much more than a safe call.
 - A tie is a **push** – nothing happens, try again.
 - Each decision has a **5 second timer** (3 seconds on The Hourglass deck) with a ticking countdown. Run out of time and the round is lost (the pot burns).
-- **Cashout** banks the pot. A wrong guess burns it. Cashouts over $500 trigger a jackpot celebration.
+- **Cashout** banks the pot. A wrong guess burns it. Cashouts worth a large share of the stage quota trigger a jackpot celebration (big, mega or legendary).
 - Reach the quota to clear a stage: you first earn **5% interest** (max $1,500) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (ante ×1.5, quota ×1.65 per stage) and the next stage begins.
 - Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage – every 2nd stage on The Haunted House.
 - If you can't pay the ante, you're bankrupt and the run ends.

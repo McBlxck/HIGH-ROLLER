@@ -420,7 +420,7 @@
     $$('#stake-list .stake-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         audio.click();
-        startRun(deckId, btn.dataset.stake);
+        startRun(deckId, btn.dataset.stake, true);
       });
     });
     renderDeckReward(deckId);
@@ -1477,7 +1477,7 @@
   /* ============================================================
      Game
      ============================================================ */
-  function startRun(deckId, stakeId) {
+  function startRun(deckId, stakeId, withIntro = false) {
     runId += 1;
     disarmQuit();
     document.querySelectorAll('.flip-wrap, .gain-popup').forEach((el) => el.remove());
@@ -1507,8 +1507,8 @@
     updateStreak(false);
     showScreen('screen-game');
     const started = startRound();
-    /* The Ultimate Stake explains its Evil Joker before the first decision. */
-    if (started && game.isUltimate && game.stage === 1) openJokerIntro();
+    /* The Ultimate Stake explains its Evil Joker once, when the run is started from the deck selection. */
+    if (started && withIntro && game.isUltimate && game.stage === 1) openJokerIntro();
   }
 
   function openJokerIntro() {
@@ -1616,37 +1616,47 @@
     );
   }
 
-  /* Big cashout (> $500): gold flash, coin rain and jackpot sound. */
-  function bigWinCelebration(amount) {
-    const mega = amount >= 1500;
-    if (mega) audio.megaJackpot();
+  /* Big cashout (worth a large share of the stage quota): gold flash, coin rain and jackpot sound.
+     Tiers scale with the quota: big ≥ 50 %, mega ≥ 100 %, legendary ≥ 200 %. */
+  function bigWinCelebration(amount, tier = 'big') {
+    const mega = tier === 'mega' || tier === 'legend';
+    const legend = tier === 'legend';
+    if (legend) audio.legendaryJackpot();
+    else if (mega) audio.megaJackpot();
     else audio.jackpot();
     thumpTable();
-    coinRain(mega ? 120 : 70);
-    confettiBurst(mega ? 90 : 50);
+    coinRain(legend ? 200 : mega ? 120 : 70);
+    confettiBurst(legend ? 140 : mega ? 90 : 50);
+    if (legend) emberBurst(60);
     const btnRect = $('#btn-pass').getBoundingClientRect();
-    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, mega ? 70 : 40);
+    coinBurst(btnRect.left + btnRect.width / 2, btnRect.top, legend ? 110 : mega ? 70 : 40);
 
     const fx = els.bigWinFx;
     fx.classList.toggle('mega', mega);
-    fx.querySelector('.big-win-title').textContent = mega ? 'MEGA JACKPOT' : 'BIG CASHOUT';
+    fx.classList.toggle('legend', legend);
+    fx.querySelector('.big-win-title').textContent = legend
+      ? 'LEGENDARY JACKPOT'
+      : mega
+        ? 'MEGA JACKPOT'
+        : 'BIG CASHOUT';
     fx.querySelector('.big-win-amount').textContent = money(amount);
     fx.classList.remove('hidden', 'play');
     void fx.offsetWidth;
     fx.classList.add('play');
     clearTimeout(bigWinTimeout);
-    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), mega ? 3300 : 1900);
+    bigWinTimeout = setTimeout(() => fx.classList.add('hidden'), legend ? 5200 : mega ? 3300 : 1900);
 
     if (mega) {
-      [300, 650, 1000].forEach((delay, i) => {
+      const waves = legend ? 7 : 3;
+      for (let i = 0; i < waves; i += 1) {
         setTimeout(() => {
-          coinRain(70);
-          confettiBurst(50);
-          emberBurst(24);
+          coinRain(legend ? 100 : 70);
+          confettiBurst(legend ? 80 : 50);
+          emberBurst(legend ? 40 : 24);
           audio.cashout();
-          if (i < 2) thumpTable();
-        }, delay);
-      });
+          if (i < waves - 1) thumpTable();
+        }, 300 + i * (legend ? 450 : 350));
+      }
     }
   }
 
@@ -1960,8 +1970,10 @@
       return;
     }
 
-    if (res.amount > 500) {
-      bigWinCelebration(res.amount);
+    const ratio = game.quota > 0 ? res.amount / game.quota : 0;
+    const tier = ratio >= 2 ? 'legend' : ratio >= 1 ? 'mega' : ratio >= 0.5 ? 'big' : null;
+    if (tier) {
+      bigWinCelebration(res.amount, tier);
     } else {
       audio.cashout();
       const btnRect = $('#btn-pass').getBoundingClientRect();
@@ -1986,7 +1998,9 @@
     container.innerHTML = `
       <div class="stat"><span>Stage</span><strong>${game.stage}</strong></div>
       <div class="stat"><span>Best streak</span><strong>${game.bestStreak}</strong></div>
-      <div class="stat"><span>Run time</span><strong>${formatPlaytime(game.runSeconds)}</strong></div>`;
+      <div class="stat"><span>Run time</span><strong>${formatPlaytime(game.runSeconds)}</strong></div>
+      <div class="stat"><span>Correct guesses</span><strong>${game.correctGuesses}</strong></div>
+      <div class="stat"><span>False guesses</span><strong>${game.falseGuesses}</strong></div>`;
   }
 
   function showLose(reason = 'bankrupt') {

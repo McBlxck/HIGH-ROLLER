@@ -4092,7 +4092,7 @@ select {
 }
 
 /* ============================================================
-   BIG WIN (cashout > $500)
+   BIG WIN (cashout tiers by share of the stage quota)
    ============================================================ */
 .big-win-fx {
   position: fixed;
@@ -4212,6 +4212,48 @@ select {
 .big-win-fx.mega .big-win-amount { font-size: clamp(46px, 8.5vw, 92px); }
 
 .big-win-fx.mega .big-win-text { animation-duration: 3.2s; }
+
+/* ---------- LEGENDARY JACKPOT (cashout >= 2x the stage quota) ---------- */
+.big-win-fx.legend { z-index: 66; }
+
+.big-win-fx.legend.play .big-win-rays {
+  animation: raysSpin 5s linear forwards, raysFade 4.6s ease-out forwards;
+}
+
+.big-win-fx.legend .big-win-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 190, 120, 0.2) 0deg 9deg,
+    rgba(255, 120, 200, 0.08) 9deg 18deg
+  );
+}
+
+.big-win-fx.legend .gold-flash {
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(255, 245, 190, 0.85),
+    rgba(255, 150, 220, 0.35) 32%,
+    rgba(255, 120, 40, 0.22) 52%,
+    transparent 74%
+  );
+}
+
+.big-win-fx.legend.play .gold-flash { animation-duration: 3.6s; }
+
+.big-win-fx.legend .big-win-title {
+  font-size: clamp(38px, 7vw, 80px);
+  color: #fff6d6;
+  text-shadow:
+    0 4px 0 #8a2a12,
+    0 8px 0 rgba(0, 0, 0, 0.35),
+    0 0 30px rgba(255, 220, 120, 1),
+    0 0 70px rgba(255, 120, 200, 0.85),
+    0 0 120px rgba(255, 255, 255, 0.45);
+}
+
+.big-win-fx.legend .big-win-amount { font-size: clamp(54px, 10vw, 108px); }
+
+.big-win-fx.legend .big-win-text { animation-duration: 4.8s; }
 
 /* ============================================================
    POT HEAT (100 / 250 / 500 / 1000)

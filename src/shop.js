@@ -30,7 +30,7 @@ const SHOP_ITEMS = [
     id: 'fat_stack',
     icon: '$',
     name: 'Fat Stack',
-    desc: 'Winning cards pay 10% more.',
+    desc: 'Right guesses pay 10% more.',
     basePrice: 150,
     max: 3,
     apply(game) {
@@ -183,7 +183,7 @@ const CONSUMABLES = [
 
 const INVENTORY_MAX = 2;
 /* Absolute cap on permanent upgrades owned in one run. */
-const UPGRADE_LIMIT = 18;
+const UPGRADE_LIMIT = 21;
 
 function upgradeCount(game) {
   return Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0);

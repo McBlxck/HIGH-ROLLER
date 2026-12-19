@@ -90,6 +90,7 @@
       info: $('#overlay-info'),
       chips: $('#overlay-chips'),
       skinpicker: $('#overlay-skinpicker'),
+      modifiers: $('#overlay-modifiers'),
       deckpick: $('#overlay-deckpick'),
     },
   };
@@ -1240,6 +1241,17 @@
     els.overlays.chips.classList.add('hidden');
   });
 
+  /* ---------- modifier guide ---------- */
+  $('#btn-overview-help').addEventListener('click', () => {
+    audio.click();
+    els.overlays.modifiers.classList.remove('hidden');
+  });
+
+  $('#btn-modifiers-close').addEventListener('click', () => {
+    audio.click();
+    els.overlays.modifiers.classList.add('hidden');
+  });
+
   /* ---------- changelog ---------- */
   function renderChangelog() {
     const groups = [];
@@ -2198,10 +2210,10 @@
     const baseSeconds = game.deckDef.modifier === 'timer' ? 3 : 5;
     const extraCards = Object.values(game.deck.extraRanks).reduce((sum, n) => sum + n, 0);
     const overview = [
-      ['Winning card bonus', `+${Math.round(game.gainBonus * 100)}%`, game.gainBonus > 0],
+      ['Bonus pay per guess', `+${Math.round(game.gainBonus * 100)}%`, game.gainBonus > 0],
       ['Streak mult', `+${game.multBonus}`, game.multBonus > 0],
       ['Total mult', `×${formatMult(game.multFactor)}`, game.multFactor > 1],
-      ['Odds mult', `+${Math.round(game.oddsBonus * 100)}%`, game.oddsBonus > 0],
+      ['Risky mult', `+${Math.round(game.oddsBonus * 100)}%`, game.oddsBonus > 0],
       ['Interest', `+${Math.round(game.interestBonus * 100)}%`, game.interestBonus > 0],
       ['Interest cap', `+${money(game.interestCapBonus)}`, game.interestCapBonus > 0],
       ['Decision timer', `+${Math.max(0, game.decisionSeconds - baseSeconds)}s`, game.decisionSeconds > baseSeconds],
@@ -2715,6 +2727,10 @@
       }
       if (!els.overlays.skinpicker.classList.contains('hidden')) {
         els.overlays.skinpicker.classList.add('hidden');
+        return;
+      }
+      if (!els.overlays.modifiers.classList.contains('hidden')) {
+        els.overlays.modifiers.classList.add('hidden');
         return;
       }
       if (!els.overlays.deckpick.classList.contains('hidden')) {

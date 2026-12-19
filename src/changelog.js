@@ -5,6 +5,31 @@
 
 const CHANGELOG = [
   {
+    version: '0.47.6',
+    changes: ['The permanent upgrade limit is 21 now (was 18).'],
+  },
+  {
+    version: '0.47.5',
+    changes: ['The Modifier Guide now only explains what each modifier does – no item names.'],
+  },
+  {
+    version: '0.47.4',
+    changes: [
+      'The Modifier Guide is much wider now – three columns with larger explanations.',
+      'The "?" button is a bit bigger.',
+      'Consumable descriptions in the shop are slightly larger.',
+    ],
+  },
+  {
+    version: '0.47.3',
+    changes: [
+      'Fat Stack now reads "Right guesses pay 10% more".',
+      'Upgrade overview: "Bonus pay per guess" and "Risky mult" instead of "Winning card bonus" and "Odds mult".',
+      'A "?" button in the overview opens a styled Modifier Guide that explains every value.',
+      'The shop window is a bit wider.',
+    ],
+  },
+  {
     version: '0.47.2',
     changes: [
       'VIEW DECK is called VIEW CARDS now, and the deck window title says YOUR CARDS.',

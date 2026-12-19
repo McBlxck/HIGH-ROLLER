@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.47.2</title>
+  <title>High Roller — Pre-Release V 0.47.6</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.47.2</div>
+        <div id="menu-version">Pre-Release V 0.47.6</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -397,11 +397,14 @@
           </div>
 
           <aside class="shop-overview">
-            <h3 class="shop-overview-title">UPGRADE OVERVIEW</h3>
+            <div class="shop-overview-head">
+              <h3 class="shop-overview-title">UPGRADE OVERVIEW</h3>
+              <button class="overview-help" id="btn-overview-help" type="button" aria-label="What do the modifiers mean?">?</button>
+            </div>
             <div class="overview-list" id="overview-list"></div>
             <div class="overview-limit">
               <span>UPGRADES</span>
-              <strong id="upgrade-count">0 / 18</strong>
+              <strong id="upgrade-count">0 / 21</strong>
             </div>
           </aside>
         </div>
@@ -651,6 +654,95 @@
       </div>
       <p class="info-ai" data-i18n="chips.note">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
       <button class="btn btn-ghost" id="btn-chips-close" data-i18n="chips.close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ MODIFIER GUIDE ============ -->
+  <div class="overlay hidden" id="overlay-modifiers">
+    <div class="overlay-card modifier-guide">
+      <h2 class="overlay-title">MODIFIER GUIDE</h2>
+      <p class="overlay-sub">What every value in the upgrade overview means.</p>
+      <div class="modifier-guide-grid">
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">▲</span>
+          <div class="modifier-guide-body">
+            <strong>Streak mult</strong>
+            <p>The base mult of a win. It grows with every correct guess in a row – from ×1 up to ×15.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">◆</span>
+          <div class="modifier-guide-body">
+            <strong>Risky mult</strong>
+            <p>The mult for the odds of your call. Guessing against the odds pays up to ×4, a safe call as little as ×0.35.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">×</span>
+          <div class="modifier-guide-body">
+            <strong>Total mult</strong>
+            <p>Multiplies the whole win.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">$</span>
+          <div class="modifier-guide-body">
+            <strong>Bonus pay per guess</strong>
+            <p>An extra percentage on top of every win.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">%</span>
+          <div class="modifier-guide-body">
+            <strong>Interest</strong>
+            <p>Paid on your bankroll when a stage is cleared. The base rate is 5%.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">¤</span>
+          <div class="modifier-guide-body">
+            <strong>Interest cap</strong>
+            <p>The most interest you can earn per stage.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">⏱</span>
+          <div class="modifier-guide-body">
+            <strong>Decision timer</strong>
+            <p>Seconds you have per card before the round burns.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">☂</span>
+          <div class="modifier-guide-body">
+            <strong>Lost pot salvage</strong>
+            <p>A share of a lost pot (wrong guess or timeout) returns to your bankroll.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">✦</span>
+          <div class="modifier-guide-body">
+            <strong>Cashout bonus</strong>
+            <p>Extra money when you cash out.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">↻</span>
+          <div class="modifier-guide-body">
+            <strong>Free rerolls</strong>
+            <p>Free rerolls in every shop.</p>
+          </div>
+        </div>
+        <div class="modifier-guide-row">
+          <span class="modifier-guide-icon" aria-hidden="true">♠</span>
+          <div class="modifier-guide-body">
+            <strong>Extra cards</strong>
+            <p>Extra copies of ranks in your deck – more of a rank makes that card more likely to be drawn.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modifier-guide-formula">WIN = ANTE × STREAK MULT × RISKY MULT × TOTAL MULT × (1 + BONUS PAY)</div>
+      <button class="btn btn-ghost" id="btn-modifiers-close">CLOSE</button>
     </div>
   </div>
 

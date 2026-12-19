@@ -3207,7 +3207,7 @@ select {
    SHOP
    ============================================================ */
 .shop-wrap {
-  width: min(1180px, 96vw);
+  width: min(1220px, 96vw);
   max-height: 94vh;
   overflow-y: auto;
   background:
@@ -3338,15 +3338,41 @@ select {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+.shop-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
 .shop-overview-title {
   font-family: var(--font-display);
   font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--gold);
-  text-align: center;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
 }
+
+.overview-help {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 185, 66, 0.5);
+  background: rgba(244, 185, 66, 0.1);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.overview-help:hover { background: var(--gold); color: #2a1c07; }
 
 .overview-list { display: flex; flex-direction: column; }
 
@@ -3389,6 +3415,65 @@ select {
 }
 
 .overview-limit strong { font-family: var(--font-display); font-size: 13px; color: var(--cream); }
+
+/* Modifier guide (the ? button) */
+.modifier-guide { width: min(1100px, 94vw); max-width: none; }
+
+.modifier-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding: 4px 6px 6px 4px;
+  text-align: left;
+}
+
+.modifier-guide-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 185, 66, 0.22);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.modifier-guide-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #e9a72e 62%, #b9791a);
+  color: #2a1c07;
+  font-family: var(--font-display);
+  font-size: 13px;
+  border: 1px solid rgba(90, 60, 8, 0.8);
+}
+
+.modifier-guide-body strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+
+.modifier-guide-body p { margin: 0; font-size: 13px; line-height: 1.5; color: #a8bcae; }
+
+.modifier-guide-formula {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(244, 185, 66, 0.3);
+  background: rgba(0, 0, 0, 0.25);
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #8ba596;
+  text-align: center;
+}
 
 .shop-section-head {
   display: flex;
@@ -3726,6 +3811,9 @@ select {
 .shop-owned-label { flex: none; font-size: 9px; letter-spacing: 0.18em; color: #6f8577; }
 
 .shop-owned { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; align-items: center; }
+
+/* The consumable offer gets a larger description than the upgrade cards. */
+.shop-card-consumable .shop-item-desc { font-size: 13px; }
 
 .owned-chip {
   display: inline-flex;
@@ -4265,6 +4353,7 @@ select {
   .deckpick-reward { grid-column: 1; justify-self: center; order: 2; }
   .shop-body { grid-template-columns: 1fr; }
   .shop-overview { position: static; }
+  .modifier-guide-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-height: 720px) {

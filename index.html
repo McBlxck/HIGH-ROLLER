@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.46.9</title>
+  <title>High Roller — Pre-Release V 0.47.2</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -64,7 +64,6 @@
             <span class="update-tag" data-i18n="update.title">UPDATE AVAILABLE</span>
             <span class="update-versions">0.45.5 → 0.46</span>
             <span class="update-hint" data-i18n="update.refresh">Press Ctrl + F5 to refresh</span>
-            <button class="update-refresh-btn" id="btn-update-refresh" type="button" data-i18n="update.refreshBtn">REFRESH</button>
           </div>
         </nav>
 
@@ -77,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.46.9</div>
+        <div id="menu-version">Pre-Release V 0.47.2</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -339,14 +338,13 @@
           <div class="shop-heading">
             <span class="shop-kicker">THE HOUSE SHOP</span>
             <h2 class="screen-title" data-i18n="shop.title">SHOP</h2>
-            <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared · the house has taken its cut</p>
+            <p class="shop-sub">Stage <span id="shop-stage">1</span> cleared</p>
           </div>
           <div class="shop-side">
             <div class="shop-balance">
               <span data-i18n="shop.balance">BALANCE</span>
               <strong id="shop-balance">$0</strong>
             </div>
-            <button class="btn btn-ghost small" id="btn-shop-deck">VIEW DECK</button>
           </div>
         </header>
 
@@ -363,37 +361,50 @@
           <div class="shop-marquee-note" id="shop-reserve-note">$0 free to spend</div>
         </div>
 
-        <section class="shop-section">
-          <div class="shop-section-head">
-            <h3 class="shop-section-title">UPGRADES</h3>
-            <span class="shop-section-meta">Permanent · max 3 each</span>
-          </div>
-          <div class="shop-shelf shop-items" id="shop-items"></div>
-        </section>
+        <div class="shop-body">
+          <div class="shop-main">
+            <section class="shop-section">
+              <div class="shop-section-head">
+                <h3 class="shop-section-title">UPGRADES</h3>
+                <span class="shop-section-meta">Permanent · max 3 each</span>
+              </div>
+              <div class="shop-shelf shop-items" id="shop-items"></div>
+            </section>
 
-        <section class="shop-section">
-          <div class="shop-section-head">
-            <h3 class="shop-section-title" data-i18n="shop.consumables">CONSUMABLES</h3>
-            <span class="shop-section-meta">One use · keys 1–2</span>
-          </div>
-          <div class="shop-counter">
-            <div class="shop-items shop-consumables" id="shop-consumables"></div>
-            <aside class="shop-pockets">
-              <span class="shop-pockets-label">IN YOUR POCKETS</span>
-              <div class="shop-pocket-slots" id="shop-pocket-slots"></div>
-            </aside>
-          </div>
-        </section>
+            <section class="shop-section">
+              <div class="shop-section-head">
+                <h3 class="shop-section-title" data-i18n="shop.consumables">CONSUMABLES</h3>
+              </div>
+              <div class="shop-counter">
+                <div class="shop-items shop-consumables" id="shop-consumables"></div>
+                <aside class="shop-pockets">
+                  <span class="shop-pockets-label">IN YOUR POCKETS</span>
+                  <div class="shop-pocket-slots" id="shop-pocket-slots"></div>
+                </aside>
+              </div>
+            </section>
 
-        <div class="shop-owned-row">
-          <span class="shop-owned-label">ACTIVE BONUSES</span>
-          <div class="shop-owned" id="shop-owned"></div>
+            <div class="shop-owned-row">
+              <span class="shop-owned-label">ACTIVE UPGRADES</span>
+              <div class="shop-owned" id="shop-owned"></div>
+            </div>
+
+            <footer class="shop-actions">
+              <button class="btn btn-ghost" id="btn-shop-reroll">REROLL</button>
+              <button class="btn btn-primary" id="btn-next-stage">NEXT STAGE</button>
+              <button class="btn btn-ghost small" id="btn-shop-deck">VIEW CARDS</button>
+            </footer>
+          </div>
+
+          <aside class="shop-overview">
+            <h3 class="shop-overview-title">UPGRADE OVERVIEW</h3>
+            <div class="overview-list" id="overview-list"></div>
+            <div class="overview-limit">
+              <span>UPGRADES</span>
+              <strong id="upgrade-count">0 / 18</strong>
+            </div>
+          </aside>
         </div>
-
-        <footer class="shop-actions">
-          <button class="btn btn-ghost" id="btn-shop-reroll">REROLL</button>
-          <button class="btn btn-primary" id="btn-next-stage">NEXT STAGE</button>
-        </footer>
       </div>
     </section>
 
@@ -500,7 +511,7 @@
   <!-- ============ DECK VIEW ============ -->
   <div class="overlay hidden" id="overlay-deck">
     <div class="overlay-card deck-card">
-      <h2 class="overlay-title" id="deck-title" data-i18n="deck.title">YOUR DECK</h2>
+      <h2 class="overlay-title" id="deck-title" data-i18n="deck.title">YOUR CARDS</h2>
       <p class="overlay-sub" id="deck-sub">13 cards</p>
       <div class="deck-grid" id="deck-grid"></div>
       <button class="btn btn-ghost" id="btn-deck-close" data-i18n="deck.close">CLOSE</button>

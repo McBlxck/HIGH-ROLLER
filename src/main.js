@@ -110,6 +110,8 @@
   let consumableOffers = [];
   let consumableSold = new Set();
   let freeRerollsUsed = 0;
+  let discardArmed = null;
+  let discardTimer = null;
   let deckViewMode = 'view';
   let deckViewBurnSlot = null;
   let devAlwaysWin = false;
@@ -2046,9 +2048,36 @@
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
     freeRerollsUsed = 0;
+    disarmDiscard();
     audio.setMusicIntensity(1);
     renderShop();
     showScreen('screen-shop');
+  }
+
+  function disarmDiscard() {
+    discardArmed = null;
+    clearTimeout(discardTimer);
+  }
+
+  /* First click arms the X ("Sure? – No refund"), the second one discards. */
+  function handleDiscard(slot) {
+    if (!game || !game.inventory[slot]) return;
+    if (discardArmed === slot) {
+      game.inventory.splice(slot, 1);
+      disarmDiscard();
+      audio.push();
+      toast('Item discarded', 'push');
+      renderShop();
+      return;
+    }
+    discardArmed = slot;
+    audio.click();
+    clearTimeout(discardTimer);
+    discardTimer = setTimeout(() => {
+      disarmDiscard();
+      if ($('#screen-shop').classList.contains('is-active')) renderShop();
+    }, 2600);
+    renderShop();
   }
 
   /* Keep enough money to pay the next ante. */
@@ -2077,6 +2106,8 @@
     rerollBtn.textContent = freeLeft > 0 ? t('shop.rerollFree') : t('shop.reroll', { n: money(rerollCost) });
     rerollBtn.disabled = freeLeft === 0 && spendable < rerollCost;
 
+    const atLimit = upgradeCount(game) >= UPGRADE_LIMIT;
+
     const pipsFor = (item, owned) =>
       Array.from({ length: item.max }, (_, i) => `<span class="shop-pip ${i < owned ? 'is-filled' : ''}"></span>`).join('');
 
@@ -2087,7 +2118,7 @@
         const owned = game.ownedItems[item.id] || 0;
         const maxed = owned >= item.max;
         const affordable = spendable >= price;
-        const disabled = sold || maxed || !affordable;
+        const disabled = sold || maxed || atLimit || !affordable;
         return `
           <article class="shop-card has-item-tip ${sold ? 'is-sold' : ''}" data-item-id="${item.id}" tabindex="0" aria-label="${item.name}">
             <div class="shop-card-top">
@@ -2102,7 +2133,7 @@
             <div class="shop-card-foot">
               <span class="shop-price-tag ${!affordable && !sold ? 'is-short' : ''}">${money(price)}</span>
               <button class="btn btn-gold shop-buy" data-item="${item.id}" ${disabled ? 'disabled' : ''}>
-                ${sold ? 'SOLD' : maxed ? 'MAX' : 'BUY'}
+                ${sold ? 'SOLD' : maxed ? 'MAX' : atLimit ? 'LIMIT' : 'BUY'}
               </button>
             </div>
           </article>`;
@@ -2150,12 +2181,45 @@
     $('#shop-pocket-slots').innerHTML = Array.from({ length: INVENTORY_MAX }, (_, i) => {
       const id = game.inventory[i];
       const def = id ? CONSUMABLES.find((c) => c.id === id) : null;
+      const armed = Boolean(def) && discardArmed === i;
       return `
-        <div class="shop-pocket ${def ? 'is-filled' : ''}">
+        <div class="shop-pocket ${def ? 'is-filled' : ''} ${armed ? 'is-armed' : ''}">
           <span class="shop-pocket-icon">${def ? def.icon : '·'}</span>
-          <span class="shop-pocket-name">${def ? def.name : 'EMPTY SLOT'}</span>
+          <span class="shop-pocket-name ${armed ? 'pocket-confirm' : ''}">${armed ? 'Sure? – No refund' : def ? def.name : 'EMPTY SLOT'}</span>
+          ${def ? `<button class="pocket-discard ${armed ? 'is-armed' : ''}" data-slot="${i}" title="Discard" aria-label="Discard ${def.name}">✕</button>` : ''}
         </div>`;
     }).join('');
+
+    $$('#shop-pocket-slots .pocket-discard').forEach((btn) => {
+      btn.addEventListener('click', () => handleDiscard(Number(btn.dataset.slot)));
+    });
+
+    /* Modifier overview: what the upgrades currently add to each modifier. */
+    const baseSeconds = game.deckDef.modifier === 'timer' ? 3 : 5;
+    const extraCards = Object.values(game.deck.extraRanks).reduce((sum, n) => sum + n, 0);
+    const overview = [
+      ['Winning card bonus', `+${Math.round(game.gainBonus * 100)}%`, game.gainBonus > 0],
+      ['Streak mult', `+${game.multBonus}`, game.multBonus > 0],
+      ['Total mult', `×${formatMult(game.multFactor)}`, game.multFactor > 1],
+      ['Odds mult', `+${Math.round(game.oddsBonus * 100)}%`, game.oddsBonus > 0],
+      ['Interest', `+${Math.round(game.interestBonus * 100)}%`, game.interestBonus > 0],
+      ['Interest cap', `+${money(game.interestCapBonus)}`, game.interestCapBonus > 0],
+      ['Decision timer', `+${Math.max(0, game.decisionSeconds - baseSeconds)}s`, game.decisionSeconds > baseSeconds],
+      ['Lost pot salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
+      ['Cashout bonus', `+${Math.round(game.cashoutBonus * 100)}%`, game.cashoutBonus > 0],
+      ['Free rerolls', `+${game.ownedItems.free_reroll || 0}`, (game.ownedItems.free_reroll || 0) > 0],
+      ['Extra cards', `+${extraCards}`, extraCards > 0],
+    ];
+    $('#overview-list').innerHTML = overview
+      .map(
+        ([label, value, boosted]) => `
+        <div class="overview-row ${boosted ? 'is-boosted' : ''}">
+          <span class="overview-label">${label}</span>
+          <strong class="overview-value">${value}</strong>
+        </div>`,
+      )
+      .join('');
+    $('#upgrade-count').textContent = `${upgradeCount(game)} / ${UPGRADE_LIMIT}`;
 
     const ownedEntries = Object.entries(game.ownedItems);
     $('#shop-owned').innerHTML = ownedEntries.length
@@ -2165,12 +2229,16 @@
             return `<span class="owned-chip"><b>${def ? def.icon : '?'}</b>${def ? def.name : id}<i>×${count}</i></span>`;
           })
           .join('')
-      : '<span class="owned-empty">No upgrades yet – your bonuses will show up here.</span>';
+      : '<span class="owned-empty">No upgrades yet.</span>';
   }
 
   function buyShopItem(id) {
     const item = shopOffers.find((i) => i.id === id);
     if (!item || shopSold.has(id)) return;
+    if (upgradeCount(game) >= UPGRADE_LIMIT) {
+      toast(`Upgrade limit reached (${UPGRADE_LIMIT})`, 'lose');
+      return;
+    }
     const price = shopPrice(item, game.stage);
     if (game.bankroll - price < shopReserve()) return;
     if (!game.buyItem(item, price)) return;

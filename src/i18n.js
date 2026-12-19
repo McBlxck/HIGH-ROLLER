@@ -96,7 +96,7 @@ const I18N = {
     'chips.note': 'Spend them in the Card Shop on card skins.',
     'chips.close': 'CLOSE',
 
-    'deck.title': 'YOUR DECK',
+    'deck.title': 'YOUR CARDS',
     'deck.burn': 'BURN A CARD',
     'deck.pickOne': 'pick one to destroy',
     'deck.close': 'CLOSE',
@@ -127,7 +127,7 @@ const I18N = {
     'shop.reroll': 'REROLL {n}',
     'shop.rerollFree': 'REROLL FREE',
     'shop.nextStage': 'NEXT STAGE',
-    'shop.ownedNone': 'No items yet – your buffs will show up here.',
+    'shop.ownedNone': 'No upgrades yet.',
     'shop.sold': 'SOLD',
     'shop.full': 'FULL',
 
@@ -139,7 +139,6 @@ const I18N = {
 
     'update.title': 'UPDATE AVAILABLE',
     'update.refresh': 'Press Ctrl + F5 to refresh',
-    'update.refreshBtn': 'REFRESH',
   },
 
   de: {
@@ -232,7 +231,7 @@ const I18N = {
     'chips.note': 'Gib sie im Karten-Shop für Karten-Skins aus.',
     'chips.close': 'SCHLIESSEN',
 
-    'deck.title': 'DEIN DECK',
+    'deck.title': 'DEINE KARTEN',
     'deck.burn': 'KARTE VERBRENNEN',
     'deck.pickOne': 'eine zum Zerstören wählen',
     'deck.close': 'SCHLIESSEN',
@@ -263,7 +262,7 @@ const I18N = {
     'shop.reroll': 'REROLL {n}',
     'shop.rerollFree': 'REROLL GRATIS',
     'shop.nextStage': 'NÄCHSTE STAGE',
-    'shop.ownedNone': 'Noch keine Items – deine Buffs erscheinen hier.',
+    'shop.ownedNone': 'Noch keine Upgrades.',
     'shop.sold': 'VERKAUFT',
     'shop.full': 'VOLL',
 
@@ -275,7 +274,6 @@ const I18N = {
 
     'update.title': 'UPDATE VERFÜGBAR',
     'update.refresh': 'Mit Strg + F5 aktualisieren',
-    'update.refreshBtn': 'NEU LADEN',
   },
 };
 

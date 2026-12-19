@@ -89,9 +89,9 @@ class Game {
     this.startedAt = Date.now();
     this.multBonus = 0;
     this.multFactor = 1;
-    this.flatGain = 0;
     /* Shop buffs that hook into specific moments.
        A win's mult is: streak mult × odds mult × shop factor. */
+    this.gainBonus = 0; /* Fat Stack: share bonus on every win */
     this.bonusMult = 0; /* Mult Up consumable: extra mult for the next win */
     this.oddsBonus = 0; /* Sharp Eye: bonus on the odds mult */
     this.interestBonus = 0; /* Vault Keeper: extra interest rate */
@@ -156,8 +156,9 @@ class Game {
     const chance = this.chanceFor(this.topCard.rank, direction);
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
     const mult = this.streakMult(this.streak + 1) + this.multBonus + this.bonusMult;
-    const gain =
-      Math.round(this.roundAnte * mult * this.oddsMult(chance) * this.multFactor) + this.flatGain;
+    const gain = Math.round(
+      this.roundAnte * mult * this.oddsMult(chance) * this.multFactor * (1 + this.gainBonus),
+    );
     return { possible: true, chance, gain, total: this.pot + gain };
   }
 
@@ -219,7 +220,7 @@ class Game {
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const mult = this.streakMult(this.streak) + this.multBonus + this.bonusMult;
       const multiplier = mult * this.oddsMult(chance) * this.multFactor;
-      let gain = Math.round(this.roundAnte * multiplier) + this.flatGain;
+      let gain = Math.round(this.roundAnte * multiplier * (1 + this.gainBonus));
       this.bonusMult = 0;
       if (this.nextGainMultiplier > 1) {
         gain *= this.nextGainMultiplier;

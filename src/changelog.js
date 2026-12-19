@@ -5,6 +5,35 @@
 
 const CHANGELOG = [
   {
+    version: '0.47.2',
+    changes: [
+      'VIEW DECK is called VIEW CARDS now, and the deck window title says YOUR CARDS.',
+      'The overview is called UPGRADE OVERVIEW, with larger text and numbers; "Extra deck cards" is now "Extra cards".',
+      'Removed the "One use · keys 1–2" line and the "your bonuses will show up here" hint.',
+    ],
+  },
+  {
+    version: '0.47.1',
+    changes: [
+      'The Double Down consumable is called Encore now: "Next right guess counts double. Stacks two times."',
+      'VIEW DECK moved from the shop header to the bottom right of the shop.',
+    ],
+  },
+  {
+    version: '0.47',
+    changes: [
+      'Shop: consumables in your pockets can be discarded with the X – a second click confirms ("Sure? – No refund"). You get nothing back, and it only works in the shop.',
+      'Fat Stack pays 10% more on winning cards instead of a flat $25.',
+      'New permanent-upgrade limit: 18 upgrades per run.',
+      'New "Modifier overview" panel in the shop, showing what your upgrades add to each modifier.',
+      'Shop polish: "Stage N cleared" without the house-cut line, "Active Upgrades", and a larger free-to-spend note.',
+    ],
+  },
+  {
+    version: '0.46.10',
+    changes: ['Removed the REFRESH button from the update hint again.'],
+  },
+  {
     version: '0.46.9',
     changes: [
       'The update hint has a REFRESH button now – it reloads the page with a cache-busting URL, for players without F-keys.',

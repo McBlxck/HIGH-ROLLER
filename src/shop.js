@@ -30,11 +30,11 @@ const SHOP_ITEMS = [
     id: 'fat_stack',
     icon: '$',
     name: 'Fat Stack',
-    desc: '+$25 on every winning card.',
+    desc: 'Winning cards pay 10% more.',
     basePrice: 150,
     max: 3,
     apply(game) {
-      game.flatGain += 25;
+      game.gainBonus += 0.1;
     },
   },
   {
@@ -161,8 +161,8 @@ const CONSUMABLES = [
   {
     id: 'double',
     icon: '×2',
-    name: 'Double Down',
-    desc: 'Next win pays double. Stacks up to ×4.',
+    name: 'Encore',
+    desc: 'Next right guess counts double. Stacks two times.',
     basePrice: 60,
   },
   {
@@ -182,6 +182,12 @@ const CONSUMABLES = [
 ];
 
 const INVENTORY_MAX = 2;
+/* Absolute cap on permanent upgrades owned in one run. */
+const UPGRADE_LIMIT = 18;
+
+function upgradeCount(game) {
+  return Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0);
+}
 
 const SHOP_PRICE_GROWTH = 1.35; /* 10% gentler than the old 1.5 per stage */
 

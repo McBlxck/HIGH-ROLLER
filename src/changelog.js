@@ -5,6 +5,16 @@
 
 const CHANGELOG = [
   {
+    version: '0.46.3',
+    changes: ['The update hint now says "Press Ctrl + F5 to refresh".'],
+  },
+  {
+    version: '0.46.2',
+    changes: [
+      'Won stakes, chips and other progress are no longer undone by the cloud sync – cloud and local saves are merged instead of overwriting each other.',
+    ],
+  },
+  {
     version: '0.46.1',
     changes: ['The update hint now sits under the settings button in the main menu.'],
   },

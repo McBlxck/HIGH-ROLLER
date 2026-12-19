@@ -14,6 +14,63 @@ const CLOUD_SYNC_KEYS = [
   'highroller.decks.v1',
 ];
 
+function readLocal(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? undefined : JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/*
+ * Merge one synced key from the cloud and the local save.
+ * A pull must never undo progress that has not reached the cloud yet:
+ * unlocks (completed stakes, achievements, owned skins) are unions,
+ * counters keep the higher value.
+ */
+function mergeProgress(key, cloud, local) {
+  if (cloud === undefined) return local;
+  if (local === undefined) return cloud;
+
+  if (key === 'highroller.decks.v1') {
+    const out = {};
+    for (const deck of new Set([...Object.keys(cloud || {}), ...Object.keys(local || {})])) {
+      out[deck] = { ...(cloud?.[deck] || {}), ...(local?.[deck] || {}) };
+    }
+    return out;
+  }
+
+  if (key === 'highroller.achievements.v1') {
+    const out = { ...(cloud || {}) };
+    for (const [id, at] of Object.entries(local || {})) {
+      if (!out[id] || (at && at < out[id])) out[id] = at;
+    }
+    return out;
+  }
+
+  if (key === 'highroller.stats.v1') {
+    const out = { ...(cloud || {}) };
+    for (const [field, value] of Object.entries(local || {})) {
+      out[field] = Math.max(Number(out[field]) || 0, Number(value) || 0);
+    }
+    return out;
+  }
+
+  if (key === 'highroller.cosmetics.v1') {
+    const owned = [...new Set([...(cloud?.owned || []), ...(local?.owned || [])])];
+    const equipped =
+      local?.equipped && owned.includes(local.equipped) ? local.equipped : cloud?.equipped || 'classic';
+    return {
+      chips: Math.max(Number(cloud?.chips) || 0, Number(local?.chips) || 0),
+      owned,
+      equipped,
+    };
+  }
+
+  return local;
+}
+
 const Cloud = {
   session: null,
   applying: false,
@@ -98,15 +155,14 @@ const Cloud = {
 
   /*
    * Merge pulled data into localStorage without triggering a push.
-   * Cloud values only overwrite keys that are actually present in the
-   * cloud record – local keys without a cloud counterpart are kept.
+   * Cloud values are merged with the local save – local progress is never dropped.
    */
   applyToLocal(data) {
     this.applying = true;
     try {
       for (const key of CLOUD_SYNC_KEYS) {
         if (data[key] === undefined) continue;
-        localStorage.setItem(key, JSON.stringify(data[key]));
+        localStorage.setItem(key, JSON.stringify(mergeProgress(key, data[key], readLocal(key))));
       }
     } finally {
       this.applying = false;
@@ -114,7 +170,7 @@ const Cloud = {
   },
 
   /*
-   * Pull, merge down, then upload anything that only exists locally.
+   * Pull, merge down, then upload anything the cloud is missing.
    * Returns the pulled cloud data.
    */
   async sync() {
@@ -122,10 +178,10 @@ const Cloud = {
     const data = await this.pull();
     this.applyToLocal(data);
     const local = this.snapshot();
-    const hasLocalOnly = CLOUD_SYNC_KEYS.some(
-      (key) => local[key] !== undefined && data[key] === undefined,
+    const cloudOutdated = CLOUD_SYNC_KEYS.some(
+      (key) => local[key] !== undefined && JSON.stringify(local[key]) !== JSON.stringify(data[key]),
     );
-    if (hasLocalOnly) {
+    if (cloudOutdated) {
       try {
         await this.push();
       } catch {

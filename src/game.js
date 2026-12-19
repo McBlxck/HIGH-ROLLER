@@ -266,9 +266,10 @@ class Game {
     return { outcome: 'lose', card, prevCard, ...this.burnPot() };
   }
 
-  /* Burns the pot on a loss. Piggy Bank returns a share of it to the bankroll. */
-  burnPot() {    const lost = this.pot;
-    const salvaged = Math.round(lost * this.salvageRate);
+  /* Burns the pot on a loss. Piggy Bank returns a share of the ante to the bankroll. */
+  burnPot() {
+    const lost = this.pot;
+    const salvaged = Math.round(this.roundAnte * this.salvageRate);
     if (salvaged > 0) {
       this.bankroll += salvaged;
       this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);

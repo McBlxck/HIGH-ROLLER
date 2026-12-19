@@ -2273,7 +2273,7 @@
       ['Interest', `+${Math.round(game.interestBonus * 100)}%`, game.interestBonus > 0],
       ['Interest cap', `+${money(game.interestCapBonus)}`, game.interestCapBonus > 0],
       ['Decision timer', `+${Math.max(0, game.decisionSeconds - baseSeconds)}s`, game.decisionSeconds > baseSeconds],
-      ['Lost pot salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
+      ['Ante salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
       ['Cashout bonus', `+${Math.round(game.cashoutBonus * 100)}%`, game.cashoutBonus > 0],
       ['Free rerolls', `+${game.ownedItems.free_reroll || 0}`, (game.ownedItems.free_reroll || 0) > 0],
       ['Extra cards', `+${extraCards}`, extraCards > 0],

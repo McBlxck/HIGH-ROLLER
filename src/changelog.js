@@ -5,6 +5,13 @@
 
 const CHANGELOG = [
   {
+    version: '0.48.2',
+    changes: [
+      'Piggy Bank returns a share of the ante now instead of the pot – it can no longer pay out more than you put in.',
+      'The overview and the Modifier Guide call it "Ante salvage".',
+    ],
+  },
+  {
     version: '0.48.1',
     changes: [
       'Ultimate Stake: the stake window is wider, with the Evil Joker note on its own line under the ante/quota line.',

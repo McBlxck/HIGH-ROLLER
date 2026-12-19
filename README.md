@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.50.1** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.51.1** by xmc studios.
 
 ## Run
 
@@ -8,28 +8,28 @@ Open `index.html` in a browser – no build step needed. For persistent settings
 
 ## Rules
 
-- You start with a bankroll. Every round costs an **ante**, which becomes the pot.
+- You start with a bankroll. Every round costs an **bet**, which becomes the pot.
 - The top card is face up. Guess **Higher** or **Lower** for the next card (2 is lowest, Ace is highest).
 - A correct guess raises your streak and the pot. The payout scales with the risk: guessing against the odds pays much more than a safe call.
 - A tie is a **push** – nothing happens, try again.
-- Each decision has a **5 second timer** (3 seconds on The Hourglass deck) with a ticking countdown. Run out of time and the round is lost (the pot burns).
+- Each decision has a **5 second timer** (2 seconds on The Hourglass deck) with a ticking countdown. Run out of time and the round is lost (the pot burns).
 - **Cashout** banks the pot. A wrong guess burns it. Cashouts worth a large share of the stage quota trigger a jackpot celebration (big, mega or legendary).
-- Reach the quota to clear a stage: you first earn **5% interest** (max $1,500) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **ante and quota go up** (ante ×1.5, quota ×1.65 per stage) and the next stage begins.
+- Reach the quota to clear a stage: you first earn **5% interest** (max $1,500) on your bankroll, then the house takes a **progressive tax** (25% up to $500, 40% up to $1,500, 49% above that). Then you enter the **shop** and can buy buffs (extra multiplier, flat cash per win, extra cards of certain ranks). Afterwards the **bet and quota go up** (bet ×1.5, quota ×1.65 per stage) and the next stage begins.
 - Every 3rd stage is a **House Event** (Tight House, Cold Deck or Greedy House) that twists the rules for that stage – every 2nd stage on The Haunted House.
-- If you can't pay the ante, you're bankrupt and the run ends.
+- If you can't pay the bet, you're bankrupt and the run ends.
 - **Restart Run** in the pause menu (or `R`) resets the current run instantly.
 - **Achievements** (main menu) unlock for streaks, a $2,000 pot and single-pot stage clears per difficulty. They are stored locally in your browser.
 
-| Stake | Ante | Quota |
+| Stake | Bet | Quota |
 | --- | --- | --- |
 | Easy | $10 | $250 |
 | Medium | $15 | $500 |
 | Hard | $20 | $1,000 |
 | Ultimate | $25 | $1,250 |
 
-The **Ultimate Stake** unlocks once Easy, Medium and Hard are cleared on that deck. In it every guess has a **4% chance** to draw the **Evil Joker**: the pot burns and you lose twice the ante (four times the ante after Double Down). Clearing it turns the deck card pink.
+The **Ultimate Stake** unlocks once Easy, Medium and Hard are cleared on that deck. In it every guess has a **4% chance** to draw the **Evil Joker**: the pot burns and you lose twice the bet (four times the bet after Double Down). Clearing it turns the deck card pink.
 
-Decks: **Standard Deck** (no modifier), **The Collector** (quota +50%), **The Hourglass** (3-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 for easy / medium / hard) for cosmetic card skins. Completing all three stakes of a deck also unlocks that deck's special card skin (Noir, Velvet Vault, Sands of Time, Phantom) – shown in the Card Shop but never for sale.
+Decks: **Standard Deck** (no modifier), **The Collector** (quota +50%), **The Hourglass** (2-second timer), **The Haunted House** (House Events every 2nd stage). Clear stage 10 to complete a stake; decks sparkle more with every completed stake. Completing stakes earns chips (5 / 10 / 15 / 20 for easy / medium / hard / ultimate) for cosmetic card skins. Completing all three stakes of a deck also unlocks that deck's special card skin (Noir, Velvet Vault, Sands of Time, Phantom) – shown in the Card Shop but never for sale. Clearing any Ultimate Stake unlocks the pink "All In" skin.
 
 Controls: `↑`/`H` Higher · `↓`/`L` Lower · `Space`/`P` Cashout · `1`–`3` Use inventory item · `R` Restart run · `Esc` Pause
 

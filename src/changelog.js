@@ -5,6 +5,34 @@
 
 const CHANGELOG = [
   {
+    version: '0.51.1',
+    changes: [
+      'The Cashout button catches fire when cashing out would reach the stage quota.',
+      'The in-game owned-upgrades shelf now wraps to a new line after five upgrades.',
+    ],
+  },
+  {
+    version: '0.51',
+    changes: [
+      'Low Bias removed from the shop.',
+      'The LEGENDARY JACKPOT title stays on one line, with the amount below it.',
+      'The House Event banner is a bit bigger and easier to read.',
+      'The Hourglass now gives 2 seconds per decision.',
+      'The chips help lists the Ultimate Stake (20 chips).',
+      'New pink Ultimate skin "All In" – unlock it by clearing any Ultimate Stake. It sits at the bottom of the Card Shop.',
+    ],
+  },
+  {
+    version: '0.50.2',
+    changes: [
+      'Each reroll in a shop costs 20% more than the previous one.',
+      'The Ultimate Stake pays 20 chips.',
+      'D doubles down (same as left-clicking the button).',
+      'Tie Breaker is 10% more expensive.',
+      '"Ante" is called "Bet" everywhere now – the lost-round message reads "Bet lost".',
+    ],
+  },
+  {
     version: '0.50.1',
     changes: [
       'Specials no longer show up in the normal upgrade offers, and a reroll keeps your special offer – a new one only comes in the next shop.',

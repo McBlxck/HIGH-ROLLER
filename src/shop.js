@@ -49,17 +49,6 @@ const SHOP_ITEMS = [
     },
   },
   {
-    id: 'low_bias',
-    icon: '▼',
-    name: 'Low Bias',
-    desc: '1 extra card of every rank 2–6.',
-    basePrice: 140,
-    max: 3,
-    apply(game) {
-      for (let r = 2; r <= 6; r += 1) game.deck.addExtraRank(r, 1);
-    },
-  },
-  {
     id: 'free_reroll',
     icon: '↻',
     name: 'Free Reroll',
@@ -106,7 +95,7 @@ const SHOP_ITEMS = [
     id: 'piggy_bank',
     icon: '☂',
     name: 'Piggy Bank',
-    desc: 'A false guess returns 15% of the ante.',
+    desc: 'A false guess returns 15% of the bet.',
     basePrice: 200,
     max: 3,
     apply(game) {
@@ -174,7 +163,7 @@ const SHOP_ITEMS = [
     icon: '=',
     name: 'Tie Breaker',
     desc: 'A tie counts as a correct guess. If the "Tight House" event is active, a tie counts as a push.',
-    basePrice: 520,
+    basePrice: 572,
     max: 1,
     special: true,
     apply(game) {

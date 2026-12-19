@@ -1,12 +1,12 @@
 /* ============================================================
    HIGH ROLLER — game.js
-   Run state: bankroll, ante, pot, streak, quota, stages, shop buffs.
+   Run state: bankroll, bet, pot, streak, quota, stages, shop buffs.
    ============================================================ */
 
 /* index = current streak */
 const MULTIPLIERS = [1, 1.5, 2, 3, 4, 5, 7, 10, 15];
 
-/* Each cleared stage raises the ante by this factor… */
+/* Each cleared stage raises the bet by this factor… */
 const STAGE_GROWTH = 1.5;
 /* …and the quota a bit steeper (10% more than before). */
 const QUOTA_GROWTH = 1.65;
@@ -66,11 +66,11 @@ class Game {
     this.stakeDef = STAKES.find((s) => s.id === stakeId) ?? STAKES[1];
     this.deck = deck;
     this.bankroll = this.stakeDef.startBankroll;
-    this.ante = this.stakeDef.ante;
-    this.roundAnte = this.ante;
+    this.bet = this.stakeDef.bet;
+    this.roundBet = this.bet;
     this.quota = this.stakeDef.quota;
     if (this.deckDef.modifier === 'quota') this.quota = Math.round(this.quota * 1.5);
-    this.decisionSeconds = this.deckDef.modifier === 'timer' ? 3 : 5;
+    this.decisionSeconds = this.deckDef.modifier === 'timer' ? 2 : 5;
     this.eventInterval = this.deckDef.modifier === 'events' ? 2 : 3;
     this.peakBankroll = this.bankroll;
     this.pot = 0;
@@ -102,7 +102,7 @@ class Game {
     this.interestBonus = 0; /* Vault Keeper: extra interest rate */
     this.interestCapBonus = 0; /* extra interest cap in dollars */
     this.interestCapFactor = 1; /* Vault Keeper: interest cap multiplier */
-    this.salvageRate = 0; /* Piggy Bank: share of the ante returned */
+    this.salvageRate = 0; /* Piggy Bank: share of the bet returned */
     this.cashoutBonus = 0; /* Hedge Fund: extra payout on cashout */
     /* Special upgrades – at most one per run. */
     this.specialOwned = null;
@@ -164,7 +164,7 @@ class Game {
     return this.lastMultiplier;
   }
 
-  /* The ante actually paid this round (Greedy House raises it by 50%). */
+  /* The bet actually paid this round (Greedy House raises it by 50%). */
   hasHouseEvent(id) {
     return Boolean(this.houseEvent && this.houseEvent.id === id);
   }
@@ -178,7 +178,7 @@ class Game {
     if (chance <= 0) return { possible: false, chance, gain: 0, total: this.pot };
     const mult = this.streakMult(this.streak + 1) + this.multBonus + this.bonusMult;
     const gain = Math.round(
-      this.roundAnte * mult * this.oddsMult(chance) * this.multFactor * (1 + this.gainBonus),
+      this.roundBet * mult * this.oddsMult(chance) * this.multFactor * (1 + this.gainBonus),
     );
     return { possible: true, chance, gain, total: this.pot + gain };
   }
@@ -207,21 +207,21 @@ class Game {
 
   startRound() {
     const greedy = this.hasHouseEvent('greedy_house');
-    this.roundAnte = Math.round(this.ante * (greedy ? 1.5 : 1));
+    this.roundBet = Math.round(this.bet * (greedy ? 1.5 : 1));
     this.roundDoubled = false;
     this.jokerNext = null;
-    const ante = this.roundAnte;
-    if (this.bankroll < ante) {
+    const bet = this.roundBet;
+    if (this.bankroll < bet) {
       return { ok: false, reason: 'bankrupt' };
     }
-    this.bankroll -= ante;
-    this.pot = ante;
+    this.bankroll -= bet;
+    this.pot = bet;
     /* Double Down intent survives cashouts, pushes and losses within a stage:
        every new round doubles itself while the bankroll can cover it. */
-    if (this.doubleIntent && this.bankroll >= ante) {
-      this.bankroll -= ante;
-      this.pot += ante;
-      this.roundAnte *= 2;
+    if (this.doubleIntent && this.bankroll >= bet) {
+      this.bankroll -= bet;
+      this.pot += bet;
+      this.roundBet *= 2;
       this.roundDoubled = true;
     }
     this.streak = 0;
@@ -274,7 +274,7 @@ class Game {
       this.bestStreak = Math.max(this.bestStreak, this.streak);
       const mult = this.streakMult(this.streak) + this.multBonus + this.bonusMult;
       const multiplier = mult * this.oddsMult(chance) * this.multFactor * (this.devilPact ? 2 : 1);
-      let gain = Math.round(this.roundAnte * multiplier * (1 + this.gainBonus));
+      let gain = Math.round(this.roundBet * multiplier * (1 + this.gainBonus));
       this.bonusMult = 0;
       if (this.nextGainMultiplier > 1) {
         gain *= this.nextGainMultiplier;
@@ -317,10 +317,10 @@ class Game {
     return { outcome: 'lose', card, prevCard, ...this.burnPot() };
   }
 
-  /* Burns the pot on a loss. Piggy Bank returns a share of the ante to the bankroll. */
+  /* Burns the pot on a loss. Piggy Bank returns a share of the bet to the bankroll. */
   burnPot() {
     const lost = this.pot;
-    const salvaged = Math.round(this.roundAnte * this.salvageRate);
+    const salvaged = Math.round(this.roundBet * this.salvageRate);
     if (salvaged > 0) {
       this.bankroll += salvaged;
       this.peakBankroll = Math.max(this.peakBankroll, this.bankroll);
@@ -332,11 +332,11 @@ class Game {
     return { lost, salvaged };
   }
 
-  /* The Evil Joker burns the pot and takes twice the ante
-     (the ante is already doubled after Double Down, so this takes double of that). */
+  /* The Evil Joker burns the pot and takes twice the bet
+     (the bet is already doubled after Double Down, so this takes double of that). */
   evilJoker(card, prevCard) {
     const burned = this.burnPot();
-    const penalty = this.roundAnte * 2;
+    const penalty = this.roundBet * 2;
     const before = this.bankroll;
     this.bankroll = Math.max(0, before - penalty);
     return {
@@ -353,10 +353,10 @@ class Game {
   /* Double the stake for this round – only before your first win. */
   doubleDown() {
     if (!this.roundActive || this.roundDoubled || this.streak > 0) return false;
-    if (this.bankroll < this.roundAnte) return false;
-    this.bankroll -= this.roundAnte;
-    this.pot += this.roundAnte;
-    this.roundAnte *= 2;
+    if (this.bankroll < this.roundBet) return false;
+    this.bankroll -= this.roundBet;
+    this.pot += this.roundBet;
+    this.roundBet *= 2;
     this.roundDoubled = true;
     return true;
   }
@@ -364,9 +364,9 @@ class Game {
   /* Undo the doubling (same restrictions as doubling). */
   undoDoubleDown() {
     if (!this.roundActive || !this.roundDoubled || this.streak > 0) return false;
-    const half = this.roundAnte / 2;
+    const half = this.roundBet / 2;
     this.pot -= half;
-    this.roundAnte = half;
+    this.roundBet = half;
     this.bankroll += half;
     this.roundDoubled = false;
     return true;
@@ -417,7 +417,7 @@ class Game {
 
   advanceStage() {
     this.stage += 1;
-    this.ante = Math.round(this.ante * STAGE_GROWTH);
+    this.bet = Math.round(this.bet * STAGE_GROWTH);
     this.quota = Math.round(this.quota * QUOTA_GROWTH);
     this.pot = 0;
     this.streak = 0;
@@ -432,7 +432,7 @@ class Game {
     return this.stage;
   }
 
-  /* Every 3rd stage gets a House Event. Base ante is never modified. */
+  /* Every 3rd stage gets a House Event. Base bet is never modified. */
   /* House Events appear every `eventInterval` stages (2 on the Haunted deck). */
   rollHouseEvent() {
     if (this.stage % this.eventInterval !== 0) {

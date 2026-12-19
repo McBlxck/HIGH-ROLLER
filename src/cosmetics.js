@@ -20,6 +20,7 @@ const CARD_SKINS = [
   { id: 'velvet', name: 'Velvet Vault', price: 0, deckReward: 'collector', desc: 'The Collector reward – deep velvet red with gold trim.' },
   { id: 'sands', name: 'Sands of Time', price: 0, deckReward: 'hourglass', desc: 'The Hourglass reward – warm sand and amber ink.' },
   { id: 'phantom', name: 'Phantom', price: 0, deckReward: 'haunted', desc: 'The Haunted House reward – a ghostly mint glow.' },
+  { id: 'allin', name: 'All In', price: 0, ultimateReward: true, desc: 'Ultimate Stake reward – clear any Ultimate Stake to unlock.' },
 ];
 
 const Cosmetics = {
@@ -65,7 +66,7 @@ const Cosmetics = {
   /* Buying a skin also equips it. Deck rewards can never be bought. */
   buy(id) {
     const skin = CARD_SKINS.find((s) => s.id === id);
-    if (!skin || skin.deckReward || this.owned.includes(id) || this.chips < skin.price) return false;
+    if (!skin || skin.deckReward || skin.ultimateReward || this.owned.includes(id) || this.chips < skin.price) return false;
     this.chips -= skin.price;
     this.owned.push(id);
     this.equipped = id;

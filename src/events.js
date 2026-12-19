@@ -18,7 +18,7 @@ const HOUSE_EVENTS = [
   {
     id: 'greedy_house',
     name: 'Greedy House',
-    desc: 'Ante is 50% higher this stage.',
+    desc: 'Bet is 50% higher this stage.',
   },
 ];
 

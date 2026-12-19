@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.50.1</title>
+  <title>High Roller — Pre-Release V 0.51.1</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.50.1</div>
+        <div id="menu-version">Pre-Release V 0.51.1</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -258,8 +258,8 @@
             <span class="hud-value gold" id="hud-bankroll">$100</span>
           </div>
           <div class="hud-block">
-            <span class="hud-label" data-i18n="hud.ante">ANTE</span>
-            <span class="hud-value" id="hud-ante">$10</span>
+            <span class="hud-label" data-i18n="hud.bet">BET</span>
+            <span class="hud-value" id="hud-bet">$10</span>
           </div>
           <div class="hud-quota">
             <div class="quota-head">
@@ -352,8 +352,8 @@
 
         <div class="shop-marquee">
           <div class="shop-marquee-cell">
-            <span class="shop-marquee-label">NEXT ANTE</span>
-            <strong class="shop-marquee-value" id="shop-next-ante">$15</strong>
+            <span class="shop-marquee-label">NEXT BET</span>
+            <strong class="shop-marquee-value" id="shop-next-bet">$15</strong>
           </div>
           <div class="shop-marquee-divider" aria-hidden="true">♦</div>
           <div class="shop-marquee-cell">
@@ -505,9 +505,9 @@
       <div class="joker-intro-stats">
         <div class="joker-stat"><span>CHANCE PER GUESS</span><strong>4%</strong></div>
         <div class="joker-stat"><span>POT</span><strong>BURNED</strong></div>
-        <div class="joker-stat"><span>ANTE PENALTY</span><strong>×2</strong></div>
+        <div class="joker-stat"><span>BET PENALTY</span><strong>×2</strong></div>
       </div>
-      <p class="joker-intro-note">When it shows up, your pot is lost and twice the ante is taken from your bankroll – four times the ante after Double Down. The next card is dealt right after.</p>
+      <p class="joker-intro-note">When it shows up, your pot is lost and twice the bet is taken from your bankroll – four times the bet after Double Down. The next card is dealt right after.</p>
       <button class="btn btn-primary" id="btn-joker-continue">CONTINUE</button>
     </div>
   </div>
@@ -568,10 +568,10 @@
         <section class="howto-section">
           <h3 class="howto-heading">A ROUND</h3>
           <ul class="howto-list">
-            <li><strong>Ante</strong>Every round costs the ante, which becomes your pot.</li>
+            <li><strong>Bet</strong>Every round costs the bet, which becomes your pot.</li>
             <li><strong>Guess</strong>Call HIGHER or LOWER – 2 is lowest, Ace highest. Ties are a PUSH.</li>
             <li><strong>Payout</strong>Correct calls grow your streak and multiplier. Riskier calls pay far more.</li>
-            <li><strong>Timer</strong>5 seconds per decision (3 on The Hourglass) – running out burns the pot.</li>
+            <li><strong>Timer</strong>5 seconds per decision (2 on The Hourglass) – running out burns the pot.</li>
             <li><strong>Cashout</strong>Bank the pot at any time. A wrong guess burns it.</li>
             <li><strong>Double Down</strong>Next to the pot: double your stake before your first win (right-click toggles).</li>
           </ul>
@@ -580,8 +580,8 @@
         <section class="howto-section">
           <h3 class="howto-heading">DECKS & STAKES</h3>
           <ul class="howto-list">
-            <li><strong>Four decks</strong>Standard Deck (fair), The Collector (quota +50%), The Hourglass (3s timer), The Haunted House (more House Events).</li>
-            <li><strong>Stakes</strong>Easy, Medium and Hard – higher stakes mean a bigger ante and quota.</li>
+            <li><strong>Four decks</strong>Standard Deck (fair), The Collector (quota +50%), The Hourglass (2s timer), The Haunted House (more House Events).</li>
+            <li><strong>Stakes</strong>Easy, Medium and Hard – higher stakes mean a bigger bet and quota.</li>
             <li><strong>Rewards</strong>Completing stakes earns chips for card skins (cosmetic only).</li>
           </ul>
         </section>
@@ -592,7 +592,7 @@
             <li><strong>Stage clear</strong>+5% interest, then a progressive tax (25/40/49%).</li>
             <li><strong>Shop</strong>Buy permanent upgrades or one-use items with what is left.</li>
             <li><strong>House Events</strong>Every 3rd stage (2nd on Haunted): Tight House, Cold Deck or Greedy House.</li>
-            <li><strong>Bankrupt</strong>Can't pay the ante? The run is over.</li>
+            <li><strong>Bankrupt</strong>Can't pay the bet? The run is over.</li>
           </ul>
         </section>
 
@@ -681,6 +681,7 @@
         <div class="chips-reward"><span class="chip-icon chip-green" aria-hidden="true"></span><strong>5</strong><span data-i18n="chips.easy">Easy stake</span></div>
         <div class="chips-reward"><span class="chip-icon chip-yellow" aria-hidden="true"></span><strong>10</strong><span data-i18n="chips.medium">Medium stake</span></div>
         <div class="chips-reward"><span class="chip-icon chip-red" aria-hidden="true"></span><strong>15</strong><span data-i18n="chips.hard">Hard stake</span></div>
+        <div class="chips-reward"><span class="chip-icon chip-pink" aria-hidden="true"></span><strong>20</strong><span data-i18n="chips.ultimate">Ultimate stake</span></div>
       </div>
       <p class="info-ai" data-i18n="chips.note">Spend them in the Card Shop on card skins. Chips and skins are saved in your browser.</p>
       <button class="btn btn-ghost" id="btn-chips-close" data-i18n="chips.close">CLOSE</button>
@@ -752,8 +753,8 @@
         <div class="modifier-guide-row">
           <span class="modifier-guide-icon" aria-hidden="true">☂</span>
           <div class="modifier-guide-body">
-            <strong>Ante salvage</strong>
-            <p>A share of the ante returns to your bankroll when a round is lost (wrong guess or timeout).</p>
+            <strong>Bet salvage</strong>
+            <p>A share of the bet returns to your bankroll when a round is lost (wrong guess or timeout).</p>
           </div>
         </div>
         <div class="modifier-guide-row">
@@ -778,7 +779,7 @@
           </div>
         </div>
       </div>
-      <div class="modifier-guide-formula">WIN = ANTE × STREAK MULT × RISKY MULT × TOTAL MULT × (1 + BONUS PAY)</div>
+      <div class="modifier-guide-formula">WIN = BET × STREAK MULT × RISKY MULT × TOTAL MULT × (1 + BONUS PAY)</div>
       <button class="btn btn-ghost" id="btn-modifiers-close">CLOSE</button>
     </div>
   </div>

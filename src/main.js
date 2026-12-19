@@ -30,7 +30,7 @@
     cardStage: $('#card-stage'),
     topCardSlot: $('#top-card-slot'),
     bankroll: $('#hud-bankroll'),
-    ante: $('#hud-ante'),
+    bet: $('#hud-bet'),
     pot: $('#hud-pot'),
     quotaText: $('#hud-quota-text'),
     quotaFill: $('#quota-fill'),
@@ -50,6 +50,7 @@
     devTimerOff: $('#dev-timer-off'),
     btnHigher: $('#btn-higher'),
     btnLower: $('#btn-lower'),
+    btnPass: $('#btn-pass'),
     previewPass: $('#preview-pass'),
     timerRow: $('#timer-row'),
     timerFill: $('#timer-fill'),
@@ -111,6 +112,7 @@
   let shopSold = new Set();
   let specialOffer = null;
   let specialSold = false;
+  let shopRerollsUsed = 0;
   let consumableOffers = [];
   let consumableSold = new Set();
   let freeRerollsUsed = 0;
@@ -409,8 +411,8 @@
       const meta = lockedStake
         ? 'LOCKED · CLEAR ALL THREE STAKES'
         : stake.ultimate
-          ? `ANTE ${money(stake.ante)} · QUOTA ${money(quota)}<em class="stake-joker">☠ EVIL JOKER</em>`
-          : `ANTE ${money(stake.ante)} · QUOTA ${money(quota)}`;
+          ? `BET ${money(stake.bet)} · QUOTA ${money(quota)}<em class="stake-joker">☠ EVIL JOKER</em>`
+          : `BET ${money(stake.bet)} · QUOTA ${money(quota)}`;
       return `
         <button class="stake-btn stake-${stake.id} ${done ? 'is-complete' : ''} ${lockedStake ? 'is-locked' : ''}" data-stake="${stake.id}" ${lockedStake ? 'disabled' : ''}>
           <span class="chip-icon ${chipClass[stake.id] || ''}" aria-hidden="true"></span>
@@ -1070,6 +1072,15 @@
     CARD_SKINS.forEach((skin) => {
       if (skin.deckReward && DeckProgress.isDeckComplete(skin.deckReward)) Cosmetics.grant(skin.id);
     });
+    grantUltimateRewardSkin();
+  }
+
+  /* The pink Ultimate skin unlocks with any completed Ultimate Stake. */
+  function grantUltimateRewardSkin() {
+    const skin = CARD_SKINS.find((s) => s.ultimateReward);
+    if (!skin) return null;
+    if (!DECKS.some((deck) => DeckProgress.isUltimateComplete(deck.id))) return null;
+    return Cosmetics.grant(skin.id) ? skin : null;
   }
 
   function renderCosmetics() {
@@ -1077,7 +1088,7 @@
     els.skinsGrid.innerHTML = CARD_SKINS.map((skin) => {
         const owned = Cosmetics.owned.includes(skin.id);
         const equipped = Cosmetics.equipped === skin.id;
-        const isReward = Boolean(skin.deckReward);
+        const isReward = Boolean(skin.deckReward || skin.ultimateReward);
         const affordable = Cosmetics.chips >= skin.price;
         const label = equipped
           ? t('cosmetics.equipped')
@@ -1090,7 +1101,7 @@
         const preview = cardElement({ rank: 14, label: 'A', suit: SUITS[0] }, '', skin.id);
         return `
           <div class="skin-item ${equipped ? 'is-equipped' : ''} ${isReward ? 'is-reward' : ''} ${isReward && !owned ? 'is-locked' : ''}" data-skin="${skin.id}">
-            <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span>${isReward ? '<span class="reward-ribbon">DECK REWARD</span>' : ''}</div>
+            <div class="skin-preview">${preview.outerHTML}<span class="preview-tag">PREVIEW</span>${isReward ? `<span class="reward-ribbon">${skin.ultimateReward ? 'ULTIMATE REWARD' : 'DECK REWARD'}</span>` : ''}</div>
             <div class="skin-name">${skin.name}</div>
             <div class="skin-desc">${skin.desc}</div>
             <button class="btn ${owned ? 'btn-secondary' : isReward ? 'btn-ghost' : 'btn-gold'} skin-btn" data-skin="${skin.id}" ${disabled ? 'disabled' : ''}>${label}</button>
@@ -1122,8 +1133,8 @@
       Cosmetics.equip(id);
       toast(`${skin.name} equipped`, 'win');
       audio.click();
-    } else if (skin.deckReward) {
-      toast(`Complete every stake of ${rewardDeckName(skin)}`, 'push', 2000);
+    } else if (skin.deckReward || skin.ultimateReward) {
+      toast(skin.ultimateReward ? 'Clear any Ultimate Stake' : `Complete every stake of ${rewardDeckName(skin)}`, 'push', 2000);
       audio.wrong();
       return;
     } else if (Cosmetics.buy(id)) {
@@ -1170,7 +1181,7 @@
 
     const owned = Cosmetics.owned.includes(id);
     const equipped = Cosmetics.equipped === id;
-    const isReward = Boolean(skin.deckReward);
+    const isReward = Boolean(skin.deckReward || skin.ultimateReward);
     const action = $('#btn-skin-preview-buy');
     action.textContent = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : isReward ? 'DECK REWARD' : `BUY ${skin.price}`;
     action.disabled = equipped || (!owned && (isReward || Cosmetics.chips < skin.price));
@@ -1367,8 +1378,8 @@
     if (game.bankroll >= game.quota && game.stageCashouts === 1) ids.push(`single_${game.difficulty.key}`);
     if (game.stage >= 5) ids.push('stage_5');
     if (game.stage >= 10) ids.push('stage_10');
-    /* The HUD badge shows pot ÷ ante, so that is what players see as "their" multiplier. */
-    const shownMultiplier = game.roundAnte > 0 ? Math.max(1, game.pot / game.roundAnte) : 1;
+    /* The HUD badge shows pot ÷ bet, so that is what players see as "their" multiplier. */
+    const shownMultiplier = game.roundBet > 0 ? Math.max(1, game.pot / game.roundBet) : 1;
     if (game.multiplier >= 20 || Math.round(shownMultiplier) >= 20) ids.push('mult_20');
     if (Object.values(game.ownedItems).reduce((sum, n) => sum + n, 0) >= 5) ids.push('collector');
     if (game.streak >= 25) ids.push('streak_25');
@@ -1551,20 +1562,23 @@
     if (!game) return;
     els.stage.textContent = String(game.stage);
     els.bankroll.textContent = money(game.bankroll);
-    els.ante.textContent = money(game.roundAnte);
+    els.bet.textContent = money(game.roundBet);
     els.pot.textContent = money(game.pot);
     els.quotaText.textContent = `${money(game.bankroll)} / ${money(game.quota)}`;
     const pct = Math.min(100, (game.bankroll / game.quota) * 100);
     els.quotaFill.style.width = `${pct}%`;
     els.previewPass.textContent = money(game.pot);
-    els.bankroll.classList.toggle('is-low', game.bankroll < game.roundAnte);
+    /* Cashing out would reach the quota: set the button on fire. */
+    const wouldClear = game.roundActive && game.quota > 0 && game.bankroll + game.pot >= game.quota;
+    els.btnPass.classList.toggle('would-clear', wouldClear);
+    els.bankroll.classList.toggle('is-low', game.bankroll < game.roundBet);
     const doubled = game.roundDoubled;
     els.doubleLabel.textContent = doubled ? t('hud.undoDouble') : t('hud.double');
-    els.doubleAmount.textContent = money(doubled ? game.roundAnte / 2 : game.pot * 2);
+    els.doubleAmount.textContent = money(doubled ? game.roundBet / 2 : game.pot * 2);
     els.doubleBtn.disabled = !(
       game.roundActive &&
       game.streak === 0 &&
-      (doubled || game.doubleIntent || game.bankroll >= game.roundAnte)
+      (doubled || game.doubleIntent || game.bankroll >= game.roundBet)
     );
     updatePotHeat();
   }
@@ -1670,8 +1684,8 @@
   function updateStreak(pulse) {
     if (!game) return;
     els.streakLabel.textContent = `STREAK ${game.streak}`;
-    /* Show the pot multiplier (pot ÷ ante): 1 at round start, e.g. 1.7 after a $7 win on a $10 ante. */
-    const potMultiplier = game.roundAnte > 0 ? Math.max(1, game.pot / game.roundAnte) : 1;
+    /* Show the pot multiplier (pot ÷ bet): 1 at round start, e.g. 1.7 after a $7 win on a $10 bet. */
+    const potMultiplier = game.roundBet > 0 ? Math.max(1, game.pot / game.roundBet) : 1;
     els.multBadge.textContent = `×${formatMult(potMultiplier)}`;
     if (pulse) {
       els.multBadge.animate(
@@ -1932,7 +1946,7 @@
       clearPeek();
       audio.wrong();
       shakeTable();
-      toast(`EVIL JOKER · −${money(res.lost)} POT · −${money(res.taken)} ANTE`, 'lose', 2200);
+      toast(`EVIL JOKER · −${money(res.lost)} POT · −${money(res.taken)} BET`, 'lose', 2200);
       /* Keep the joker on the table – the player cannot guess against it. */
       wrap.classList.add('to-slot');
       await wait(260);
@@ -1955,7 +1969,7 @@
       audio.wrong();
       shakeTable();
       const saved = res.salvaged ? ` · +${money(res.salvaged)} SAVED` : '';
-      toast(`${res.tie ? `TIE LOSES −${money(res.lost)}` : `POT LOST −${money(res.lost)}`}${saved}`, 'lose');
+      toast(`${res.tie ? `TIE LOSES −${money(game.roundBet)}` : `BET LOST −${money(game.roundBet)}`}${saved}`, 'lose');
       updateHud();
       await wait(800);
       if (myRun !== runId) return;
@@ -2064,6 +2078,13 @@
           audio.achievement();
         }
       }
+      if (game.stakeDef.ultimate) {
+        const ultSkin = grantUltimateRewardSkin();
+        if (ultSkin) {
+          toast(`SKIN UNLOCKED · ${ultSkin.name}`, 'win', 2800);
+          audio.achievement();
+        }
+      }
     }
 
     /* Deck achievements come from the saved deck state, not from "just completed",
@@ -2144,6 +2165,7 @@
     consumableSold = new Set();
     consumableOffers = rollConsumableOffers();
     freeRerollsUsed = 0;
+    shopRerollsUsed = 0;
     disarmDiscard();
     audio.setMusicIntensity(1);
     renderShop();
@@ -2176,9 +2198,15 @@
     renderShop();
   }
 
-  /* Keep enough money to pay the next ante. */
+  /* Keep enough money to pay the next bet. */
   function shopReserve() {
-    return game ? Math.round(game.ante * STAGE_GROWTH) : 0;
+    return game ? Math.round(game.bet * STAGE_GROWTH) : 0;
+  }
+
+  /* Every reroll in the same shop costs 20% more than the one before. */
+  function currentRerollCost() {
+    const base = shopRerollCost(game.stage) * Math.pow(1.2, shopRerollsUsed);
+    return Math.round(base / 5) * 5;
   }
 
   function renderShop() {
@@ -2187,17 +2215,17 @@
     const spendable = game.bankroll - reserve;
     const nextQuota = Math.round(game.quota * QUOTA_GROWTH);
     $('#shop-stage').textContent = String(game.stage);
-    $('#shop-next-ante').textContent = money(reserve);
+    $('#shop-next-bet').textContent = money(reserve);
     $('#shop-next-quota').textContent = money(nextQuota);
-    $('#shop-next-ante').classList.toggle('is-danger', spendable < 0);
+    $('#shop-next-bet').classList.toggle('is-danger', spendable < 0);
     $('#shop-balance').textContent = money(game.bankroll);
     const reserveNote = $('#shop-reserve-note');
     reserveNote.textContent =
-      spendable < 0 ? 'You are short of the next ante!' : `${money(spendable)} free to spend`;
+      spendable < 0 ? 'You are short of the next bet!' : `${money(spendable)} free to spend`;
     reserveNote.classList.toggle('is-danger', spendable < 0);
 
     const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
-    const rerollCost = shopRerollCost(game.stage);
+    const rerollCost = currentRerollCost();
     const rerollBtn = $('#btn-shop-reroll');
     rerollBtn.textContent = freeLeft > 0 ? t('shop.rerollFree') : t('shop.reroll', { n: money(rerollCost) });
     rerollBtn.disabled = freeLeft === 0 && spendable < rerollCost;
@@ -2323,7 +2351,7 @@
     });
 
     /* Modifier overview: what the upgrades currently add to each modifier. */
-    const baseSeconds = game.deckDef.modifier === 'timer' ? 3 : 5;
+    const baseSeconds = game.deckDef.modifier === 'timer' ? 2 : 5;
     const extraCards = Object.values(game.deck.extraRanks).reduce((sum, n) => sum + n, 0);
     const overview = [
       ['Bonus pay per guess', `+${Math.round(game.gainBonus * 100)}%`, game.gainBonus > 0],
@@ -2334,7 +2362,7 @@
       ['Interest cap', `+${Math.round((game.interestCapFactor - 1) * 100)}%`, game.interestCapFactor > 1],
       ['Tax relief', `−${Math.round(game.taxRelief * 100)}%`, game.taxRelief > 0],
       ['Decision timer', `+${Math.max(0, game.decisionSeconds - baseSeconds)}s`, game.decisionSeconds > baseSeconds],
-      ['Ante salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
+      ['Bet salvage', `+${Math.round(game.salvageRate * 100)}%`, game.salvageRate > 0],
       ['Cashout bonus', `+${Math.round(game.cashoutBonus * 100)}%`, game.cashoutBonus > 0],
       ['Free rerolls', `+${game.ownedItems.free_reroll || 0}`, (game.ownedItems.free_reroll || 0) > 0],
       ['Extra cards', `+${extraCards}`, extraCards > 0],
@@ -2388,7 +2416,7 @@
   $('#btn-shop-reroll').addEventListener('click', () => {
     if (!game) return;
     const freeLeft = Math.max(0, (game.ownedItems.free_reroll || 0) - freeRerollsUsed);
-    const cost = shopRerollCost(game.stage);
+    const cost = currentRerollCost();
     if (freeLeft > 0) {
       freeRerollsUsed += 1;
     } else if (game.bankroll - cost >= shopReserve()) {
@@ -2396,6 +2424,7 @@
     } else {
       return;
     }
+    shopRerollsUsed += 1;
     shopSold = new Set();
     shopOffers = rollShopOffers(game.ownedItems);
     consumableSold = new Set();
@@ -2893,6 +2922,9 @@
     } else if (key === '1' || key === '2' || key === '3') {
       e.preventDefault();
       useInventoryItem(Number(key) - 1);
+    } else if (key === 'd') {
+      e.preventDefault();
+      doubleForPot();
     }
   });
 

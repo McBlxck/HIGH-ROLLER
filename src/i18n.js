@@ -49,7 +49,7 @@ const I18N = {
 
     'hud.stage': 'STAGE',
     'hud.bankroll': 'BANKROLL',
-    'hud.ante': 'ANTE',
+    'hud.bet': 'BET',
     'hud.quota': 'QUOTA',
     'hud.pot': 'POT',
     'hud.higher': 'HIGHER',
@@ -93,6 +93,7 @@ const I18N = {
     'chips.easy': 'Easy stake',
     'chips.medium': 'Medium stake',
     'chips.hard': 'Hard stake',
+    'chips.ultimate': 'Ultimate stake',
     'chips.note': 'Spend them in the Card Shop on card skins.',
     'chips.close': 'CLOSE',
 
@@ -120,7 +121,7 @@ const I18N = {
 
     'shop.title': 'SHOP',
     'shop.stageCleared': 'Stage {n} cleared',
-    'shop.nextAnte': 'next ante',
+    'shop.nextBet': 'next bet',
     'shop.nextQuota': 'quota',
     'shop.balance': 'BALANCE',
     'shop.consumables': 'CONSUMABLES',
@@ -184,7 +185,7 @@ const I18N = {
 
     'hud.stage': 'STAGE',
     'hud.bankroll': 'GUTHABEN',
-    'hud.ante': 'ANTE',
+    'hud.bet': 'BET',
     'hud.quota': 'QUOTA',
     'hud.pot': 'POT',
     'hud.higher': 'HÖHER',
@@ -228,6 +229,7 @@ const I18N = {
     'chips.easy': 'Easy-Stake',
     'chips.medium': 'Medium-Stake',
     'chips.hard': 'Hard-Stake',
+    'chips.ultimate': 'Ultimate-Stake',
     'chips.note': 'Gib sie im Karten-Shop für Karten-Skins aus.',
     'chips.close': 'SCHLIESSEN',
 
@@ -255,7 +257,7 @@ const I18N = {
 
     'shop.title': 'SHOP',
     'shop.stageCleared': 'Stage {n} geschafft',
-    'shop.nextAnte': 'nächste Ante',
+    'shop.nextBet': 'nächster Einsatz',
     'shop.nextQuota': 'Quota',
     'shop.balance': 'GUTHABEN',
     'shop.consumables': 'VERBRAUCHSITEMS',

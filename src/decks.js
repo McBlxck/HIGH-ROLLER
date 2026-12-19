@@ -24,8 +24,8 @@ const DECKS = [
     id: 'hourglass',
     name: 'The Hourglass',
     tagline: 'No time to think',
-    desc: 'The sand runs fast: only 3 seconds per decision.',
-    modifierLabel: 'TIMER 3s',
+    desc: 'The sand runs fast: only 2 seconds per decision.',
+    modifierLabel: 'TIMER 2s',
     modifier: 'timer',
   },
   {
@@ -39,17 +39,17 @@ const DECKS = [
 ];
 
 const STAKES = [
-  { id: 'easy', name: 'EASY', difficultyKey: 'easy', ante: 10, quota: 250, startBankroll: 100, chips: 5 },
-  { id: 'medium', name: 'MEDIUM', difficultyKey: 'normal', ante: 15, quota: 500, startBankroll: 100, chips: 10 },
-  { id: 'hard', name: 'HARD', difficultyKey: 'hard', ante: 20, quota: 1000, startBankroll: 100, chips: 15 },
+  { id: 'easy', name: 'EASY', difficultyKey: 'easy', bet: 10, quota: 250, startBankroll: 100, chips: 5 },
+  { id: 'medium', name: 'MEDIUM', difficultyKey: 'normal', bet: 15, quota: 500, startBankroll: 100, chips: 10 },
+  { id: 'hard', name: 'HARD', difficultyKey: 'hard', bet: 20, quota: 1000, startBankroll: 100, chips: 15 },
   {
     id: 'ultimate',
     name: 'ULTIMATE',
     difficultyKey: 'ultimate',
-    ante: 25,
+    bet: 25,
     quota: 1250,
     startBankroll: 100,
-    chips: 25,
+    chips: 20,
     ultimate: true,
   },
 ];

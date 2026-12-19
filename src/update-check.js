@@ -68,7 +68,22 @@ const UpdateCheck = {
     if (banner) banner.classList.add('hidden');
   },
 
+  /* Closest thing to Ctrl + F5 from a button: a reload with a cache-busting URL.
+     Browsers do not let a page force a hard reload, so the query is the trick
+     (it only works over http/https – file:// falls back to a normal reload). */
+  refresh() {
+    if (/^https?:$/.test(location.protocol)) {
+      const url = new URL(location.href);
+      url.searchParams.set('refresh', String(Date.now()));
+      location.replace(url.toString());
+    } else {
+      location.reload();
+    }
+  },
+
   start() {
+    const btn = document.getElementById('btn-update-refresh');
+    if (btn) btn.addEventListener('click', () => this.refresh());
     this.check();
     setInterval(() => this.check(), UPDATE_CHECK_INTERVAL);
     document.addEventListener('visibilitychange', () => {

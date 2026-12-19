@@ -5,6 +5,12 @@
 
 const CHANGELOG = [
   {
+    version: '0.46.9',
+    changes: [
+      'The update hint has a REFRESH button now – it reloads the page with a cache-busting URL, for players without F-keys.',
+    ],
+  },
+  {
     version: '0.46.8',
     changes: [
       'The check in the deck reward stamp is thicker.',

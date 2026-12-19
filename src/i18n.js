@@ -139,6 +139,7 @@ const I18N = {
 
     'update.title': 'UPDATE AVAILABLE',
     'update.refresh': 'Press Ctrl + F5 to refresh',
+    'update.refreshBtn': 'REFRESH',
   },
 
   de: {
@@ -274,6 +275,7 @@ const I18N = {
 
     'update.title': 'UPDATE VERFÜGBAR',
     'update.refresh': 'Mit Strg + F5 aktualisieren',
+    'update.refreshBtn': 'NEU LADEN',
   },
 };
 

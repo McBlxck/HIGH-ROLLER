@@ -1,6 +1,6 @@
 # High Roller
 
-A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.51.1** by xmc studios.
+A Higher/Lower card gambling game with a Balatro-inspired look. Pre-Release **V 0.52.20** by xmc studios.
 
 ## Run
 

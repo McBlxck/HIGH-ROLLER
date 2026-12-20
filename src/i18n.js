@@ -111,7 +111,6 @@ const I18N = {
     'achievements.title': 'ACHIEVEMENTS',
 
     'cosmetics.title': 'CARD SHOP',
-    'cosmetics.note': 'Only cosmetic – card skins never change gameplay.',
     'cosmetics.help': 'HOW DO I GET CHIPS?',
     'cosmetics.chips': 'CHIPS',
     'cosmetics.buy': 'BUY {n}',
@@ -247,7 +246,6 @@ const I18N = {
     'achievements.title': 'ERFOLGE',
 
     'cosmetics.title': 'KARTEN-SHOP',
-    'cosmetics.note': 'Nur kosmetisch – Karten-Skins ändern nie das Gameplay.',
     'cosmetics.help': 'WIE BEKOMME ICH CHIPS?',
     'cosmetics.chips': 'CHIPS',
     'cosmetics.buy': 'KAUFEN {n}',

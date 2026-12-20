@@ -763,8 +763,10 @@ body.crt::after {
 
 .deckpick-reward .skin-item { margin: 0; }
 
+.deckpick-reward .skin-desc { font-size: 11.5px; line-height: 1.4; }
+
 .deckpick-reward-note {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.45;
   letter-spacing: 0.04em;
   color: #8ba596;
@@ -838,7 +840,7 @@ body.crt::after {
 .stake-btn.is-complete { border-color: rgba(244, 185, 66, 0.55); }
 
 .stake-name { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.06em; }
-.stake-meta { flex: 1; font-size: 11px; color: #8ba596; letter-spacing: 0.04em; }
+.stake-meta { flex: 1; font-size: 12.5px; color: #8ba596; letter-spacing: 0.04em; }
 .stake-state { color: var(--gold); font-size: 16px; width: 18px; text-align: center; }
 
 /* ============================================================
@@ -1656,16 +1658,8 @@ select {
   color: #f2efe7;
 }
 .card.skin-noir.red { color: #d9d3c7; }
-/* Noir keeps a silver sheen instead of the rainbow holo. */
-.card.skin-noir::before {
-  background-image: linear-gradient(
-    115deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.32) 46%,
-    rgba(255, 255, 255, 0.08) 55%,
-    transparent 68%
-  );
-}
+/* Noir stays matte: no diagonal reflection. */
+.card.skin-noir::before { display: none; }
 .card.skin-noir::after { border-color: rgba(255, 255, 255, 0.16); }
 
 .card.skin-velvet {
@@ -1711,7 +1705,7 @@ select {
 }
 .card.skin-phantom.red { color: #f0c9e0; }
 
-/* All In – the pink Ultimate Stake reward. */
+/* All In – the Ultimate Stake reward (original pink design). */
 .card.skin-allin {
   background:
     radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.95), transparent 28%),
@@ -2587,13 +2581,6 @@ select {
 
 .cosmetics-header .screen-title { text-align: left; }
 
-.cosmetics-note {
-  color: #8ba596;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  margin-top: -6px;
-}
-
 .chips-balance { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .chips-balance span { font-size: 10px; letter-spacing: 0.18em; color: #8ba596; }
 
@@ -2721,18 +2708,6 @@ select {
     ),
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 7px),
     linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.22) 46%, transparent 62%);
-}
-
-/* Noir keeps its silver sheen in the shop previews instead of the rainbow holo. */
-.skin-preview .card.skin-noir::before,
-.skin-preview-big .card.skin-noir::before {
-  background-image: linear-gradient(
-    115deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.32) 46%,
-    rgba(255, 255, 255, 0.08) 55%,
-    transparent 68%
-  );
 }
 
 .skin-preview .card .card-center { font-size: 28px; }
@@ -3066,6 +3041,7 @@ select {
    LEADERBOARD
    ============================================================ */
 .leaderboard-wrap {
+  position: relative;
   width: min(640px, 92vw);
   background: rgba(8, 22, 15, 0.78);
   border: 3px solid rgba(255, 255, 255, 0.08);
@@ -3080,6 +3056,85 @@ select {
 
 .leaderboard-tabs { display: flex; gap: 6px; }
 .leaderboard-tabs .tab { font-size: 12px; padding: 8px; }
+
+/* Ultimate Gamblers – beside the board, which stays centered. */
+.ultimate-gamblers {
+  position: absolute;
+  left: calc(100% + 24px);
+  /* Matches the outer edges of the leaderboard container (3px border). */
+  top: -3px;
+  bottom: -3px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 95, 176, 0.35);
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  text-align: left;
+  overflow: hidden;
+}
+
+.ultimate-gamblers-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  color: #ff9ad5;
+  text-shadow: 0 0 10px rgba(255, 95, 176, 0.6);
+  padding-bottom: 9px;
+  border-bottom: 1px dotted rgba(255, 95, 176, 0.4);
+  animation: gamblerGlitter 2.4s ease-in-out infinite;
+}
+
+@keyframes gamblerGlitter {
+  0%, 100% { text-shadow: 0 0 8px rgba(255, 95, 176, 0.4); }
+  50% { text-shadow: 0 0 18px rgba(255, 170, 220, 0.95); }
+}
+
+.ultimate-gamblers-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; flex: 1; overflow-y: auto; }
+
+.ultimate-gambler {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  color: #ffd0e8;
+  letter-spacing: 0.03em;
+}
+
+.ultimate-gambler::before {
+  content: "✦";
+  font-size: 8px;
+  color: #ff9ad5;
+  animation: gamblerSparkle 1.8s ease-in-out infinite;
+}
+
+.ultimate-gambler:nth-child(2n)::before { animation-delay: 0.6s; }
+.ultimate-gambler:nth-child(3n)::before { animation-delay: 1.1s; }
+
+@keyframes gamblerSparkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.ultimate-gambler-empty { font-size: 13px; color: #8ba596; letter-spacing: 0.06em; }
+
+/* Corner ornaments */
+.ug-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 154, 213, 0.7);
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 95, 176, 0.5));
+}
+
+.ug-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; border-top-left-radius: 7px; }
+.ug-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; border-top-right-radius: 7px; }
+.ug-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; border-bottom-left-radius: 7px; }
+.ug-br { bottom: 6px; right: 6px; border-left: none; border-top: none; border-bottom-right-radius: 7px; }
 
 .leaderboard-list {
   list-style: none;
@@ -3133,6 +3188,7 @@ select {
 .lb-diff.easy { color: #7bd6a8; border-color: rgba(123, 214, 168, 0.4); }
 .lb-diff.normal { color: var(--gold); border-color: rgba(244, 185, 66, 0.4); }
 .lb-diff.hard { color: #ff8f8f; border-color: rgba(255, 143, 143, 0.4); }
+.lb-diff.ultimate { color: #ff9ad5; border-color: rgba(255, 95, 176, 0.5); text-shadow: 0 0 10px rgba(255, 95, 176, 0.5); }
 
 .lb-score {
   font-family: var(--font-display);
@@ -4616,6 +4672,7 @@ select {
   .shop-body { grid-template-columns: 1fr; }
   .shop-overview { position: static; }
   .modifier-guide-grid { grid-template-columns: 1fr; }
+  .ultimate-gamblers { display: none; }
 }
 
 @media (max-height: 720px) {

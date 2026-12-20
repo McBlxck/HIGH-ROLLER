@@ -5,6 +5,49 @@
 
 const CHANGELOG = [
   {
+    version: '0.52.20',
+    changes: ['All In is back to its very first design: the bright pink gradient card.'],
+  },
+  {
+    version: '0.52.5',
+    changes: ['The corner ornaments on the Ultimate Gamblers panel keep the bracket but lose the dot.'],
+  },
+  {
+    version: '0.52.4',
+    changes: ['Pink corner ornaments on the Ultimate Gamblers panel.'],
+  },
+  {
+    version: '0.52.3',
+    changes: [
+      'A dotted separator under the Ultimate Gamblers title.',
+      'Larger text in the Ultimate Gamblers panel, with an even bigger title.',
+    ],
+  },
+  {
+    version: '0.52.2',
+    changes: [
+      'Leaderboard: the ULTIMATE badge is pink.',
+      'The Ultimate Gamblers panel spans the full height of the leaderboard now and uses larger text.',
+    ],
+  },
+  {
+    version: '0.52.1',
+    changes: [
+      'Stake selection: slightly larger bet/quota line, reward description and unlock hint ("Complete EASY, MEDIUM and HARD to unlock it").',
+      'The Ultimate Gamblers panel is bigger, with larger text.',
+      'Leaderboard: entries on the same stage are sorted by run time (faster ranks higher), and higher stakes rank above lower ones.',
+    ],
+  },
+  {
+    version: '0.52',
+    changes: [
+      'The Evil Joker shows a single line now: "EVIL JOKER · BET LOST −$X" (twice the bet).',
+      'A Safety Net absorbs the Evil Joker: the pot and your bankroll stay, the round continues.',
+      'Ultimate runs show up on the leaderboard (run supabase/ultimate-stake.sql if you have not).',
+      'New "Ultimate Gamblers" panel beside the leaderboard with pink, glittering names of players who cleared an Ultimate Stake.',
+    ],
+  },
+  {
     version: '0.51.1',
     changes: [
       'The Cashout button catches fire when cashing out would reach the stage quota.',

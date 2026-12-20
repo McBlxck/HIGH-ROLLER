@@ -451,7 +451,7 @@
           ${equipped ? t('cosmetics.equipped') : owned ? t('cosmetics.equip') : 'LOCKED'}
         </button>
       </div>
-      <p class="deckpick-reward-note">${owned ? 'All stakes complete – skin unlocked.' : 'Complete all stakes of this deck to unlock it.'}</p>`;
+      <p class="deckpick-reward-note">${owned ? 'All stakes complete – skin unlocked.' : 'Complete EASY, MEDIUM and HARD to unlock it.'}</p>`;
 
     const btn = container.querySelector('.skin-btn');
     if (btn && owned && !equipped) {
@@ -961,6 +961,20 @@
     renderCosmetics();
   }
 
+  async function renderUltimateGamblers() {
+    const listEl = $('#ultimate-gamblers-list');
+    if (!listEl) return;
+    listEl.innerHTML = '<li class="ultimate-gambler-empty">Loading…</li>';
+    try {
+      const names = await Leaderboard.ultimateGamblers(8);
+      listEl.innerHTML = names.length
+        ? names.map((name) => `<li class="ultimate-gambler">${escapeHtml(name)}</li>`).join('')
+        : '<li class="ultimate-gambler-empty">Nobody yet – be the first.</li>';
+    } catch {
+      listEl.innerHTML = '<li class="ultimate-gambler-empty">Could not load.</li>';
+    }
+  }
+
   async function renderLeaderboard(filter = 'all') {
     els.leaderboardList.innerHTML = '<li class="leaderboard-empty">Loading…</li>';
     try {
@@ -995,6 +1009,7 @@
     $$('#screen-leaderboard .tab').forEach((t, i) => t.classList.toggle('is-active', i === 0));
     boardFilter = 'all';
     renderLeaderboard(boardFilter);
+    renderUltimateGamblers();
   });
 
   $$('#screen-leaderboard .tab').forEach((tab) => {
@@ -1931,7 +1946,7 @@
       startDecisionTimer();
     } else if (res.outcome === 'shielded') {
       audio.push();
-      toast('SAFETY NET USED', 'push');
+      toast(res.joker ? 'SAFETY NET · EVIL JOKER BLOCKED' : 'SAFETY NET USED', 'push');
       els.topCardSlot.innerHTML = '';
       els.topCardSlot.append(cardElement(game.topCard));
       wrap.remove();
@@ -1946,7 +1961,7 @@
       clearPeek();
       audio.wrong();
       shakeTable();
-      toast(`EVIL JOKER · −${money(res.lost)} POT · −${money(res.taken)} BET`, 'lose', 2200);
+      toast(`EVIL JOKER · BET LOST −${money(res.penalty)}`, 'lose', 2200);
       /* Keep the joker on the table – the player cannot guess against it. */
       wrap.classList.add('to-slot');
       await wait(260);

@@ -333,8 +333,15 @@ class Game {
   }
 
   /* The Evil Joker burns the pot and takes twice the bet
-     (the bet is already doubled after Double Down, so this takes double of that). */
+     (the bet is already doubled after Double Down, so this takes double of that).
+     A Safety Net absorbs it: no pot loss, no penalty, the round continues. */
   evilJoker(card, prevCard) {
+    if (this.shieldActive) {
+      this.shieldActive = false;
+      this.streak = 0;
+      this.lastMultiplier = 1;
+      return { outcome: 'shielded', card, prevCard, pot: this.pot, joker: true };
+    }
     const burned = this.burnPot();
     const penalty = this.roundBet * 2;
     const before = this.bankroll;

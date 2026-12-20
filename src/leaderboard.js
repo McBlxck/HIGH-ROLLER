@@ -61,6 +61,9 @@ async function sbRequest(path, { method = 'GET', body = null, prefer = null, kee
   return data;
 }
 
+/* Higher stakes win the tie on the same stage. */
+const DIFFICULTY_RANK = { ultimate: 4, hard: 3, normal: 2, easy: 1 };
+
 const Leaderboard = {
   get online() {
     return Boolean(SB_URL && SB_KEY);
@@ -121,8 +124,39 @@ const Leaderboard = {
     }
 
     return [...best.values()]
-      .sort((a, b) => b.score - a.score || new Date(a.created_at) - new Date(b.created_at))
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          (DIFFICULTY_RANK[b.difficulty] || 0) - (DIFFICULTY_RANK[a.difficulty] || 0) ||
+          (a.duration_seconds == null ? Infinity : Number(a.duration_seconds)) -
+            (b.duration_seconds == null ? Infinity : Number(b.duration_seconds)) ||
+          new Date(a.created_at) - new Date(b.created_at),
+      )
       .slice(0, limit);
+  },
+
+  /* Players who cleared an Ultimate Stake – names only, best run per player. */
+  async ultimateGamblers(limit = 8) {
+    const params = new URLSearchParams({
+      select: 'username,score',
+      difficulty: 'eq.ultimate',
+      order: 'score.desc',
+      limit: '200',
+    });
+    const rows = await sbRequest(`scores?${params.toString()}`);
+    if (!Array.isArray(rows)) return [];
+    const best = new Map();
+    for (const row of rows) {
+      const key = String(row.username).toLowerCase();
+      const current = best.get(key);
+      if (!current || row.score > current.score) best.set(key, row);
+    }
+    /* The table only knows the stage reached – reaching stage 10 means the stake was cleared. */
+    return [...best.values()]
+      .filter((row) => Number(row.score) >= STAKE_CLEAR_STAGE)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map((row) => row.username);
   },
 
   /* Highest saved score for a player; used to avoid saving a run that is not a new personal best. */

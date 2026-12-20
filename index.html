@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>High Roller — Pre-Release V 0.51.1</title>
+  <title>High Roller — Pre-Release V 0.52.20</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -76,7 +76,7 @@
 
       <footer class="menu-footer">
         <div>xmc studios</div>
-        <div id="menu-version">Pre-Release V 0.51.1</div>
+        <div id="menu-version">Pre-Release V 0.52.20</div>
       </footer>
 
       <button class="corner-btn bottom-left info-btn" id="btn-info" aria-label="Info">i</button>
@@ -100,6 +100,15 @@
         <p class="leaderboard-note" id="leaderboard-note"></p>
 
         <button class="btn btn-secondary back-btn" id="btn-leaderboard-back">BACK</button>
+
+        <aside class="ultimate-gamblers" id="ultimate-gamblers">
+          <span class="ug-corner ug-tl" aria-hidden="true"></span>
+          <span class="ug-corner ug-tr" aria-hidden="true"></span>
+          <span class="ug-corner ug-bl" aria-hidden="true"></span>
+          <span class="ug-corner ug-br" aria-hidden="true"></span>
+          <h3 class="ultimate-gamblers-title">ULTIMATE GAMBLERS</h3>
+          <ul class="ultimate-gamblers-list" id="ultimate-gamblers-list"></ul>
+        </aside>
       </div>
     </section>
 
@@ -135,8 +144,6 @@
             </div>
           </div>
         </header>
-
-        <p class="cosmetics-note" data-i18n="cosmetics.note">Only cosmetic – card skins never change gameplay.</p>
 
         <button class="btn btn-ghost small chips-help-btn" id="btn-chips-help" data-i18n="cosmetics.help">HOW DO I GET CHIPS?</button>
 
